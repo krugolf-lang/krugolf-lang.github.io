@@ -261,7 +261,7 @@ body.immersive.char #fsMini{display:none!important}
  #joyK{width:48px;height:48px;margin:-24px 0 0 -24px}
  #chBtns{right:calc(12px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom))!important;gap:6px;grid-template-columns:1fr}
  #chBtns .btn{min-height:44px;min-width:76px;font-size:13px;padding:4px 10px;opacity:.92}
- #chZin,#chZout{display:none}
+ #chZin,#chZout{display:block;min-width:76px}
  #chAct,body.charIn #chAct{top:calc(8px + env(safe-area-inset-top));padding:4px;gap:4px}
  #chAct .btn{min-height:36px;padding:4px 10px;font-size:13px}#chAct .chRoom{font-size:12.5px}
  body.immersive #exitFull{height:34px;font-size:12.5px;padding:0 10px}
@@ -2355,7 +2355,7 @@ function chShow(where,x,z,base=0){if(!CH.g)makeCharacter();CH.gy=0;if(where==='o
 function chHide(){if(CH.selfie)endSelfie();if(document.pointerLockElement)document.exitPointerLock();CH.active=false;CH.where=null;if(CH.g){CH.g.visible=false;CH.g.parent?.remove(CH.g)}document.body.classList.remove('char','charIn');CH.joy.id=null;CH.joy.x=CH.joy.y=0;$('#joyK').style.transform='';$('#chAct').innerHTML=''}
 function startChar(){if(UI.indoor){setInMode('char');return}stopModes();TW=null;buildObst();const s=SEL&&byId(SEL);let x=controls.target.x,z=controls.target.z;
   const sp=s||byId('FLAG');if(!s&&sp?.entrance){const dx=sp.entrance.x-sp.position.x,dz=sp.entrance.z-sp.position.z,l=Math.hypot(dx,dz)||1;x=sp.entrance.x+dx/l*7;z=sp.entrance.z+dz/l*7}else if(sp?.entrance){x=sp.entrance.x;z=sp.entrance.z}else if(sp){x=sp.position.x;z=sp.position.z+6}
-  const d=new V();camera.getWorldDirection(d);CH.camYaw=Math.atan2(-d.x,-d.z);CH.face=CH.camYaw+Math.PI;CH.camPitch=.42;CH.dist=7.5;
+  const d=new V();camera.getWorldDirection(d);CH.camYaw=Math.atan2(-d.x,-d.z);CH.face=CH.camYaw+Math.PI;CH.camPitch=.42;CH.dist=4.5;
   chShow('out',x,z);MODE.char=true;controls.enabled=false;$('#bChar').textContent='เลิกเดิน';$('#cCharT').textContent='เลิกเดิน';$('#fsWalkT').textContent='เลิกเดิน';$('#cChar').classList.add('on');$('#info').classList.remove('on');
   toast(isTouch?'จอยซ้ายล่าง: เดิน · ปุ่มวิ่ง · ลากนิ้วบนจอ: หันกล้อง · แตะพื้น: เดินไปจุดนั้น':'W A S D เดิน · Shift วิ่ง · Space กระโดด · ล้อเมาส์ซูม · F เข้าอาคาร',4500)}
 function endChar(){if(!MODE.char)return;MODE.char=null;controls.target.set(CH.pos.x,0,CH.pos.z);controls.enabled=true;controls.update();chHide();$('#bChar').textContent='🚶 เดินด้วยตัวละคร';$('#cCharT').textContent='เดิน';$('#fsWalkT').textContent='เดิน';$('#cChar').classList.remove('on')}
@@ -2364,7 +2364,7 @@ function chEnter(p){const o=OBST.b.find(b=>b.p===p);if(!o)return;const [lx,lz]=o
 function chExitBuilding(){const p=IN.p,o={p,x:p.position.x,z:p.position.z,c:Math.cos((p.rotation||0)*DEG),s:Math.sin((p.rotation||0)*DEG),hw:p.size.w/2+.35,hd:p.size.d/2+.35};
   let lx=CH.pos.x,lz=CH.pos.z,nl=[0,0];const ex=o.hw-Math.abs(lx),ez=o.hd-Math.abs(lz);if(ex<ez){nl=[Math.sign(lx||1),0];lx=nl[0]*(o.hw+.8)}else{nl=[0,Math.sign(lz||1)];lz=nl[1]*(o.hd+.8)}
   const [wx,wz]=obWorld(o,lx,lz),nx=nl[0]*o.c-nl[1]*o.s,nz=nl[0]*o.s+nl[1]*o.c;exitIndoor(true);buildObst();
-  CH.camYaw=Math.atan2(nx,nz);CH.face=CH.camYaw;CH.camPitch=.42;CH.dist=7.5;chShow('out',wx,wz);MODE.char=true;controls.enabled=false;$('#bChar').textContent='เลิกเดิน';$('#cCharT').textContent='เลิกเดิน';$('#fsWalkT').textContent='เลิกเดิน';$('#cChar').classList.add('on');toast('ออกมาด้านนอก '+p.name,1800)}
+  CH.camYaw=Math.atan2(nx,nz);CH.face=CH.camYaw;CH.camPitch=.42;CH.dist=4.5;chShow('out',wx,wz);MODE.char=true;controls.enabled=false;$('#bChar').textContent='เลิกเดิน';$('#cCharT').textContent='เลิกเดิน';$('#fsWalkT').textContent='เลิกเดิน';$('#cChar').classList.add('on');toast('ออกมาด้านนอก '+p.name,1800)}
 function chPlaceIndoor(){const base=(IN.floor-1)*IN.fh;let x,z;if(IN.chFrom){x=THREE.MathUtils.clamp(IN.chFrom.x,-IN.L/2+.8,IN.L/2-.8);z=THREE.MathUtils.clamp(IN.chFrom.z,-IN.D/2+.8,IN.D/2-.8);IN.chFrom=null}else{const e=entrancePos();x=e.x;z=e.z}
   const r=(IN.p.rotation||0)*DEG;CH.camYaw=(CH.camYaw||0)+r;CH.face=(CH.face||0)+r;CH.where='in';CH.camPitch=Math.max(CH.camPitch,1);CH.dist=Math.max(CH.dist,12);chShow('in',x,z,base)}
 function chOnFloor(f){const base=(f-1)*IN.fh;CH.pos.y=base;if(blockedIn(CH.pos.x,CH.pos.z)||!chRoomAt(CH.pos.x,CH.pos.z)?.type?.startsWith('stair')){const cx=CH.pos.x,cz=CH.pos.z,st=IN.rooms.map(m=>m.userData.room).filter(r=>r.floor===f&&r.type.startsWith('stair')).sort((a,b)=>Math.hypot((a.x0+a.x1)/2-cx,(a.z0+a.z1)/2-cz)-Math.hypot((b.x0+b.x1)/2-cx,(b.z0+b.z1)/2-cz))[0];if(st){const fr=chFree((st.x0+st.x1)/2,(st.z0+st.z1)/2);CH.pos.x=fr[0];CH.pos.z=fr[1]}}
