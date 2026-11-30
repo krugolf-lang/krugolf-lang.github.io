@@ -1255,12 +1255,12 @@ function makeBuilding(p){
         {const hx=x+s*(cd+2.4),ry=pf+5.85+.5,tx=x+s*(cd+.62),ty=fy+.2,V=(a,b,c)=>new THREE.Vector3(a,b,c),UP=V(0,1,0),
           hm=new THREE.MeshStandardMaterial({color:0x2c3136,roughness:.5,metalness:.5}),lm=new THREE.MeshStandardMaterial({color:0xfff4d6,roughness:.3,emissive:0xffe6a0,emissiveIntensity:.35});
           const seg=(a,b,r)=>{const d=b.clone().sub(a),m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),6),hm);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(UP,d.normalize());m.castShadow=true;g.add(m)};
-          const rail=new THREE.Mesh(new THREE.BoxGeometry(.1,.1,4.8),hm);rail.position.set(hx,ry,0);rail.castShadow=true;g.add(rail);
-          for(const zp of[-2.3,2.3])seg(V(hx,ry-.75,zp),V(hx,ry,zp),.05);
-          for(const zf of[-1.5,0,1.5]){const a0=V(hx,ry+.05,zf),a1=V(hx,ry+.45,zf),H=V(hx-s*.5,ry+.8,zf);seg(a0,a1,.035);seg(a1,H,.035);
+          const rail=new THREE.Mesh(new THREE.BoxGeometry(.05,.05,4.8),hm);rail.position.set(hx,ry,0);rail.castShadow=true;g.add(rail);
+          for(const zp of[-2.3,2.3])seg(V(hx,ry-.75,zp),V(hx,ry,zp),.03);
+          for(const zf of[-1.5,0,1.5]){const a0=V(hx,ry+.03,zf),a1=V(hx,ry+.3,zf),H=V(hx-s*.4,ry+.6,zf);seg(a0,a1,.018);seg(a1,H,.018);
             const fx=new THREE.Group();fx.position.copy(H);fx.quaternion.setFromUnitVectors(V(0,0,1),V(tx-H.x,ty-H.y,zf*.4-zf).normalize());
-            const body=new THREE.Mesh(new THREE.CylinderGeometry(.17,.22,.42,14).rotateX(Math.PI/2),hm);body.castShadow=true;fx.add(body);
-            const lens=new THREE.Mesh(new THREE.CircleGeometry(.19,16),lm);lens.position.z=.215;fx.add(lens);g.add(fx);
+            const body=new THREE.Mesh(new THREE.CylinderGeometry(.07,.09,.18,12).rotateX(Math.PI/2),hm);body.castShadow=true;fx.add(body);
+            const lens=new THREE.Mesh(new THREE.CircleGeometry(.075,14),lm);lens.position.z=.092;fx.add(lens);g.add(fx);
             const sp=new THREE.SpotLight(0xfff0cf,0,16,.6,.55,1.6);sp.position.copy(H);const tg=new THREE.Object3D();tg.position.set(tx,ty,zf*.4);g.add(tg);sp.target=tg;g.add(sp);SPOTS.push(sp)}}
         if(p.porchText){const [c2,g2]=cvs(2048,96);g2.fillStyle='#9a720c';g2.textAlign='center';g2.textBaseline='middle';const dr=()=>{/* วาดลงผืนชั่วคราว แล้วหาขอบเขตจริงของตัวอักษรจากพิกเซล เพื่อจัดกึ่งกลางให้ตรงทุกเบราว์เซอร์ */
           const tc=document.createElement('canvas');tc.width=4096;tc.height=160;const tg=tc.getContext('2d');tg.font='700 96px Kanit, Sarabun, sans-serif';tg.textAlign='left';tg.textBaseline='middle';tg.fillStyle='#9a720c';tg.fillText(p.porchText,16,84);
