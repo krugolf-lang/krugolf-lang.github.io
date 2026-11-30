@@ -1596,6 +1596,13 @@ function buildRoundFountain(a,g,stone,water,jetM){let sd=7;const rnd=()=>(sd=(sd
   {const o=rrS(H+.5,cr+.5);o.holes.push(rrS(H,cr));const wall=new THREE.Mesh(new THREE.ExtrudeGeometry(o,{depth:.6,bevelEnabled:false,curveSegments:10}).rotateX(-Math.PI/2),stone);wall.castShadow=wall.receiveShadow=true;g.add(wall);
    const fl=new THREE.Mesh(new THREE.ShapeGeometry(rrS(H,cr),10).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0x2c5560,roughness:.9}));fl.position.y=.06;g.add(fl);
    const sw=new THREE.Mesh(new THREE.ShapeGeometry(rrS(H,cr),10).rotateX(-Math.PI/2),water);sw.position.y=.38;g.add(sw)}
+  /* สปอตไลท์ส่องน้ำพุ 4 ดวง ติดบนขอบอ่างที่มุมทั้ง 4 (ขาวนวล ~4500K) */
+  {const dk=new THREE.MeshStandardMaterial({color:0x2a2d33,roughness:.5,metalness:.6}),lens=new THREE.MeshBasicMaterial({color:0xf4f8ff}),dg=(H-cr)+(cr+.25)/Math.SQRT2;
+   for(const [sx,sz] of [[1,1],[-1,1],[1,-1],[-1,-1]]){const x=sx*dg,z=sz*dg,fx=new THREE.Group();fx.position.set(x,.72,z);fx.rotation.y=Math.atan2(-x,-z);
+    const base=new THREE.Mesh(new THREE.CylinderGeometry(.16,.2,.12,10),dk);base.position.y=.06;fx.add(base);
+    const hd=new THREE.Group();hd.position.y=.2;hd.rotation.x=-.75;const body=new THREE.Mesh(new THREE.CylinderGeometry(.13,.16,.34,12),dk);body.rotation.x=Math.PI/2;hd.add(body);
+    const ln=new THREE.Mesh(new THREE.CircleGeometry(.11,12),lens);ln.position.z=.175;hd.add(ln);fx.add(hd);g.add(fx);
+    const sp=new THREE.SpotLight(0xeaf3ff,0,16,.42,.7,1.6);sp.position.set(x,1,z);const tg=new THREE.Object3D();tg.position.set(x*.12,3,z*.12);g.add(tg);sp.target=tg;g.add(sp);SPOTS.push(sp)}}
   const ring=new THREE.Mesh(new THREE.CylinderGeometry(pr+.45,pr+.55,.7,48,1,true),stone);ring.position.y=.35;g.add(ring);
   const top=new THREE.Mesh(new THREE.RingGeometry(pr,pr+.5,48).rotateX(-Math.PI/2),stone);top.position.y=.7;g.add(top);
   const bot=new THREE.Mesh(new THREE.CircleGeometry(pr,48).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0x2c5560,roughness:.9}));bot.position.y=.08;g.add(bot);
