@@ -1256,11 +1256,11 @@ function makeBuilding(p){
         const hip=new THREE.Mesh(new THREE.ConeGeometry(.7071,1,4,1).rotateY(Math.PI/4),new THREE.MeshStandardMaterial({color:0xe2ad35,roughness:.6,metalness:.08}));hip.scale.set(pd+1.8,2.2,pw+1.8);hip.position.set(px,pf+3.95+pcL+1.1,0);hip.castShadow=true;g.add(hip);
         for(const zz of[-pw/2+.5,-pw/6,pw/6,pw/2-.5]){const cx=x+s*(cd+pd-.5);add(new THREE.BoxGeometry(.75,2.4+pcL,.75),cream,cx,pf+1+(2.4+pcL)/2,zz);add(new THREE.BoxGeometry(.75,1,.75),lav,cx,pf+.5,zz);/* เสาทาสีม่วงสูง 1 ม. จากพื้นชาน เรียบเสมอเนื้อเสา */add(new THREE.BoxGeometry(.8,1.6,.8),lav,cx,.8,zz)}
         /* ดาวน์ไลท์ LED ฝังฝ้าคุ้มหน้าอาคาร 6 ดวง (วงกลมเส้นผ่านศูนย์กลาง 12 ซม.) 2 แถว x 3 ดวง */
-        {const cy=pf+3.25+pcL,dm=new THREE.MeshStandardMaterial({color:0xfff3e0,roughness:.4,emissive:0xffd9a0,emissiveIntensity:.6,side:THREE.DoubleSide}),tm=new THREE.MeshStandardMaterial({color:0xf2f2ee,roughness:.6,side:THREE.DoubleSide});
+        {const cy=pf+3.25+pcL,dm=new THREE.MeshStandardMaterial({color:0xfffaf2,roughness:.4,emissive:0xffecd2,emissiveIntensity:.6,side:THREE.DoubleSide}),tm=new THREE.MeshStandardMaterial({color:0xf2f2ee,roughness:.6,side:THREE.DoubleSide});
           for(const xo of[cd+pd-1.75,cd+pd-5.25])for(const zo of[-pw/3,0,pw/3]){const dx=x+s*xo;
             const rg=new THREE.Mesh(new THREE.RingGeometry(.058,.078,32).rotateX(Math.PI/2),tm);rg.position.set(dx,cy-.003,zo);g.add(rg);
             const dc=new THREE.Mesh(new THREE.CircleGeometry(.06,32).rotateX(Math.PI/2),dm);dc.position.set(dx,cy-.004,zo);g.add(dc);
-            const sp=new THREE.SpotLight(0xffd9a8,0,10,1.05,.8,2);sp.position.set(dx,cy-.05,zo);const tg=new THREE.Object3D();tg.position.set(dx,cy-1,zo);g.add(tg);sp.target=tg;g.add(sp);SPOTS.push(sp)}}
+            const sp=new THREE.SpotLight(0xfff0d9,0,10,1.05,.8,2);sp.position.set(dx,cy-.05,zo);const tg=new THREE.Object3D();tg.position.set(dx,cy-1,zo);g.add(tg);sp.target=tg;g.add(sp);SPOTS.push(sp)}}
         /* ไฟ track light 3 ดวงบนหลังคามุข: รางเหล็กยาว + แขนโค้งชูหัวโคมส่องกรอบพระบรมฉายาลักษณ์ (ติดสว่างตอนกลางคืน) */
         {const hx=x+s*(cd+1.6),ry=pf+5.45+.45,tx=x+s*(cd+.62),ty=fy+.2,V=(a,b,c)=>new THREE.Vector3(a,b,c),UP=V(0,1,0),
           hm=new THREE.MeshStandardMaterial({color:0x2c3136,roughness:.5,metalness:.5}),lm=new THREE.MeshStandardMaterial({color:0xfff4d6,roughness:.3,emissive:0xffe6a0,emissiveIntensity:.35});
