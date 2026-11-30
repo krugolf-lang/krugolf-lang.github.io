@@ -292,6 +292,10 @@ body.phone:not(.land) #bar button{height:44px}
 body.selfie .lbl{display:none!important}
 #sfUI{display:none}body.selfie #sfUI{display:block}
 body.selfie #chBtns,body.selfie #chAct,body.selfie #lockHint,body.selfie #hdr,body.selfie #bar,body.selfie #hdrMini,body.selfie #fsMini,body.selfie #drone{display:none!important}
+#sfFrame.f1{border:14px solid #fff;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+#sfFrame.f2{border:14px solid #fff;border-bottom-width:64px;border-radius:4px}
+#sfFrame.f3{border:12px solid #6b3fa0;border-radius:6px;box-shadow:inset 0 0 0 5px #f5c518}
+#sfFrame.f4{border:14px solid #c9a227;border-radius:4px;box-shadow:inset 0 0 0 3px #fff3b0,inset 0 0 0 6px #8a6d12}
 #sfFrame{position:fixed;inset:10px;border:3px solid rgba(255,255,255,.85);border-radius:34px;z-index:22;pointer-events:none;box-shadow:0 0 0 9999px rgba(0,0,0,.12)}
 #sfTop{position:fixed;top:22px;left:50%;transform:translateX(-50%);display:flex;gap:14px;color:#fff;font:600 15px Kanit,sans-serif;text-shadow:0 1px 4px rgba(0,0,0,.6);z-index:23;pointer-events:none}
 #sfHint{position:fixed;top:52px;left:50%;transform:translateX(-50%);color:#fff;font:400 12.5px Kanit,sans-serif;opacity:.85;text-shadow:0 1px 3px rgba(0,0,0,.6);z-index:23;pointer-events:none;white-space:nowrap}
@@ -427,7 +431,7 @@ body.phone.padon #drone{display:none!important}
   <div id="chAct" class="glass"></div><div id="lockHint" class="glass">🖱️ คลิกที่ฉาก 1 ครั้ง เพื่อหันกล้องด้วยเมาส์ <span>· กด Esc เพื่อปล่อยเมาส์</span></div></div>
 <div id="sfUI"><div id="sfFrame"></div><div id="sfTop"><span>📷 เซลฟี่</span><span id="sfTime"></span></div>
   <div id="sfHint">ลากจอ / จอย / W A S D: เปลี่ยนมุมกล้อง</div>
-  <div id="sfBar"><button class="sfb" id="sfExit" title="ปิดกล้อง (Esc)">✕</button><button class="sfb" id="sfFar" title="ถอยกล้อง">－</button><button id="sfShutter" title="ถ่ายรูป (Space)"></button><button class="sfb" id="sfNear" title="กล้องเข้าใกล้">＋</button><button class="sfb wide" id="sfPose" title="เปลี่ยนท่า (G)">😀 ยิ้ม</button></div></div>
+  <div id="sfBar"><button class="sfb" id="sfExit" title="ปิดกล้อง (Esc)">✕</button><button class="sfb" id="sfFar" title="ถอยกล้อง">－</button><button id="sfShutter" title="ถ่ายรูป (Space)"></button><button class="sfb" id="sfNear" title="กล้องเข้าใกล้">＋</button><button class="sfb wide" id="sfFrameBtn" title="เลือกกรอบรูป (F)">🖼️ ไม่มีกรอบ</button><button class="sfb wide" id="sfPose" title="เปลี่ยนท่า (G)">😀 ยิ้ม</button></div></div>
 <div id="sfFlash"></div>
 <div id="shotView"><div class="sv"><img id="shotImg" alt="ภาพเซลฟี่"><div class="svb"><a class="btn pri" id="shotSave" href="#">💾 บันทึกรูป</a><button class="btn" id="shotShare">📤 แชร์</button><button class="btn" id="shotClose">ถ่ายต่อ</button></div></div></div>
 <div id="toast" class="glass"></div>
@@ -2290,7 +2294,7 @@ cv.addEventListener('dblclick',e=>{if(UI.indoor)return;const id=pickPlace(e.clie
 const KM={KeyW:'f',ArrowUp:'f',KeyS:'b',ArrowDown:'b',KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r',KeyE:'u',Space:'u',KeyQ:'d',ShiftLeft:'shift',ShiftRight:'shift'};
 addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
   if(CH.active&&e.code==='KeyC'){CH.selfie?endSelfie():startSelfie();e.preventDefault();return}
-  if(CH.selfie&&(e.code==='Space'||e.code==='Enter')){sfShoot();e.preventDefault();return}if(CH.selfie&&e.code==='KeyG'){$('#sfPose').click();return}
+  if(CH.selfie&&(e.code==='Space'||e.code==='Enter')){sfShoot();e.preventDefault();return}if(CH.selfie&&e.code==='KeyG'){$('#sfPose').click();return}if(CH.selfie&&e.code==='KeyF'){$('#sfFrameBtn').click();return}
   if(e.code==='Escape'&&$('#shotView').classList.contains('on')){$('#shotView').classList.remove('on');return}if(e.code==='Escape'&&CH.selfie&&!document.pointerLockElement){endSelfie();return}if((e.code==='KeyF'||e.code==='Enter')&&CH.active){chAction();e.preventDefault();return}
   if(KM[e.code]&&(MODE.fly||CH.active||(UI.indoor&&IN.mode==='fps'))){KEYS[KM[e.code]]=true;e.preventDefault()}
   if(e.code==='Escape'&&CH.active&&(document.pointerLockElement||performance.now()-(CH.unlockT||0)<600)){return}
@@ -2395,7 +2399,7 @@ function updChar(dt){if(!CH.active)return;if(CH.selfie){updSelfie(dt);return}con
   if(CH.snap){cam.position.copy(want);CH.snap=false}else cam.position.lerp(want,1-Math.exp(-dt*12));if(cam.position.y<base+.4)cam.position.y=base+.4;cam.lookAt(CH.pos.x,base+h+CH.jy*.5,CH.pos.z);
   CH.actT-=dt;if(CH.actT<=0){CH.actT=.2;chContext()}}
 /* ---------- โหมดเซลฟี่ (มือถือถ่ายรูปแบบเกม) ---------- */
-const SELF={az:0,el:.2,dist:1.05,pose:0,face:0},POSES=['😀 ยิ้ม','✌️ ชูสองนิ้ว','👋 โบกมือ','🙏 ไหว้'];
+const SELF={az:0,el:.2,dist:1.05,pose:0,face:0,frame:0},FRAMES=['🖼️ ไม่มีกรอบ','⬜ ขาว','📸 โพลารอยด์','💜 ม่วง-เหลือง','🏅 ทอง'],POSES=['😀 ยิ้ม','✌️ ชูสองนิ้ว','👋 โบกมือ','🙏 ไหว้'];
 function startSelfie(){if(!CH.active)return;CH.selfie=true;SELF.az=0;SELF.el=.2;SELF.dist=1.05;SELF.face=CH.face;CH.walkTo=null;CH.spd=0;CH.phone.visible=true;
   document.body.classList.add('selfie');$('#sfPose').textContent=POSES[SELF.pose];if(document.pointerLockElement)document.exitPointerLock();
   const cam=CH.where==='in'?IN.cam:camera;SELF.fov=cam.fov;cam.fov=62;cam.updateProjectionMatrix();CH.snap=true;sfClock()}
@@ -2414,12 +2418,19 @@ function updSelfie(dt){const cam=CH.where==='in'?IN.cam:camera,I=chInput(),base=
   if(CH.snap){cam.position.copy(want);CH.snap=false}else cam.position.lerp(want,1-Math.exp(-dt*10));cam.lookAt(CH.pos.x,hy-.08,CH.pos.z)}
 function sfShoot(){CH.shotReq=true;const f=$('#sfFlash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on')}
 function takeShot(){const src=renderer.domElement,W=src.width,H=src.height,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(src,0,0);
-  const s=W/1000,bh=Math.round(H*.12),gr=g.createLinearGradient(0,H-bh*1.6,0,H);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=gr;g.fillRect(0,H-bh*1.6,W,bh*1.6);
-  g.fillStyle='#fff';g.textBaseline='alphabetic';g.font=`600 ${Math.round(26*s)}px Kanit, Sarabun, sans-serif`;g.fillText('📍 โรงเรียนกาญจนาภิเษกวิทยาลัย ชัยภูมิ',Math.round(24*s),H-Math.round(46*s));
-  g.font=`400 ${Math.round(18*s)}px Kanit, Sarabun, sans-serif`;g.globalAlpha=.85;const d=new Date();g.fillText('3D Smart Campus · '+d.toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'})+' '+d.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}),Math.round(24*s),H-Math.round(20*s));g.globalAlpha=1;
+  const s=W/1000,fr=SELF.frame,m=Math.round(W*.014),bot=fr===2?Math.round(H*.1):m,pol=fr===2;
+  const rr=(x,y,w,h)=>g.fillRect(x,y,w,h);
+  if(fr===1||fr===2){g.fillStyle='#fff';rr(0,0,W,m);rr(0,H-bot,W,bot);rr(0,0,m,H);rr(W-m,0,m,H)}
+  else if(fr===3){const t=Math.round(m*.85);g.fillStyle='#6b3fa0';rr(0,0,W,t);rr(0,H-t,W,t);rr(0,0,t,H);rr(W-t,0,t,H);const u=Math.round(t*.4);g.fillStyle='#f5c518';rr(t,t,W-2*t,u);rr(t,H-t-u,W-2*t,u);rr(t,t,u,H-2*t);rr(W-t-u,t,u,H-2*t)}
+  else if(fr===4){g.fillStyle='#c9a227';rr(0,0,W,m);rr(0,H-m,W,m);rr(0,0,m,H);rr(W-m,0,m,H);const u=Math.max(2,Math.round(m*.2));g.fillStyle='#fff3b0';rr(m,m,W-2*m,u);rr(m,H-m-u,W-2*m,u);rr(m,m,u,H-2*m);rr(W-m-u,m,u,H-2*m);g.fillStyle='#8a6d12';rr(0,0,W,u);rr(0,H-u,W,u);rr(0,0,u,H);rr(W-u,0,u,H)}
+  const bh=Math.round(H*.12),gr=g.createLinearGradient(0,H-bh*1.6,0,H);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.55)');if(!pol){g.fillStyle=gr;g.fillRect(0,H-bh*1.6,W,bh*1.6)}
+  g.fillStyle=pol?'#333':'#fff';g.textBaseline='alphabetic';g.font=`600 ${Math.round(26*s)}px Kanit, Sarabun, sans-serif`;g.fillText('📍 โรงเรียนกาญจนาภิเษกวิทยาลัย ชัยภูมิ',Math.round(24*s)+m,H-Math.round(46*s)-(pol?Math.round(bot*.25)-m:m));
+  g.font=`400 ${Math.round(18*s)}px Kanit, Sarabun, sans-serif`;g.globalAlpha=.85;const d=new Date();g.fillText('3D Smart Campus · '+d.toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'})+' '+d.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}),Math.round(24*s)+m,H-Math.round(20*s)-(pol?Math.round(bot*.25)-m:m));g.globalAlpha=1;
   const url=c.toDataURL('image/jpeg',.92);$('#shotImg').src=url;const a=$('#shotSave');a.href=url;const pad=n=>String(n).padStart(2,'0');a.download=`selfie-kpch-${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.jpg`;
   $('#shotView').classList.add('on');c.toBlob(b=>{SELF.blob=b},'image/jpeg',.92)}
 $('#chSelfie').onclick=()=>CH.selfie?endSelfie():startSelfie();$('#sfExit').onclick=endSelfie;$('#sfShutter').onclick=sfShoot;
+const setFrame=()=>{$('#sfFrameBtn').textContent=FRAMES[SELF.frame];$('#sfFrame').className=SELF.frame?'f'+SELF.frame:''};
+$('#sfFrameBtn').onclick=()=>{SELF.frame=(SELF.frame+1)%FRAMES.length;setFrame()};
 $('#sfPose').onclick=()=>{SELF.pose=(SELF.pose+1)%POSES.length;$('#sfPose').textContent=POSES[SELF.pose]};
 $('#sfNear').onclick=()=>SELF.dist=Math.max(.55,SELF.dist-.15);$('#sfFar').onclick=()=>SELF.dist=Math.min(1.6,SELF.dist+.15);
 $('#shotClose').onclick=()=>$('#shotView').classList.remove('on');
