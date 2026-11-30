@@ -476,13 +476,13 @@ function bld(o){return Object.assign({
 const DEFAULT_DATA = {
   meta:{
     schoolName:'โรงเรียนกาญจนาภิเษกวิทยาลัย ชัยภูมิ',
-    version:236,
+    version:237,
     source:'ตำแหน่งอาคาร ถนน และสนาม ประมาณจากภาพถ่ายดาวเทียมที่แนบมา; รูปทรงอาคารอ้างอิงภาพถ่ายอาคารจริง',
     notice:'ข้อมูลที่ไม่มีหลักฐาน (จำนวนชั้น, การใช้งาน, ผังภายใน, เส้นทาง) เป็นค่าประมาณการ แก้ไขได้'
   },
   places:[
     bld({id:'BLD-01',name:'อาคาร 1',type:'อาคารอเนกประสงค์ (โรงอาหาร / ห้องสมุด / หอประชุม)',position:P(843,295),rotation:46,size:{w:67.5,d:26},floors:3,floorHeight:4.5,corridor:false,crossGables:[],
-      wallColor:'#efe2bd',plinthColor:'#9d8fc4',roofColor:'#f5c04a',endStyles:{'-1':'hall','1':'tower'},openGround:1,hallLobby:{h:3.4,downW:4,upW:3.6,end:-1},welfareShop:{width:6,front:3.2,door:3,end:1},hallPlanter:{side:[-1,1],fence:true,fenceColor:'#f4f4f1',tall:true},stairPlanters:{n:5,w:2},graniteFloor:true,backEntry:[{end:-1,toilet:'ห้องน้ำชาย'},{end:1,noToilet:true},{end:-1,face:'front',toilet:'ห้องน้ำหญิง',toiletColor:'#c2477e'}],porchText:'อาคารเอนกประสงค์กาญจนาภิเษก',indoorPlan:['canteen','library','auditorium'],
+      wallColor:'#efe2bd',plinthColor:'#9d8fc4',roofColor:'#f5c04a',endStyles:{'-1':'hall','1':'tower'},openGround:1,hallLobby:{h:3.4,downW:4,upW:3.6,end:-1},welfareShop:{width:6,front:3.2,door:3,end:1},hallPlanter:{side:[-1,1],fence:true,fenceColor:'#f4f4f1',tall:true},graniteFloor:true,backEntry:[{end:-1,toilet:'ห้องน้ำชาย'},{end:1,noToilet:true},{end:-1,face:'front',toilet:'ห้องน้ำหญิง',toiletColor:'#c2477e'}],porchText:'อาคารเอนกประสงค์กาญจนาภิเษก',indoorPlan:['canteen','library','auditorium'],
       floorsNote:'ตามข้อมูลจากครู: ชั้น 1 โรงอาหาร · ชั้น 2 ห้องสมุด · ชั้น 3 หอประชุม (บันไดหน้าอาคารขึ้นชั้น 2 โดยตรง)',facilities:['โรงอาหาร (ชั้น 1)','ห้องสมุด (ชั้น 2)','หอประชุมขนาดใหญ่ (ชั้น 3)'],
       images:['img/ref-3.jpg'],aliases:['ตึก 1','อาคารอเนกประสงค์','อาคารอเนกประสงค์กาญจนาภิเษก','โรงอาหาร','ห้องสมุด','ห้องสมุดกลาง','หอประชุม'],entrance:P(786.7,191.8)}),
     bld({id:'BLD-02',throughHall:{w:7.2,h:3.3,z:0},name:'อาคาร 2',position:P(428,176),rotation:180,size:{w:51.8,d:28},floors:3,crossGables:[0],roofDormers:{n:3,side:-1},porch:true,corridor:false,roofColor:'#f5c04a',endStyle:'blank',endEntrance:-1,backStyle:'fins',goldVent:true,plinthColor:'#c9562f',stripe:true,
