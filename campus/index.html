@@ -293,7 +293,7 @@ body.selfie .lbl{display:none!important}
 #sfUI{display:none}body.selfie #sfUI{display:block}
 body.selfie #chBtns,body.selfie #chAct,body.selfie #lockHint,body.selfie #hdr,body.selfie #bar,body.selfie #hdrMini,body.selfie #fsMini,body.selfie #drone{display:none!important}
 #sfFrame.f1{border:14px solid #fff;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
-#sfFrame.f2{border:14px solid #fff;border-bottom-width:64px;border-radius:4px}
+#sfFrame.f2{border:14px solid #fff;border-bottom-width:84px;border-radius:4px}
 #sfFrame.f3{border:12px solid #6b3fa0;border-radius:6px;box-shadow:inset 0 0 0 5px #f5c518}
 #sfFrame.f4{border:14px solid #c9a227;border-radius:4px;box-shadow:inset 0 0 0 3px #fff3b0,inset 0 0 0 6px #8a6d12}
 #sfFrame{position:fixed;inset:10px;border:3px solid rgba(255,255,255,.85);border-radius:34px;z-index:22;pointer-events:none;box-shadow:0 0 0 9999px rgba(0,0,0,.12)}
@@ -2451,14 +2451,14 @@ function updSelfie(dt){const cam=CH.where==='in'?IN.cam:camera,I=chInput(),base=
   if(CH.snap){cam.position.copy(want);CH.snap=false}else cam.position.lerp(want,1-Math.exp(-dt*10));cam.lookAt(CH.pos.x,hy-.08,CH.pos.z)}
 function sfShoot(){CH.shotReq=true;const f=$('#sfFlash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on')}
 function takeShot(){const src=renderer.domElement,W=src.width,H=src.height,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(src,0,0);
-  const s=W/1000,fr=SELF.frame,m=Math.round(W*.014),bot=fr===2?Math.round(H*.1):m,pol=fr===2;
+  const s=W/1000,fr=SELF.frame,m=Math.round(W*.014),bot=fr===2?Math.round(Math.max(H*.16,70*W/1000)):m,pol=fr===2;
   const rr=(x,y,w,h)=>g.fillRect(x,y,w,h);
   if(fr===1||fr===2){g.fillStyle='#fff';rr(0,0,W,m);rr(0,H-bot,W,bot);rr(0,0,m,H);rr(W-m,0,m,H)}
   else if(fr===3){const t=Math.round(m*.85);g.fillStyle='#6b3fa0';rr(0,0,W,t);rr(0,H-t,W,t);rr(0,0,t,H);rr(W-t,0,t,H);const u=Math.round(t*.4);g.fillStyle='#f5c518';rr(t,t,W-2*t,u);rr(t,H-t-u,W-2*t,u);rr(t,t,u,H-2*t);rr(W-t-u,t,u,H-2*t)}
   else if(fr===4){g.fillStyle='#c9a227';rr(0,0,W,m);rr(0,H-m,W,m);rr(0,0,m,H);rr(W-m,0,m,H);const u=Math.max(2,Math.round(m*.2));g.fillStyle='#fff3b0';rr(m,m,W-2*m,u);rr(m,H-m-u,W-2*m,u);rr(m,m,u,H-2*m);rr(W-m-u,m,u,H-2*m);g.fillStyle='#8a6d12';rr(0,0,W,u);rr(0,H-u,W,u);rr(0,0,u,H);rr(W-u,0,u,H)}
   const bh=Math.round(H*.12),gr=g.createLinearGradient(0,H-bh*1.6,0,H);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.55)');if(!pol){g.fillStyle=gr;g.fillRect(0,H-bh*1.6,W,bh*1.6)}
-  g.fillStyle=pol?'#333':'#fff';g.textBaseline='alphabetic';g.font=`600 ${Math.round(26*s)}px Kanit, Sarabun, sans-serif`;g.fillText('📍 โรงเรียนกาญจนาภิเษกวิทยาลัย ชัยภูมิ',Math.round(24*s)+m,H-Math.round(46*s)-(pol?Math.round(bot*.25)-m:m));
-  g.font=`400 ${Math.round(18*s)}px Kanit, Sarabun, sans-serif`;g.globalAlpha=.85;const d=new Date();g.fillText('3D Smart Campus · '+d.toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'})+' '+d.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}),Math.round(24*s)+m,H-Math.round(20*s)-(pol?Math.round(bot*.25)-m:m));g.globalAlpha=1;
+  g.fillStyle=pol?'#333':'#fff';g.textBaseline='alphabetic';g.font=`600 ${Math.round(26*s)}px Kanit, Sarabun, sans-serif`;g.fillText('📍 โรงเรียนกาญจนาภิเษกวิทยาลัย ชัยภูมิ',Math.round(24*s)+m,pol?H-bot+Math.round(bot*.48):H-Math.round(46*s)-m);
+  g.font=`400 ${Math.round(18*s)}px Kanit, Sarabun, sans-serif`;g.globalAlpha=.85;const d=new Date();g.fillText('3D Smart Campus · '+d.toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'})+' '+d.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}),Math.round(24*s)+m,pol?H-bot+Math.round(bot*.84):H-Math.round(20*s)-m);g.globalAlpha=1;
   const url=c.toDataURL('image/jpeg',.92);$('#shotImg').src=url;const a=$('#shotSave');a.href=url;const pad=n=>String(n).padStart(2,'0');a.download=`selfie-kpch-${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.jpg`;
   $('#shotView').classList.add('on');c.toBlob(b=>{SELF.blob=b},'image/jpeg',.92)}
 $('#chSelfie').onclick=()=>CH.selfie?endSelfie():startSelfie();$('#sfExit').onclick=endSelfie;$('#sfShutter').onclick=sfShoot;
