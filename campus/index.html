@@ -476,13 +476,13 @@ function bld(o){return Object.assign({
 const DEFAULT_DATA = {
   meta:{
     schoolName:'โรงเรียนกาญจนาภิเษกวิทยาลัย ชัยภูมิ',
-    version:237,
+    version:238,
     source:'ตำแหน่งอาคาร ถนน และสนาม ประมาณจากภาพถ่ายดาวเทียมที่แนบมา; รูปทรงอาคารอ้างอิงภาพถ่ายอาคารจริง',
     notice:'ข้อมูลที่ไม่มีหลักฐาน (จำนวนชั้น, การใช้งาน, ผังภายใน, เส้นทาง) เป็นค่าประมาณการ แก้ไขได้'
   },
   places:[
     bld({id:'BLD-01',name:'อาคาร 1',type:'อาคารอเนกประสงค์ (โรงอาหาร / ห้องสมุด / หอประชุม)',position:P(843,295),rotation:46,size:{w:67.5,d:26},floors:3,floorHeight:4.5,corridor:false,crossGables:[],
-      wallColor:'#efe2bd',plinthColor:'#9d8fc4',roofColor:'#f5c04a',endStyles:{'-1':'hall','1':'tower'},openGround:1,hallLobby:{h:3.4,downW:4,upW:3.6,end:-1},welfareShop:{width:6,front:3.2,door:3,end:1},hallPlanter:{side:[-1,1],fence:true,fenceColor:'#f4f4f1',tall:true},graniteFloor:true,backEntry:[{end:-1,toilet:'ห้องน้ำชาย'},{end:1,noToilet:true},{end:-1,face:'front',toilet:'ห้องน้ำหญิง',toiletColor:'#c2477e'}],porchText:'อาคารเอนกประสงค์กาญจนาภิเษก',indoorPlan:['canteen','library','auditorium'],
+      wallColor:'#efe2bd',plinthColor:'#9d8fc4',roofColor:'#f5c04a',endStyles:{'-1':'hall','1':'tower'},openGround:1,hallLobby:{h:3.4,downW:4,upW:3.6,end:-1},welfareShop:{width:6,front:3.2,door:3,end:1},hallPlanter:{side:[-1,1],fence:true,fenceColor:'#f4f4f1',tall:true,len:4.65},graniteFloor:true,backEntry:[{end:-1,toilet:'ห้องน้ำชาย'},{end:1,noToilet:true},{end:-1,face:'front',toilet:'ห้องน้ำหญิง',toiletColor:'#c2477e'}],porchText:'อาคารเอนกประสงค์กาญจนาภิเษก',indoorPlan:['canteen','library','auditorium'],
       floorsNote:'ตามข้อมูลจากครู: ชั้น 1 โรงอาหาร · ชั้น 2 ห้องสมุด · ชั้น 3 หอประชุม (บันไดหน้าอาคารขึ้นชั้น 2 โดยตรง)',facilities:['โรงอาหาร (ชั้น 1)','ห้องสมุด (ชั้น 2)','หอประชุมขนาดใหญ่ (ชั้น 3)'],
       images:['img/ref-3.jpg'],aliases:['ตึก 1','อาคารอเนกประสงค์','อาคารอเนกประสงค์กาญจนาภิเษก','โรงอาหาร','ห้องสมุด','ห้องสมุดกลาง','หอประชุม'],entrance:P(786.7,191.8)}),
     bld({id:'BLD-02',throughHall:{w:7.2,h:3.3,z:0},name:'อาคาร 2',position:P(428,176),rotation:180,size:{w:51.8,d:28},floors:3,crossGables:[0],roofDormers:{n:3,side:-1},porch:true,corridor:false,roofColor:'#f5c04a',endStyle:'blank',endEntrance:-1,backStyle:'fins',goldVent:true,plinthColor:'#c9562f',stripe:true,
@@ -1225,7 +1225,7 @@ function makeBuilding(p){
         add(new THREE.BoxGeometry(1.2,.35,3.4),gold,x+s*(cd+.6),fy-1.4,0,false);add(new THREE.BoxGeometry(1,.3,2.6),gold,x+s*(cd+.6),fy-1.75,0,false);for(const sz of[-1,1])add(new THREE.ConeGeometry(.2,.9,8),gold,x+s*(cd+.6),fy-.8,sz*1.45,false);
         const pd=7,pw=cw,pf=fh,px=x+s*(cd+pd/2);
         /* กระบะปลูกดอกไม้ + โครงเหล็กกั้น สูง 1 ม. ยื่นจากผนัง 1.5 ม. (ข้างมุข ฝั่ง planterSide) */
-        if(p.hallPlanter)for(const sz of [].concat(p.hallPlanter.side||1)){const dep=p.hallPlanter.depth||2,ow=cd,za=cw/2+.45,zb2=cw/2+7.85,len=zb2-za,zc2=sz*(za+zb2)/2,xo=x+s*(dep+cd),y=pf;
+        if(p.hallPlanter)for(const sz of [].concat(p.hallPlanter.side||1)){const dep=p.hallPlanter.depth||2,ow=cd,za=cw/2+.45,zb2=cw/2+(p.hallPlanter.len?.45+p.hallPlanter.len:7.85),len=zb2-za,zc2=sz*(za+zb2)/2,xo=x+s*(dep+cd),y=pf;
           add(new THREE.BoxGeometry(dep-.15,.45,len-.15),new THREE.MeshStandardMaterial({color:0x5a3f2b,roughness:1}),x+s*(ow+dep/2),y+.22,zc2,false);
           const stl=new THREE.MeshStandardMaterial(p.hallPlanter.fenceColor?{color:p.hallPlanter.fenceColor,metalness:.3,roughness:.45}:{color:0x3e444a,metalness:.7,roughness:.35});
           const bar=(x1,z1,x2,z2,yy)=>{const l=Math.hypot(x2-x1,z2-z1),m=new THREE.Mesh(new THREE.CylinderGeometry(.028,.028,l,10).rotateZ(Math.PI/2),stl);m.position.set((x1+x2)/2,yy,(z1+z2)/2);m.rotation.y=-Math.atan2(z2-z1,x2-x1);m.castShadow=true;g.add(m)};
