@@ -198,7 +198,7 @@ body.charIn #chAct{top:150px}body.charIn #joy,body.charIn #chBtns{bottom:24px}
 #loader.done{opacity:0;pointer-events:none}
 #loader .k{font-size:22px;color:#1d2420}
 #loader p{color:#5b6560;margin:6px 0 0;text-align:center}
-#flyHud{position:fixed;top:84px;left:50%;transform:translateX(-50%);padding:8px 14px;z-index:19;display:none;font-size:13px}
+#flyHud{max-width:calc(100vw - 16px);position:fixed;top:auto;bottom:150px;right:8px;left:auto;padding:8px 14px;z-index:19;display:none;font-size:13px}
 #flyHud.on{display:block}
 @media (max-width:900px){#drone{left:12px;bottom:84px}#side{bottom:auto;max-height:calc(100vh - 290px)}}
 @media (max-width:760px){
@@ -1947,7 +1947,7 @@ function fitPlaces(list){if(!list.length)return;if(list.length===1)return flyToP
 
 /* ---------- drone modes: fly-over tour, free fly, route follow ---------- */
 const MODE={tour:null,fly:null,follow:null,char:null},KEYS={};
-function hud(text,stop,compact){const h=$('#flyHud');if(!text){h.classList.remove('on');return}h.innerHTML=(compact?'':esc(text))+(stop?' <button class="btn" id="hudStop" style="min-height:32px;padding:3px 10px;margin-left:'+(compact?0:8)+'px">'+(compact?'⏹ หยุดบิน':'หยุด')+'</button>':'');h.classList.add('on');if(stop)$('#hudStop').onclick=()=>stopModes()}
+function hud(text,stop,compact){const h=$('#flyHud');if(!text){h.classList.remove('on');return}h.innerHTML=(compact?'':esc(text))+(stop?' <button class="btn" id="hudStop" style="min-height:32px;padding:3px 10px;margin-left:'+(compact?0:8)+'px">'+(compact?'⏹ หยุดบิน':'หยุด')+'</button>':'');h.classList.add('on');{const pd=$('#pad');if(pd&&pd.classList.contains('on')){const r=pd.getBoundingClientRect();h.style.bottom=(innerHeight-r.top+8)+'px';h.style.right=(innerWidth-r.right)+'px'}else{h.style.bottom='';h.style.right=''}}if(stop)$('#hudStop').onclick=()=>stopModes()}
 function stopModes(){if(MODE.char)endChar();if(MODE.tour)MODE.tour=null;if(MODE.fly)endFly();if(MODE.follow){MODE.follow=null;walker.visible=false}hud(null);controls.enabled=true}
 function startTour(){const alt=+$('#alt').value,pts=DATA.flyover.map(([x,z])=>new V(x,0,z));if(pts.length<2)return;
   const curve=new THREE.CatmullRomCurve3(pts,false,'centripetal'),len=curve.getLength(),p0=curve.getPointAt(0).setY(alt),la=curve.getPointAt(Math.min(1,80/len)).setY(0);
@@ -1957,7 +1957,7 @@ function updTour(dt){const T=MODE.tour;if(!T||T.paused)return;T.u+=dt*(+$('#spd'
   camera.position.lerp(p,1-Math.exp(-dt*3));T.look.lerp(a,1-Math.exp(-dt*1.5));camera.lookAt(T.look);controls.target.copy(T.look)}
 function startFly(){if(MODE.fly){stopModes();return}stopModes();TW=null;const d=new V();camera.getWorldDirection(d);
   MODE.fly={yaw:Math.atan2(-d.x,-d.z),pitch:Math.asin(THREE.MathUtils.clamp(d.y,-1,1))};controls.enabled=false;$('#bStartFly').innerHTML='<i>⏹️</i><span>STOP FLY</span>';if(document.body.classList.contains('phone')){$('#drone').classList.add('min');$('#droneMin').textContent='+'}
-  hud('บินอิสระ',true,true);pad(true,true)}
+  pad(true,true);hud('บินอิสระ',true,true)}
 function endFly(){const d=new V();camera.getWorldDirection(d);const t=d.y<-.05?Math.min(400,camera.position.y/-d.y):80;controls.target.copy(camera.position).addScaledVector(d,t);controls.target.y=Math.max(0,controls.target.y);MODE.fly=null;$('#bStartFly').innerHTML='<i>🛩️</i><span>START FLY</span>';pad(false)}
 function moveVec(yaw){const fw=new V(-Math.sin(yaw),0,-Math.cos(yaw)),rt=new V(Math.cos(yaw),0,-Math.sin(yaw)),m=new V();if(KEYS.f)m.add(fw);if(KEYS.b)m.sub(fw);if(KEYS.r)m.add(rt);if(KEYS.l)m.sub(rt);return m.lengthSq()?m.normalize():m}
 function updFly(dt){const F=MODE.fly;if(!F)return;camera.rotation.set(F.pitch,F.yaw,0,'YXZ');const sp=+$('#spd').value*7*(KEYS.shift?2.5:1)*dt;
