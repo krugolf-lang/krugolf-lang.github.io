@@ -433,7 +433,7 @@ body.phone.padon #drone{display:none!important}
   <div id="chAct" class="glass"></div><div id="lockHint" class="glass">🖱️ คลิกที่ฉาก 1 ครั้ง เพื่อหันกล้องด้วยเมาส์ <span>· กด Esc เพื่อปล่อยเมาส์</span></div></div>
 <div id="sfUI"><div id="sfFrame"></div><div id="sfTop"><span>📷 เซลฟี่</span><span id="sfTime"></span></div>
   <div id="sfHint">ลากจอ / จอย / W A S D: เปลี่ยนมุมกล้อง</div>
-  <div id="sfBar"><button class="sfb" id="sfExit" title="ปิดกล้อง (Esc)">✕</button><button class="sfb" id="sfFar" title="ถอยกล้อง">－</button><button id="sfShutter" title="ถ่ายรูป (Space)"></button><button class="sfb" id="sfNear" title="กล้องเข้าใกล้">＋</button><button class="sfb wide" id="sfFrameBtn" title="เลือกกรอบรูป (F)">🖼️ ไม่มีกรอบ</button><button class="sfb wide" id="sfPose" title="เปลี่ยนท่า (G)">😀 ยิ้ม</button></div></div>
+  <div id="sfBar"><button class="sfb" id="sfExit" title="ปิดกล้อง (Esc)">✕</button><button class="sfb" id="sfFar" title="ถอยกล้อง">－</button><button id="sfShutter" title="ถ่ายรูป (Space)"></button><button class="sfb" id="sfNear" title="กล้องเข้าใกล้">＋</button><button class="sfb wide" id="sfCam" title="สลับกล้องหน้า/หลัง (R)">🤳 กล้องหน้า</button><button class="sfb wide" id="sfFrameBtn" title="เลือกกรอบรูป (F)">🖼️ ไม่มีกรอบ</button><button class="sfb wide" id="sfPose" title="เปลี่ยนท่า (G)">😀 ยิ้ม</button></div></div>
 <div id="sfFlash"></div>
 <div id="shotView"><div class="sv"><img id="shotImg" alt="ภาพเซลฟี่"><div class="svb"><a class="btn pri" id="shotSave" href="#">💾 บันทึกรูป</a><button class="btn" id="shotShare">📤 แชร์</button><button class="btn" id="shotClose">ถ่ายต่อ</button></div></div></div>
 <div id="toast" class="glass"></div>
@@ -2325,7 +2325,7 @@ cv.addEventListener('dblclick',e=>{if(UI.indoor)return;const id=pickPlace(e.clie
 const KM={KeyW:'f',ArrowUp:'f',KeyS:'b',ArrowDown:'b',KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r',KeyE:'u',Space:'u',KeyQ:'d',ShiftLeft:'shift',ShiftRight:'shift'};
 addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
   if(CH.active&&e.code==='KeyC'){CH.selfie?endSelfie():startSelfie();e.preventDefault();return}
-  if(CH.selfie&&(e.code==='Space'||e.code==='Enter')){sfShoot();e.preventDefault();return}if(CH.selfie&&e.code==='KeyG'){$('#sfPose').click();return}if(CH.selfie&&e.code==='KeyF'){$('#sfFrameBtn').click();return}
+  if(CH.selfie&&(e.code==='Space'||e.code==='Enter')){sfShoot();e.preventDefault();return}if(CH.selfie&&e.code==='KeyG'){$('#sfPose').click();return}if(CH.selfie&&e.code==='KeyF'){$('#sfFrameBtn').click();return}if(CH.selfie&&e.code==='KeyR'){$('#sfCam').click();return}
   if(e.code==='Escape'&&$('#shotView').classList.contains('on')){$('#shotView').classList.remove('on');return}if(e.code==='Escape'&&CH.selfie&&!document.pointerLockElement){endSelfie();return}if((e.code==='KeyF'||e.code==='Enter')&&CH.active){chAction();e.preventDefault();return}
   if(KM[e.code]&&(MODE.fly||CH.active||(UI.indoor&&IN.mode==='fps'))){KEYS[KM[e.code]]=true;e.preventDefault()}
   if(e.code==='Escape'&&CH.active&&(document.pointerLockElement||performance.now()-(CH.unlockT||0)<600)){return}
@@ -2432,9 +2432,9 @@ function updChar(dt){if(!CH.active)return;if(CH.selfie){updSelfie(dt);return}con
 /* ---------- โหมดเซลฟี่ (มือถือถ่ายรูปแบบเกม) ---------- */
 const SELF={az:0,el:.2,dist:1.05,pose:0,face:0,frame:0},FRAMES=['🖼️ ไม่มีกรอบ','⬜ ขาว','📸 โพลารอยด์','💜 ม่วง-เหลือง','🏅 ทอง'],POSES=['😀 ยิ้ม','✌️ ชูสองนิ้ว','👋 โบกมือ','🙏 ไหว้'];
 function startSelfie(){if(!CH.active)return;CH.selfie=true;SELF.az=0;SELF.el=.2;SELF.dist=1.05;SELF.face=CH.face;CH.walkTo=null;CH.spd=0;CH.phone.visible=true;
-  document.body.classList.add('selfie');$('#sfPose').textContent=POSES[SELF.pose];if(document.pointerLockElement)document.exitPointerLock();
+  document.body.classList.add('selfie');$('#sfPose').textContent=POSES[SELF.pose];if(typeof setCam==='function')setCam();if(document.pointerLockElement)document.exitPointerLock();
   const cam=CH.where==='in'?IN.cam:camera;SELF.fov=cam.fov;cam.fov=62;cam.updateProjectionMatrix();CH.snap=true;sfClock()}
-function endSelfie(){if(!CH.selfie)return;CH.selfie=false;CH.phone.visible=false;CH.bag.visible=true;document.body.classList.remove('selfie');const cam=CH.where==='in'?IN.cam:camera;cam.fov=SELF.fov||50;cam.updateProjectionMatrix();CH.snap=true;
+function endSelfie(){if(!CH.selfie)return;CH.selfie=false;CH.g.visible=true;CH.phone.visible=false;CH.bag.visible=true;document.body.classList.remove('selfie');const cam=CH.where==='in'?IN.cam:camera;cam.fov=SELF.fov||50;cam.updateProjectionMatrix();CH.snap=true;
   CH.arms.forEach(a=>{a.rotation.set(0,0,0)});CH.camYaw=CH.face+Math.PI}
 function sfClock(){const d=new Date();$('#sfTime').textContent=d.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})}
 function updSelfie(dt){const cam=CH.where==='in'?IN.cam:camera,I=chInput(),base=(CH.where==='in'?(IN.floor-1)*IN.fh:0)+(CH.where==='out'?CH.gy:0),sc=CH.g.scale.x;
@@ -2446,6 +2446,8 @@ function updSelfie(dt){const cam=CH.where==='in'?IN.cam:camera,I=chInput(),base=
   if(p===0){R.rotation.set(0,0,.06)}else if(p===1){R.rotation.set(-2.55,-.2,.42)}else if(p===2){R.rotation.set(-2.85,0,.25+Math.sin(T*9)*.32)}else{R.rotation.set(-1.25,-.55,.55);L.rotation.set(-1.25,.55,-.55);CH.phone.visible=false}
   CH.phone.visible=false;/* กล้องคือมือถือ: ไม่ต้องเห็นตัวเครื่องในภาพ */
   const hy=base+1.53*sc,f=CH.face+SELF.az,r=SELF.dist*(p===3?2.2:1),want=new V(CH.pos.x+Math.sin(f)*Math.cos(SELF.el)*r,hy+Math.sin(SELF.el)*r+.05,CH.pos.z+Math.cos(f)*Math.cos(SELF.el)*r);
+  if(SELF.rear){/* กล้องหลัง: มองจากมุมมองมือถือ ถ่ายวิวตรงหน้า ลากนิ้วเพื่อหันกล้อง */CH.g.visible=false;const fy=CH.face+SELF.az*2.5,pt=(SELF.el-.2)*.8,ey=new V(CH.pos.x,hy+.08,CH.pos.z);cam.position.copy(ey);cam.lookAt(ey.x+Math.sin(fy)*Math.cos(pt),ey.y+Math.sin(pt),ey.z+Math.cos(fy)*Math.cos(pt));CH.snap=false;return}
+  CH.g.visible=true;
   if(CH.snap){cam.position.copy(want);CH.snap=false}else cam.position.lerp(want,1-Math.exp(-dt*10));cam.lookAt(CH.pos.x,hy-.08,CH.pos.z)}
 function sfShoot(){CH.shotReq=true;const f=$('#sfFlash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on')}
 function takeShot(){const src=renderer.domElement,W=src.width,H=src.height,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(src,0,0);
@@ -2460,6 +2462,8 @@ function takeShot(){const src=renderer.domElement,W=src.width,H=src.height,c=doc
   const url=c.toDataURL('image/jpeg',.92);$('#shotImg').src=url;const a=$('#shotSave');a.href=url;const pad=n=>String(n).padStart(2,'0');a.download=`selfie-kpch-${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.jpg`;
   $('#shotView').classList.add('on');c.toBlob(b=>{SELF.blob=b},'image/jpeg',.92)}
 $('#chSelfie').onclick=()=>CH.selfie?endSelfie():startSelfie();$('#sfExit').onclick=endSelfie;$('#sfShutter').onclick=sfShoot;
+const setCam=()=>{$('#sfCam').textContent=SELF.rear?'📷 กล้องหลัง':'🤳 กล้องหน้า';$('#sfPose').style.display=SELF.rear?'none':'';CH.snap=true;if(!SELF.rear&&CH.g)CH.g.visible=true};
+$('#sfCam').onclick=()=>{SELF.rear=!SELF.rear;SELF.az=0;SELF.el=.2;setCam()};
 const setFrame=()=>{$('#sfFrameBtn').textContent=FRAMES[SELF.frame];$('#sfFrame').className=SELF.frame?'f'+SELF.frame:''};
 $('#sfFrameBtn').onclick=()=>{SELF.frame=(SELF.frame+1)%FRAMES.length;setFrame()};
 $('#sfPose').onclick=()=>{SELF.pose=(SELF.pose+1)%POSES.length;$('#sfPose').textContent=POSES[SELF.pose]};
