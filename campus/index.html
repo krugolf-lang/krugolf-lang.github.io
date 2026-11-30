@@ -328,6 +328,8 @@ body.phone #drone #bChar{font-size:0;width:42px;grid-column:auto!important}body.
 body.phone #drone .rng{grid-template-columns:24px 1fr 44px;gap:6px;margin:2px 0}body.phone #drone .rng span{width:24px;min-width:24px;text-align:center}body.phone #drone .rng span i{display:inline;font-size:15px}body.phone #drone .rng span b{display:none}
 body.phone #drone .rng input{width:100%}body.phone #drone .rng output{font-size:12px;min-width:42px}
 body.phone.land #drone:not(.min){bottom:calc(60px + env(safe-area-inset-bottom))!important}
+/* มือถือ: ระหว่างบินอิสระ ซ่อนแผงโดรน (ใช้ปุ่ม 'หยุด' ด้านบน) ไม่ให้ทับปุ่มลูกศร */
+body.phone.padon #drone{display:none!important}
 </style>
 </head>
 <body>
@@ -1894,9 +1896,9 @@ function updTour(dt){const T=MODE.tour;if(!T)return;T.u+=dt*(+$('#spd').value*5)
   const alt=+$('#alt').value,p=T.curve.getPointAt(T.u);p.y=alt;const a=T.curve.getPointAt(Math.min(1,T.u+Math.max(70,alt*1.3)/T.len));a.y=0;
   camera.position.lerp(p,1-Math.exp(-dt*3));T.look.lerp(a,1-Math.exp(-dt*1.5));camera.lookAt(T.look);controls.target.copy(T.look)}
 function startFly(){if(MODE.fly){stopModes();return}stopModes();TW=null;const d=new V();camera.getWorldDirection(d);
-  MODE.fly={yaw:Math.atan2(-d.x,-d.z),pitch:Math.asin(THREE.MathUtils.clamp(d.y,-1,1))};controls.enabled=false;$('#bStartFly').textContent='STOP FLY';
+  MODE.fly={yaw:Math.atan2(-d.x,-d.z),pitch:Math.asin(THREE.MathUtils.clamp(d.y,-1,1))};controls.enabled=false;$('#bStartFly').innerHTML='<i>⏹️</i><span>STOP FLY</span>';if(document.body.classList.contains('phone')){$('#drone').classList.add('min');$('#droneMin').textContent='+'}
   hud(isTouch?'บินอิสระ: ใช้ปุ่มลูกศร · ลากนิ้วเพื่อหันกล้อง':'บินอิสระ: W A S D เคลื่อนที่ · E/Q ขึ้น-ลง · ลากเมาส์หันกล้อง · Shift เร่ง · Esc ออก',true);pad(true,true)}
-function endFly(){const d=new V();camera.getWorldDirection(d);const t=d.y<-.05?Math.min(400,camera.position.y/-d.y):80;controls.target.copy(camera.position).addScaledVector(d,t);controls.target.y=Math.max(0,controls.target.y);MODE.fly=null;$('#bStartFly').textContent='START FLY';pad(false)}
+function endFly(){const d=new V();camera.getWorldDirection(d);const t=d.y<-.05?Math.min(400,camera.position.y/-d.y):80;controls.target.copy(camera.position).addScaledVector(d,t);controls.target.y=Math.max(0,controls.target.y);MODE.fly=null;$('#bStartFly').innerHTML='<i>🛩️</i><span>START FLY</span>';pad(false)}
 function moveVec(yaw){const fw=new V(-Math.sin(yaw),0,-Math.cos(yaw)),rt=new V(Math.cos(yaw),0,-Math.sin(yaw)),m=new V();if(KEYS.f)m.add(fw);if(KEYS.b)m.sub(fw);if(KEYS.r)m.add(rt);if(KEYS.l)m.sub(rt);return m.lengthSq()?m.normalize():m}
 function updFly(dt){const F=MODE.fly;if(!F)return;camera.rotation.set(F.pitch,F.yaw,0,'YXZ');const sp=+$('#spd').value*7*(KEYS.shift?2.5:1)*dt;
   camera.position.addScaledVector(moveVec(F.yaw),sp);if(KEYS.u)camera.position.y+=sp;if(KEYS.d)camera.position.y-=sp;
