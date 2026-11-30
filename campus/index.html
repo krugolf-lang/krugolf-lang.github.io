@@ -476,13 +476,13 @@ function bld(o){return Object.assign({
 const DEFAULT_DATA = {
   meta:{
     schoolName:'โรงเรียนกาญจนาภิเษกวิทยาลัย ชัยภูมิ',
-    version:238,
+    version:239,
     source:'ตำแหน่งอาคาร ถนน และสนาม ประมาณจากภาพถ่ายดาวเทียมที่แนบมา; รูปทรงอาคารอ้างอิงภาพถ่ายอาคารจริง',
     notice:'ข้อมูลที่ไม่มีหลักฐาน (จำนวนชั้น, การใช้งาน, ผังภายใน, เส้นทาง) เป็นค่าประมาณการ แก้ไขได้'
   },
   places:[
     bld({id:'BLD-01',name:'อาคาร 1',type:'อาคารอเนกประสงค์ (โรงอาหาร / ห้องสมุด / หอประชุม)',position:P(843,295),rotation:46,size:{w:67.5,d:26},floors:3,floorHeight:4.5,corridor:false,crossGables:[],
-      wallColor:'#efe2bd',plinthColor:'#9d8fc4',roofColor:'#f5c04a',endStyles:{'-1':'hall','1':'tower'},openGround:1,hallLobby:{h:3.4,downW:4,upW:3.6,end:-1},welfareShop:{width:6,front:3.2,door:3,end:1},hallPlanter:{side:[-1,1],fence:true,fenceColor:'#f4f4f1',tall:true,len:4.65},graniteFloor:true,backEntry:[{end:-1,toilet:'ห้องน้ำชาย'},{end:1,noToilet:true},{end:-1,face:'front',toilet:'ห้องน้ำหญิง',toiletColor:'#c2477e'}],porchText:'อาคารเอนกประสงค์กาญจนาภิเษก',indoorPlan:['canteen','library','auditorium'],
+      wallColor:'#efe2bd',plinthColor:'#9d8fc4',roofColor:'#f5c04a',endStyles:{'-1':'hall','1':'tower'},openGround:1,hallLobby:{h:3.4,downW:4,upW:3.6,end:-1},welfareShop:{width:6,front:3.2,door:3,end:1},hallPlanter:{side:[-1,1],fence:true,fenceColor:'#f4f4f1',tall:true,len:4.65},stairPlanters:{n:5,w:2},graniteFloor:true,backEntry:[{end:-1,toilet:'ห้องน้ำชาย'},{end:1,noToilet:true},{end:-1,face:'front',toilet:'ห้องน้ำหญิง',toiletColor:'#c2477e'}],porchText:'อาคารเอนกประสงค์กาญจนาภิเษก',indoorPlan:['canteen','library','auditorium'],
       floorsNote:'ตามข้อมูลจากครู: ชั้น 1 โรงอาหาร · ชั้น 2 ห้องสมุด · ชั้น 3 หอประชุม (บันไดหน้าอาคารขึ้นชั้น 2 โดยตรง)',facilities:['โรงอาหาร (ชั้น 1)','ห้องสมุด (ชั้น 2)','หอประชุมขนาดใหญ่ (ชั้น 3)'],
       images:['img/ref-3.jpg'],aliases:['ตึก 1','อาคารอเนกประสงค์','อาคารอเนกประสงค์กาญจนาภิเษก','โรงอาหาร','ห้องสมุด','ห้องสมุดกลาง','หอประชุม'],entrance:P(786.7,191.8)}),
     bld({id:'BLD-02',throughHall:{w:7.2,h:3.3,z:0},name:'อาคาร 2',position:P(428,176),rotation:180,size:{w:51.8,d:28},floors:3,crossGables:[0],roofDormers:{n:3,side:-1},porch:true,corridor:false,roofColor:'#f5c04a',endStyle:'blank',endEntrance:-1,backStyle:'fins',goldVent:true,plinthColor:'#c9562f',stripe:true,
@@ -1259,12 +1259,12 @@ function makeBuilding(p){
         add(new THREE.BoxGeometry(pd,pf,pw),M.white,x+s*(cd+pd/2),pf/2,0,false);
         const kL=0,rise2=pf/(n-kL);/* ขั้นบันไดสูง ~17 ซม. ลึก 30 ซม. ทุกขั้น (ระยะยื่นรวมเท่าเดิม) */for(let i=1;i<=n;i++){const h=i<=kL?pf:pf-(i-kL)*rise2,dd=pd+i*tr,ww=pw+2*i*tr+10;if(h<=.01)break;add(new THREE.BoxGeometry(dd,h,ww),i%2?stM:M.white,x+s*(cd+dd/2),h/2,0,false)}
         if(p.stairPlanters){/* กระบะดอกไม้แบบเดียวกับกระบะข้างมุข (ดอกสูง + รั้วเหล็กกลมกากบาทสีขาว) ต่อจากกระบะเดิม ลดหลั่นลงตามบันไดข้างละ N ล็อก */
-          const SPn=p.stairPlanters.n||5,K=Math.max(1,Math.floor(n/SPn)),za=cw/2+.45,zb=cw/2+7.85,wz=zb-za,rim=new THREE.MeshStandardMaterial({color:0xefe9dc,roughness:.7}),soil=new THREE.MeshStandardMaterial({color:0x5a3f2b,roughness:1}),
+          const SPn=p.stairPlanters.n||5,K=Math.max(1,Math.floor(n/SPn)),zb=cw/2+.45+(p.hallPlanter&&p.hallPlanter.len||7.4),za=zb-(p.stairPlanters.w||2),wz=zb-za,rim=new THREE.MeshStandardMaterial({color:0xefe9dc,roughness:.7}),soil=new THREE.MeshStandardMaterial({color:0x5a3f2b,roughness:1}),
             fen=new THREE.MeshStandardMaterial({color:0xf4f4f1,metalness:.3,roughness:.45}),stM2=new THREE.MeshStandardMaterial({color:0x4f8a3a,roughness:.8}),lfM=new THREE.MeshStandardMaterial({color:0x3f8a3a,roughness:.85}),FC=[0xf2c230,0xe23b3b,0xf2c230,0xe8742c,0xd94f9a].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.6}));
           const bar=(x1,y1,z1,x2,y2,z2)=>{const A=new THREE.Vector3(x1,y1,z1),B=new THREE.Vector3(x2,y2,z2),l=A.distanceTo(B),m=new THREE.Mesh(new THREE.CylinderGeometry(.026,.026,l,8),fen);m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.clone().sub(A).normalize());m.castShadow=true;g.add(m)};
           const xpanel=(ax,az,bx,bz,y0,y1)=>{const L2=Math.hypot(bx-ax,bz-az),nP=Math.max(1,Math.round(L2/1.1));for(let k=0;k<nP;k++){const t0=k/nP,t1=(k+1)/nP,x0=ax+(bx-ax)*t0,z0=az+(bz-az)*t0,x1=ax+(bx-ax)*t1,z1=az+(bz-az)*t1;bar(x0,y0,z0,x1,y1,z1);bar(x0,y1,z0,x1,y0,z1);bar(x0,y0,z0,x0,y1,z0)}bar(ax,y0,az,bx,y0,bz);bar(ax,y1,az,bx,y1,bz);bar(bx,y0,bz,bx,y1,bz)};
           for(const sz of[-1,1])for(let q=0;q<SPn;q++){const k0=q*K,k1=Math.min(n,k0+K),xa=cd+pd+k0*tr,xb=cd+pd+k1*tr,yt=pf-k0*rise+.45,lx=xb-xa,xc=x+s*(xa+xb)/2,zc=sz*(za+zb)/2;
-            add(new THREE.BoxGeometry(lx-.06,yt,wz),rim,xc,yt/2,zc,true);add(new THREE.BoxGeometry(lx-.3,.06,wz-.3),soil,xc,yt+.005,zc,false);
+            const yb=Math.max(0,pf-k1*rise);add(new THREE.BoxGeometry(lx-.06,yt-yb,wz),rim,xc,(yt+yb)/2,zc,true);add(new THREE.BoxGeometry(lx-.3,.06,wz-.3),soil,xc,yt+.005,zc,false);
             for(let f=0;f<Math.round(lx*wz*4.5);f++){const fx=xc+s*(Math.random()-.5)*(lx-.4),fz=zc+(Math.random()-.5)*(wz-.4),hh=.55+Math.random()*.55;add(new THREE.CylinderGeometry(.018,.018,hh,5),stM2,fx,yt+hh/2,fz,false);
               const fl=new THREE.Mesh(new THREE.IcosahedronGeometry(.11+Math.random()*.05,0),FC[(Math.random()*FC.length)|0]);fl.position.set(fx,yt+hh,fz);fl.scale.y=.75;fl.castShadow=true;g.add(fl)}
             for(let f=0;f<Math.round(lx*wz*3);f++){const lf=new THREE.Mesh(new THREE.IcosahedronGeometry(.16,0),lfM);lf.position.set(xc+s*(Math.random()-.5)*(lx-.4),yt+.12,zc+(Math.random()-.5)*(wz-.4));lf.scale.y=.6;g.add(lf)}
