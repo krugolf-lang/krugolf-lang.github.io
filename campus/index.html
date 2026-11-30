@@ -1251,6 +1251,14 @@ function makeBuilding(p){
         const pcL=.25;/* ฝ้าคุ้มหน้าอาคารสูง 3.5 ม. เหนือพื้น (เดิม 3.25) */add(new THREE.BoxGeometry(pd+1.6,.7,pw+1.6),M.white,px,pf+3.6+pcL,0);
         const hip=new THREE.Mesh(new THREE.ConeGeometry(.7071,1,4,1).rotateY(Math.PI/4),new THREE.MeshStandardMaterial({color:0xe2ad35,roughness:.6,metalness:.08}));hip.scale.set(pd+1.8,2.2,pw+1.8);hip.position.set(px,pf+3.95+pcL+1.1,0);hip.castShadow=true;g.add(hip);
         for(const zz of[-pw/2+.5,-pw/6,pw/6,pw/2-.5]){const cx=x+s*(cd+pd-.5);add(new THREE.BoxGeometry(.75,2.4+pcL,.75),cream,cx,pf+1+(2.4+pcL)/2,zz);add(new THREE.BoxGeometry(.75,1,.75),lav,cx,pf+.5,zz);/* เสาทาสีม่วงสูง 1 ม. จากพื้นชาน เรียบเสมอเนื้อเสา */add(new THREE.BoxGeometry(.8,1.6,.8),lav,cx,.8,zz)}
+        /* สปอตไลท์ 3 ดวงบนหลังคามุข ส่องกรอบพระบรมฉายาลักษณ์ (ติดสว่างตอนกลางคืน) */
+        {const hx=x+s*(cd+2.4),hy=pf+5.85+.55,tx=x+s*(cd+.62),ty=fy+.2,hm=new THREE.MeshStandardMaterial({color:0x2c3136,roughness:.5,metalness:.5}),lm=new THREE.MeshStandardMaterial({color:0xfff4d6,roughness:.3,emissive:0xffe6a0,emissiveIntensity:.35});
+          for(const zf of[-1.5,0,1.5]){const fx=new THREE.Group();fx.position.set(hx,hy,zf);
+            fx.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),new THREE.Vector3(tx-hx,ty-hy,zf*.4-zf).normalize());
+            const body=new THREE.Mesh(new THREE.BoxGeometry(.5,.38,.42),hm);body.castShadow=true;fx.add(body);
+            const lens=new THREE.Mesh(new THREE.PlaneGeometry(.4,.28),lm);lens.position.z=.215;fx.add(lens);g.add(fx);
+            const post=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.6,6),hm);post.position.set(hx,hy-.35,zf);g.add(post);
+            const sp=new THREE.SpotLight(0xfff0cf,0,16,.6,.55,1.6);sp.position.set(hx,hy,zf);const tg=new THREE.Object3D();tg.position.set(tx,ty,zf*.4);g.add(tg);sp.target=tg;g.add(sp);SPOTS.push(sp)}}
         if(p.porchText){const [c2,g2]=cvs(2048,96);g2.fillStyle='#9a720c';g2.textAlign='center';g2.textBaseline='middle';const dr=()=>{/* วาดลงผืนชั่วคราว แล้วหาขอบเขตจริงของตัวอักษรจากพิกเซล เพื่อจัดกึ่งกลางให้ตรงทุกเบราว์เซอร์ */
           const tc=document.createElement('canvas');tc.width=4096;tc.height=160;const tg=tc.getContext('2d');tg.font='700 96px Kanit, Sarabun, sans-serif';tg.textAlign='left';tg.textBaseline='middle';tg.fillStyle='#9a720c';tg.fillText(p.porchText,16,84);
           const d=tg.getImageData(0,0,4096,160).data;let x0=4096,x1=-1,y0=160,y1=-1;for(let y=0;y<160;y++)for(let x=0;x<4096;x++)if(d[(y*4096+x)*4+3]>20){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
@@ -1764,7 +1772,7 @@ let VEG=[];
 function crownGeo(){const parts=[];const R=rng(5);for(const [x,y,z,r] of [[0,0,0,1],[.55,-.15,.2,.72],[-.5,-.1,-.25,.75],[.1,.35,-.3,.65],[-.2,-.2,.5,.62]]){const s=new THREE.IcosahedronGeometry(r,2);const pa=s.attributes.position;for(let i=0;i<pa.count;i++){const f=1+(R()-.5)*.22;pa.setXYZ(i,pa.getX(i)*f+x,pa.getY(i)*f+y,pa.getZ(i)*f+z)}parts.push(s)}
   const g=mergeGeometries(parts.map(p=>p.index?p.toNonIndexed():p));g.computeVertexNormals();return g}
 /* ---------- ไฟถนนนีออนสีขาว ตามถนนภายในโรงเรียน (type 'road') เว้นระยะ ~24 ม. ---------- */
-const SL={pool:null,list:[]};
+const SL={pool:null,list:[]};let SPOTS=[];/* สปอตไลท์ส่องกรอบพระบรมฉายาลักษณ์ (เปิดตอนกลางคืน) */
 function buildStreetLights(){const SP=20,MIN=9,boxes=DATA.places.filter(p=>p.size).map(p=>{const r=(p.rotation||0)*DEG;return{x:p.position.x,z:p.position.z,c:Math.cos(r),s:Math.sin(r),hw:p.size.w/2+.8,hd:p.size.d/2+.8}});
   const inBox=(x,z)=>boxes.some(b=>{const dx=x-b.x,dz=z-b.z,lx=dx*b.c+dz*b.s,lz=-dx*b.s+dz*b.c;return Math.abs(lx)<b.hw&&Math.abs(lz)<b.hd});
   const segD=(x,z,a,b)=>{const vx=b[0]-a[0],vz=b[1]-a[1],L=vx*vx+vz*vz,t=L?Math.max(0,Math.min(1,((x-a[0])*vx+(z-a[1])*vz)/L)):0;return Math.hypot(a[0]+t*vx-x,a[1]+t*vz-z)};
@@ -2505,6 +2513,7 @@ function applyNight(n){if(!ENV.wins){ENV.wins=[];ENV.lamps=[];const glow=new Map
     scene.traverse(o=>{if(!o.isMesh)return;for(const m of(Array.isArray(o.material)?o.material:[o.material])){if(!m||!m.isMeshStandardMaterial)continue;
       const WT=[TEX.win,TEX.corr,TEX.end,TEX.outer,TEX.bal,TEX.clere].filter(Boolean);if(m.map&&WT.some(t=>t===m.map||t.source===m.map.source)){const gt=mk(m.map);if(gt&&!m.userData.nightOK){m.emissiveMap=gt;m.emissive=new THREE.Color(0xffc978);m.emissiveIntensity=0;m.userData.nightOK=1;m.needsUpdate=true;ENV.wins.push(m)}}
       else if(m.emissive&&m.emissive.getHex()>0&&!m.userData.lampOK){m.userData.lampOK=1;m.userData.ei=m.emissiveIntensity;ENV.lamps.push(m)}}})}
+  SPOTS=SPOTS.filter(l=>l.parent);for(const l of SPOTS)l.intensity=n*220;
   if(SL.pool)SL.pool.opacity=n*.85;if(SL.halo){SL.halo.opacity=n;SL.halo.visible=n>.02}
   for(const m of ENV.wins)m.emissiveIntensity=n*.9;for(const m of ENV.lamps)m.emissiveIntensity=m.userData.ei*(1+n*4);
   if(!ENV.stars){const N=1400,pos=new Float32Array(N*3);for(let i=0;i<N;i++){const u=Math.random(),v=Math.random()*.9+.08,th=u*Math.PI*2,ph=Math.acos(v);pos.set([Math.sin(ph)*Math.cos(th)*5200,Math.cos(ph)*5200,Math.sin(ph)*Math.sin(th)*5200],i*3)}
