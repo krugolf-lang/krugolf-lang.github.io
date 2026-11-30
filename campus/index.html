@@ -1717,14 +1717,14 @@ function buildSchoolSign(g,w,std){
   const fl=[],cols=[0xd94b2b,0xf0c020,0x4f8f3a,0xe8722a,0x3d7a2f,0xc8302a,0xf5d742];let n=0;for(let x=-Rx+.5;x<=Rx-.5;x+=.55)for(let z=cz-Rz+.45;z<=cz+Rz-.45;z+=.5){const ex=x/(Rx-.45),ez=(z-cz)/(Rz-.4);if(ex*ex+ez*ez>1)continue;const px=x/3.45,pz=(z-(cz-.35))/1.0;if(px*px+pz*pz<1)continue;n++;fl.push([x+((n*37)%10-5)*.02,z+((n*53)%10-5)*.02,cols[(n*5+Math.floor(x*3))%cols.length]])}
   const ig=new THREE.IcosahedronGeometry(.34,1),im=new THREE.InstancedMesh(ig,std({color:0xffffff,roughness:.8,flatShading:true}),fl.length),o=new THREE.Object3D(),col=new THREE.Color();
   fl.forEach(([x,z,cc],i)=>{o.position.set(x,1.05,z);const s=.8+((i*7)%5)/10;o.scale.set(s,s*.7,s);o.updateMatrix();im.setMatrixAt(i,o.matrix);im.setColorAt(i,col.set(cc))});im.castShadow=true;g.add(im);
-  /* สปอตไลท์ส่องป้ายโรงเรียน: โคมฝังพื้นหน้าป้าย 7 ดวง ส่องขึ้นหน้าป้าย (แสงเป็นแผ่นเรืองซ้อนหน้าป้าย เปิดตอนกลางคืน — ไม่ใช้ไฟจริง เพื่อไม่หน่วงเครื่อง) */
-  {const gxs=[-7.5,-5,-2.5,0,2.5,5,7.5],hm=std({color:0x2c3136,metalness:.5,roughness:.5}),lm=new THREE.MeshStandardMaterial({color:0xfff4d6,roughness:.3,emissive:0xffd9a0,emissiveIntensity:.4});
-    for(const gx of gxs){const fx=new THREE.Group();fx.position.set(gx,1.0,-1.0);fx.rotation.x=.55;
+  /* สปอตไลท์ส่องป้ายโรงเรียน: โคม 4 ดวงที่ขอบกระถางหน้าป้าย ห่างเท่ากัน ส่องขึ้นหน้าป้าย (แสงเป็นแผ่นเรืองซ้อนหน้าป้าย เปิดตอนกลางคืน — ไม่ใช้ไฟจริง เพื่อไม่หน่วงเครื่อง) */
+  {const gxs=[-5.5,-5.5/3,5.5/3,5.5],hm=std({color:0x2c3136,metalness:.5,roughness:.5}),lm=new THREE.MeshStandardMaterial({color:0xfff4d6,roughness:.3,emissive:0xffd9a0,emissiveIntensity:.4});
+    for(const gx of gxs){const fx=new THREE.Group();fx.position.set(gx,.95,cz-Rz*.93*Math.sqrt(Math.max(0,1-(gx/Rx)*(gx/Rx))));fx.rotation.x=1.25;
       const body=new THREE.Mesh(new THREE.CylinderGeometry(.09,.11,.22,12),hm);body.castShadow=true;fx.add(body);
       const lens=new THREE.Mesh(new THREE.CircleGeometry(.075,14).rotateX(-Math.PI/2),lm);lens.position.y=.112;fx.add(lens);g.add(fx)}
     const [gc,gg]=cvs(CW,CH),gtx=new THREE.CanvasTexture(gc);gtx.colorSpace=THREE.SRGBColorSpace;
     gg.beginPath();gg.moveTo(X(-P/2),Yc(0));gg.lineTo(X(P/2),Yc(0));for(let i=0;i<=120;i++){const x=P/2-i*P/120;gg.lineTo(X(x),Yc(top(x)))}gg.closePath();gg.clip();
-    for(const gx of gxs){gg.save();gg.translate(X(gx),Yc(.05));gg.scale(1,2.1);const r=1.55*sx,gr=gg.createRadialGradient(0,0,0,0,0,r);gr.addColorStop(0,'rgba(255,218,160,.85)');gr.addColorStop(.45,'rgba(255,206,140,.38)');gr.addColorStop(1,'rgba(255,200,130,0)');gg.fillStyle=gr;gg.beginPath();gg.arc(0,0,r,Math.PI,0);gg.fill();gg.restore()}
+    for(const gx of gxs){gg.save();gg.translate(X(gx),Yc(.05));gg.scale(1,1.75);const r=2.4*sx,gr=gg.createRadialGradient(0,0,0,0,0,r);gr.addColorStop(0,'rgba(255,218,160,.85)');gr.addColorStop(.45,'rgba(255,206,140,.38)');gr.addColorStop(1,'rgba(255,200,130,0)');gg.fillStyle=gr;gg.beginPath();gg.arc(0,0,r,Math.PI,0);gg.fill();gg.restore()}
     const gm=new THREE.MeshBasicMaterial({map:gtx,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0,fog:false,toneMapped:false}),gp=new THREE.Mesh(new THREE.PlaneGeometry(P+.4,HM),gm);gp.position.set(0,Y0-.1+HM/2,-.27);gp.rotation.y=Math.PI;gp.renderOrder=2;g.add(gp);GLOWS.push(gm)}}
 /* พุ่มไม้ตามแนวเส้น + ต้นไม้พิเศษ (เช่น ต้นดอกสีเหลือง) */
 const decorRoot=new THREE.Group();
