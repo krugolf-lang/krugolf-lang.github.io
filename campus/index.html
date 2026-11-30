@@ -1957,7 +1957,7 @@ function updTour(dt){const T=MODE.tour;if(!T||T.paused)return;T.u+=dt*(+$('#spd'
   camera.position.lerp(p,1-Math.exp(-dt*3));T.look.lerp(a,1-Math.exp(-dt*1.5));camera.lookAt(T.look);controls.target.copy(T.look)}
 function startFly(){if(MODE.fly){stopModes();return}stopModes();TW=null;const d=new V();camera.getWorldDirection(d);
   MODE.fly={yaw:Math.atan2(-d.x,-d.z),pitch:Math.asin(THREE.MathUtils.clamp(d.y,-1,1))};controls.enabled=false;$('#bStartFly').innerHTML='<i>⏹️</i><span>STOP FLY</span>';if(document.body.classList.contains('phone')){$('#drone').classList.add('min');$('#droneMin').textContent='+'}
-  hud(isTouch?'บินอิสระ: ใช้ปุ่มลูกศร · ลากนิ้วเพื่อหันกล้อง':'บินอิสระ: W A S D เคลื่อนที่ · E/Q ขึ้น-ลง · ลากเมาส์หันกล้อง · Shift เร่ง · Esc ออก',true);pad(true,true)}
+  hud('บินอิสระ',true,true);pad(true,true)}
 function endFly(){const d=new V();camera.getWorldDirection(d);const t=d.y<-.05?Math.min(400,camera.position.y/-d.y):80;controls.target.copy(camera.position).addScaledVector(d,t);controls.target.y=Math.max(0,controls.target.y);MODE.fly=null;$('#bStartFly').innerHTML='<i>🛩️</i><span>START FLY</span>';pad(false)}
 function moveVec(yaw){const fw=new V(-Math.sin(yaw),0,-Math.cos(yaw)),rt=new V(Math.cos(yaw),0,-Math.sin(yaw)),m=new V();if(KEYS.f)m.add(fw);if(KEYS.b)m.sub(fw);if(KEYS.r)m.add(rt);if(KEYS.l)m.sub(rt);return m.lengthSq()?m.normalize():m}
 function updFly(dt){const F=MODE.fly;if(!F)return;camera.rotation.set(F.pitch,F.yaw,0,'YXZ');const sp=+$('#spd').value*7*(KEYS.shift?2.5:1)*dt;
