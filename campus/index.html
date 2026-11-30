@@ -368,6 +368,7 @@ body.phone.padon #drone{display:none!important}
     <div class="grid">
       <button class="btn" id="bStartFly"><i>🛩️</i><span>START FLY</span></button>
       <button class="btn pri" id="bFlyOver"><i>🎬</i><span>FLY OVER CAMPUS</span></button>
+      <button class="btn" id="bRoute" style="grid-column:1/-1"><i>✏️</i><span>กำหนดเส้นทางบินเอง</span></button>
       <button class="btn" id="bFlyTo"><i>🏢</i><span>FLY TO BUILDING</span></button>
       <button class="btn" id="bHome"><i>⌂</i><span>RETURN HOME</span></button>
       <button class="btn go" id="bChar" style="grid-column:1/-1">🚶 เดินด้วยตัวละคร</button>
@@ -411,6 +412,7 @@ body.phone.padon #drone{display:none!important}
 
 <div id="help" class="glass">คลิกพื้น: บินไปจุดนั้น · คลิกอาคาร: ดูข้อมูล · ลากซ้าย: หมุน · ลากขวา/สองนิ้ว: เลื่อน · ล้อเมาส์: ซูม</div>
 <div id="flyHud" class="glass"></div>
+<div id="routeBar" class="glass" style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:24;display:none;gap:6px;align-items:center;padding:8px 10px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 16px);font-size:13px"><span id="rtN">แตะพื้นที่เพื่อเพิ่มจุด</span><button class="btn pri" id="rtGo" style="min-height:36px;padding:3px 12px">▶ เริ่มบิน</button><button class="btn" id="rtUndo" style="min-height:36px;padding:3px 10px">↶ ย้อน</button><button class="btn" id="rtClr" style="min-height:36px;padding:3px 10px">🗑 ล้าง</button><button class="btn" id="rtX" style="min-height:36px;padding:3px 10px">✕</button></div>
 <button id="envChip" class="glass" title="กดเพื่อเปลี่ยนแสง: เรียลไทม์ / กลางวัน / กลางคืน"></button>
 
 <div id="indoorUI">
@@ -1949,9 +1951,20 @@ function fitPlaces(list){if(!list.length)return;if(list.length===1)return flyToP
 const MODE={tour:null,fly:null,follow:null,char:null},KEYS={};
 function hud(text,stop,compact){const h=$('#flyHud');if(!text){h.classList.remove('on');return}h.innerHTML=(compact?'':esc(text))+(stop?' <button class="btn" id="hudStop" style="min-height:32px;padding:3px 10px;margin-left:'+(compact?0:8)+'px">'+(compact?'⏹ หยุดบิน':'หยุด')+'</button>':'');h.classList.add('on');{const pd=$('#pad');if(pd&&pd.classList.contains('on')){const r=pd.getBoundingClientRect();h.style.bottom=(innerHeight-r.top+22)+'px';h.style.right='auto';h.style.left=(r.left+r.width/2)+'px';h.style.transform='translateX(-50%)'}else{h.style.bottom='';h.style.right='';h.style.left='';h.style.transform=''}}if(stop)$('#hudStop').onclick=()=>stopModes()}
 function stopModes(){if(MODE.char)endChar();if(MODE.tour)MODE.tour=null;if(MODE.fly)endFly();if(MODE.follow){MODE.follow=null;walker.visible=false}hud(null);controls.enabled=true}
-function startTour(){const alt=+$('#alt').value,pts=DATA.flyover.map(([x,z])=>new V(x,0,z));if(pts.length<2)return;
+function startTour(){const alt=+$('#alt').value,cr=UR.saved&&UR.saved.length>=2?UR.saved:DATA.flyover,pts=cr.map(([x,z])=>new V(x,0,z));if(pts.length<2)return;
   const curve=new THREE.CatmullRomCurve3(pts,false,'centripetal'),len=curve.getLength(),p0=curve.getPointAt(0).setY(alt),la=curve.getPointAt(Math.min(1,80/len)).setY(0);
   flyCam(p0,la,1.8,()=>{MODE.tour={curve,len,u:0,look:la.clone()};controls.enabled=false;hud('บินสำรวจ',true,true);const hb=$('#hudStop');hb.onclick=()=>{const T=MODE.tour;if(!T)return;T.paused=!T.paused;hb.textContent=T.paused?'▶ บินต่อ':'⏹ หยุดบิน'}})}
+/* ---------- เส้นทางบินสำรวจที่ผู้ใช้กำหนดเอง ---------- */
+const UR={on:false,pts:[],saved:(()=>{try{const a=JSON.parse(localStorage.getItem('kpchRoute')||'null');return Array.isArray(a)&&a.length>=2?a:null}catch(e){return null}})(),g:new THREE.Group()};scene.add(UR.g);
+function routeDraw(){while(UR.g.children.length){const c=UR.g.children[0];UR.g.remove(c);c.geometry?.dispose()}const P=UR.on?UR.pts:(UR.saved||[]);
+  P.forEach(([x,z],i)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(2.2,12,8),new THREE.MeshBasicMaterial({color:i===0?0x2ecc71:0xff7a1a,depthTest:false,transparent:true}));m.position.set(x,3,z);m.renderOrder=30;UR.g.add(m)});
+  if(P.length>1){const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(P.map(([x,z])=>new V(x,2.5,z))),new THREE.LineBasicMaterial({color:0xffb347,depthTest:false,transparent:true}));l.renderOrder=29;UR.g.add(l)}
+  $('#rtN').textContent=P.length?`เส้นทาง ${P.length} จุด · แตะเพิ่มจุดต่อ`:'แตะพื้นที่เพื่อเพิ่มจุดแรก'}
+function routeOpen(){stopModes();UR.on=true;UR.pts=UR.saved?UR.saved.map(p=>[...p]):[];$('#routeBar').style.display='flex';routeDraw();toast('แตะพื้นที่บนแผนที่เพื่อวางจุดบิน (เขียว = จุดเริ่ม)',3000)}
+function routeClose(){UR.on=false;$('#routeBar').style.display='none';routeDraw()}
+$('#bRoute').onclick=routeOpen;$('#rtX').onclick=routeClose;$('#rtUndo').onclick=()=>{UR.pts.pop();routeDraw()};
+$('#rtClr').onclick=()=>{UR.pts=[];UR.saved=null;try{localStorage.removeItem('kpchRoute')}catch(e){}routeDraw();toast('ล้างแล้ว — จะใช้เส้นทางมาตรฐาน',2200)};
+$('#rtGo').onclick=()=>{if(UR.pts.length<2){toast('ต้องมีอย่างน้อย 2 จุด');return}UR.saved=UR.pts.map(p=>[...p]);try{localStorage.setItem('kpchRoute',JSON.stringify(UR.saved))}catch(e){}routeClose();UR.g.clear();startTour()};
 function updTour(dt){const T=MODE.tour;if(!T||T.paused)return;T.u+=dt*(+$('#spd').value*5)/T.len;if(T.u>=1){stopModes();toast('บินสำรวจครบรอบแล้ว');return}
   const alt=+$('#alt').value,p=T.curve.getPointAt(T.u);p.y=alt;const a=T.curve.getPointAt(Math.min(1,T.u+Math.max(70,alt*1.3)/T.len));a.y=0;
   camera.position.lerp(p,1-Math.exp(-dt*3));T.look.lerp(a,1-Math.exp(-dt*1.5));camera.lookAt(T.look);controls.target.copy(T.look)}
@@ -2295,7 +2308,7 @@ cv.addEventListener('pointerup',e=>{if(CH.selfie){down=null;return}if(CH.active&
     if(IN.mode==='fps'){IN.walkTo=new V(h.point.x,0,h.point.z);toast('กำลังเดินไปยังจุดที่เลือก',1200)}
     else{const t=new V(h.point.x,h.point.y+1,h.point.z),off=IN.cam.position.clone().sub(IN.ctl.target);if(off.length()>40)off.setLength(40);IN.ctl.target.copy(t);IN.cam.position.copy(t).add(off)}
     openRoom(h.object.userData.room);return}
-  if(MODE.fly)return;if(MODE.char){const h=pickAt(e.clientX,e.clientY,[placeRoot,ground,outerGround],camera)[0];if(h){CH.walkTo=new V(h.point.x,0,h.point.z);goMark.position.set(h.point.x,.3,h.point.z);goT=0}return}const hits=pickAt(e.clientX,e.clientY,[placeRoot,bridgeRoot,ground,outerGround],camera);const h=hits[0];if(!h)return;
+  if(UR.on){const h=pickAt(e.clientX,e.clientY,[placeRoot,ground,outerGround],camera)[0];if(h){UR.pts.push([Math.round(h.point.x*10)/10,Math.round(h.point.z*10)/10]);routeDraw()}return}if(MODE.fly)return;if(MODE.char){const h=pickAt(e.clientX,e.clientY,[placeRoot,ground,outerGround],camera)[0];if(h){CH.walkTo=new V(h.point.x,0,h.point.z);goMark.position.set(h.point.x,.3,h.point.z);goT=0}return}const hits=pickAt(e.clientX,e.clientY,[placeRoot,bridgeRoot,ground,outerGround],camera);const h=hits[0];if(!h)return;
   if(h.object.userData.id){select(h.object.userData.id);return}
   if(h.object===ground||h.object===outerGround)goTo(h.point)});
 const goMark=new THREE.Mesh(new THREE.RingGeometry(1.2,2,40).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false}));goMark.renderOrder=7;scene.add(goMark);let goT=-1;
