@@ -58,10 +58,10 @@ button{cursor:pointer}
 #logo.has{border:none;background:none;border-radius:0;width:34px}
 #logo.has img{width:100%;height:100%;object-fit:contain;display:block}
 #logo input{position:absolute;inset:0;opacity:0;cursor:pointer}
-.ttl{flex:none;max-width:300px}
+.ttl{flex:none;max-width:340px}
 .ttl h1{font-size:19px;letter-spacing:.01em}
 .ttl h1 b{color:var(--acc);font-weight:600}
-.ttl p{margin:0;font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttl p{margin:0;font-size:13px;font-weight:500;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #searchWrap{position:relative;flex:1;max-width:420px;margin-left:auto}
 #search{width:100%;height:42px;border-radius:11px;border:1px solid var(--line);background:var(--panel2);padding:0 14px 0 38px;font-size:16px;outline:none}
 #search:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
@@ -321,7 +321,7 @@ body.selfie #chBtns,body.selfie #chAct,body.selfie #lockHint,body.selfie #hdr,bo
 <header id="hdr" class="glass">
   <button class="hbtn" id="menuBtn" aria-label="ซ่อน/แสดงเมนู" title="ซ่อน/แสดงเมนูด้านซ้าย"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
   <div id="logo" title="คลิกเพื่อใส่โลโก้สถานศึกษา"><span>โลโก้</span><input type="file" id="logoIn" accept="image/*" aria-label="ใส่โลโก้"></div>
-  <div class="ttl"><h1>3D SMART <b>CAMPUS</b></h1><p id="schoolName">Interactive School Map · โรงเรียนกาญจนาภิเษกวิทยาลัย ชัยภูมิ</p></div>
+  <div class="ttl"><h1>3D SMART <b>CAMPUS</b></h1><p id="schoolName">โรงเรียนกาญจนาภิเษกวิทยาลัย ชัยภูมิ</p></div>
   <div id="searchWrap">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input id="search" type="search" placeholder="ค้นหาสถานที่ เช่น อาคาร 1, หอพัก, สนาม" autocomplete="off" aria-label="ค้นหาสถานที่">
@@ -2424,7 +2424,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);T+=dt;
 
 /* ---------- boot ---------- */
 function boot(){
-  $('#schoolName').textContent='Interactive School Map · '+DATA.meta.schoolName;
+  $('#schoolName').textContent=DATA.meta.schoolName;$('#schoolName').title='Interactive School Map · '+DATA.meta.schoolName;
   try{const lg=localStorage.getItem(LS+'.logo');setLogo(lg||'img/logo.png')}catch(e){setLogo('img/logo.png')}
   initTextures();initGround();paintGround();rebuildPlaces();buildVegetation();buildNav();buildGraphViz();setTime(9.5);placeLabels();renderSection('overview',false);setupComposer();
   if(innerWidth<900)$('#drone').classList.add('min'),$('#droneMin').textContent='+';
