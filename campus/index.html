@@ -1977,7 +1977,10 @@ function startFly(){if(MODE.fly){stopModes();return}stopModes();TW=null;const d=
 function endFly(){const d=new V();camera.getWorldDirection(d);const t=d.y<-.05?Math.min(400,camera.position.y/-d.y):80;controls.target.copy(camera.position).addScaledVector(d,t);controls.target.y=Math.max(0,controls.target.y);MODE.fly=null;$('#bStartFly').innerHTML='<i>🛩️</i><span>START FLY</span>';pad(false)}
 function moveVec(yaw){const fw=new V(-Math.sin(yaw),0,-Math.cos(yaw)),rt=new V(Math.cos(yaw),0,-Math.sin(yaw)),m=new V();if(KEYS.f)m.add(fw);if(KEYS.b)m.sub(fw);if(KEYS.r)m.add(rt);if(KEYS.l)m.sub(rt);return m.lengthSq()?m.normalize():m}
 function updFly(dt){const F=MODE.fly;if(!F)return;camera.rotation.set(F.pitch,F.yaw,0,'YXZ');const sp=+$('#spd').value*7*(KEYS.shift?2.5:1)*dt;
-  camera.position.addScaledVector(moveVec(F.yaw),sp);if(KEYS.u)camera.position.y+=sp;if(KEYS.d)camera.position.y-=sp;
+  camera.position.addScaledVector(moveVec(F.yaw),sp);if(F.cruise==null){F.cruise=camera.position.y;F.y=F.cruise}if(KEYS.u)F.cruise+=sp;if(KEYS.d)F.cruise-=sp;F.cruise=THREE.MathUtils.clamp(F.cruise,2,600);
+  /* ยกระดับอัตโนมัติเมื่อมีอาคารสูงกว่าข้างหน้า แล้วกลับสู่ระดับที่ตั้งไว้เมื่อพ้น */
+  {let need=0;const hx=-Math.sin(F.yaw),hz=-Math.cos(F.yaw);for(const dl of[0,15,35]){const qx=camera.position.x+hx*dl,qz=camera.position.z+hz*dl;for(const pl of DATA.places){if(!pl.position||!pl.size)continue;const r=Math.hypot(pl.size.w||10,pl.size.d||10)/2+8;if(Math.abs(qx-pl.position.x)>r||Math.abs(qz-pl.position.z)>r)continue;if(Math.hypot(qx-pl.position.x,qz-pl.position.z)<r)need=Math.max(need,placeHeight(pl)+8)}}
+   const goal=Math.max(F.cruise,need);F.y+=(goal-F.y)*(1-Math.exp(-dt*(goal>F.y?3:.8)));camera.position.y=F.y}
   camera.position.set(THREE.MathUtils.clamp(camera.position.x,-900,900),THREE.MathUtils.clamp(camera.position.y,2,600),THREE.MathUtils.clamp(camera.position.z,-900,900))}
 function pad(on,fly){document.body.classList.toggle('padon',!!on);document.body.classList.toggle('flying',!!on&&!!fly);const p=$('#pad');p.classList.toggle('on',!!on&&isTouch);p.classList.toggle('fly',!!fly)}
 
