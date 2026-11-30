@@ -1947,11 +1947,11 @@ function fitPlaces(list){if(!list.length)return;if(list.length===1)return flyToP
 
 /* ---------- drone modes: fly-over tour, free fly, route follow ---------- */
 const MODE={tour:null,fly:null,follow:null,char:null},KEYS={};
-function hud(text,stop){const h=$('#flyHud');if(!text){h.classList.remove('on');return}h.innerHTML=esc(text)+(stop?' <button class="btn" id="hudStop" style="min-height:32px;padding:3px 10px;margin-left:8px">หยุด</button>':'');h.classList.add('on');if(stop)$('#hudStop').onclick=()=>stopModes()}
+function hud(text,stop,compact){const h=$('#flyHud');if(!text){h.classList.remove('on');return}h.innerHTML=(compact?'':esc(text))+(stop?' <button class="btn" id="hudStop" style="min-height:32px;padding:3px 10px;margin-left:'+(compact?0:8)+'px">'+(compact?'⏹ หยุดบิน':'หยุด')+'</button>':'');h.classList.add('on');if(stop)$('#hudStop').onclick=()=>stopModes()}
 function stopModes(){if(MODE.char)endChar();if(MODE.tour)MODE.tour=null;if(MODE.fly)endFly();if(MODE.follow){MODE.follow=null;walker.visible=false}hud(null);controls.enabled=true}
 function startTour(){const alt=+$('#alt').value,pts=DATA.flyover.map(([x,z])=>new V(x,0,z));if(pts.length<2)return;
   const curve=new THREE.CatmullRomCurve3(pts,false,'centripetal'),len=curve.getLength(),p0=curve.getPointAt(0).setY(alt),la=curve.getPointAt(Math.min(1,80/len)).setY(0);
-  flyCam(p0,la,1.8,()=>{MODE.tour={curve,len,u:0,look:la.clone()};controls.enabled=false;hud('กำลังบินสำรวจรอบโรงเรียน — ปรับความสูง/ความเร็วได้ระหว่างบิน',true)})}
+  flyCam(p0,la,1.8,()=>{MODE.tour={curve,len,u:0,look:la.clone()};controls.enabled=false;hud('บินสำรวจ',true,true)})}
 function updTour(dt){const T=MODE.tour;if(!T)return;T.u+=dt*(+$('#spd').value*5)/T.len;if(T.u>=1){stopModes();toast('บินสำรวจครบรอบแล้ว');return}
   const alt=+$('#alt').value,p=T.curve.getPointAt(T.u);p.y=alt;const a=T.curve.getPointAt(Math.min(1,T.u+Math.max(70,alt*1.3)/T.len));a.y=0;
   camera.position.lerp(p,1-Math.exp(-dt*3));T.look.lerp(a,1-Math.exp(-dt*1.5));camera.lookAt(T.look);controls.target.copy(T.look)}
