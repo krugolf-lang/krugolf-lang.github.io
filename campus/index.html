@@ -36,7 +36,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#cfd8dc}
 html,body{height:100dvh;overscroll-behavior:none;touch-action:manipulation}
 #stage{touch-action:none}
 /* โหมดเต็มจอ (ใช้ได้ทั้งมือถือที่ไม่รองรับ Fullscreen API เช่น iPhone) */
-body.immersive #hdr,body.immersive #side,body.immersive #drone,body.immersive #help,body.immersive #bar,body.immersive #sugg{display:none!important}
+body.immersive #hdr,body.immersive #side,body.immersive #help,body.immersive #bar,body.immersive #sugg{display:none!important}
 #exitFull{display:none;position:fixed;z-index:60;top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));height:42px;padding:0 14px;border-radius:21px;border:0;background:rgba(20,24,28,.55);color:#fff;font:600 14px Sarabun,sans-serif;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);gap:6px;align-items:center}
 body.immersive #exitFull{display:inline-flex}
 #fsMini{display:none;position:fixed;z-index:60;bottom:calc(10px + env(safe-area-inset-bottom));right:calc(10px + env(safe-area-inset-right));gap:6px}
@@ -312,6 +312,22 @@ body.selfie #chBtns,body.selfie #chAct,body.selfie #lockHint,body.selfie #hdr,bo
 #envChip span{color:var(--mute);font-size:12px}
 body:has(#info.on) #envChip,body.char #envChip,body.selfie #envChip,body.immersive #envChip,body.indoor #envChip{display:none}
 body.phone #envChip{top:calc(70px + env(safe-area-inset-top));font-size:12px;padding:5px 10px}body.phone.land #envChip{top:calc(8px + env(safe-area-inset-top))}
+/* เต็มจอ: แผงโดรนสำรวจอยู่เหนือปุ่ม + − ⌂ เดิน */
+body.immersive #drone{bottom:calc(84px + env(safe-area-inset-bottom))!important;right:12px!important}
+body.immersive.padon #drone{bottom:calc(222px + env(safe-area-inset-bottom))!important}
+body.immersive.char #drone,body.immersive.selfie #drone{display:none!important}
+/* ปุ่มแผงโดรน: ไอคอน (ซ่อนบนคอม/iPad) */
+#drone .btn i,#drone .rng span i{display:none;font-style:normal}#drone .rng span b{font-weight:inherit}
+/* มือถือ: แผงโดรนแบบกะทัดรัด ไอคอนเล็กแถวเดียว */
+body.phone #drone:not(.min){width:auto!important;max-width:calc(100vw - 16px);padding:8px 10px;right:8px!important}
+body.phone #drone:not(.min) h3{font-size:13px;margin:0 0 6px}
+body.phone #drone .grid{display:flex!important;gap:6px;margin-bottom:6px}
+body.phone #drone .grid .btn{width:42px;height:42px;min-height:0;padding:0;font-size:20px;border-radius:12px;display:flex;align-items:center;justify-content:center}
+body.phone #drone .grid .btn span{display:none}body.phone #drone .btn i{display:inline}
+body.phone #drone #bChar{font-size:0;width:42px;grid-column:auto!important}body.phone #drone #bChar::before{content:'🚶';font-size:20px}
+body.phone #drone .rng{grid-template-columns:24px 1fr 44px;gap:6px;margin:2px 0}body.phone #drone .rng span{width:24px;min-width:24px;text-align:center}body.phone #drone .rng span i{display:inline;font-size:15px}body.phone #drone .rng span b{display:none}
+body.phone #drone .rng input{width:100%}body.phone #drone .rng output{font-size:12px;min-width:42px}
+body.phone.land #drone:not(.min){bottom:calc(60px + env(safe-area-inset-bottom))!important}
 </style>
 </head>
 <body>
@@ -344,15 +360,15 @@ body.phone #envChip{top:calc(70px + env(safe-area-inset-top));font-size:12px;pad
   <h3 class="k" id="droneHd"><span><span class="di">🛸</span><span class="dt"> โดรนสำรวจ</span></span> <button class="ico" id="droneMin" aria-label="ย่อ/ขยาย">–</button></h3>
   <div class="body">
     <div class="grid">
-      <button class="btn" id="bStartFly">START FLY</button>
-      <button class="btn pri" id="bFlyOver">FLY OVER CAMPUS</button>
-      <button class="btn" id="bFlyTo">FLY TO BUILDING</button>
-      <button class="btn" id="bHome">RETURN HOME</button>
+      <button class="btn" id="bStartFly"><i>🛩️</i><span>START FLY</span></button>
+      <button class="btn pri" id="bFlyOver"><i>🎬</i><span>FLY OVER CAMPUS</span></button>
+      <button class="btn" id="bFlyTo"><i>🏢</i><span>FLY TO BUILDING</span></button>
+      <button class="btn" id="bHome"><i>⌂</i><span>RETURN HOME</span></button>
       <button class="btn go" id="bChar" style="grid-column:1/-1">🚶 เดินด้วยตัวละคร</button>
     </div>
-    <div class="rng"><span>ความสูง</span><input type="range" id="alt" min="25" max="180" value="70"><output id="altO">70 ม.</output></div>
-    <div class="rng"><span>ความเร็ว</span><input type="range" id="spd" min="1" max="10" value="4"><output id="spdO">4</output></div>
-    <div class="rng"><span>เวลา</span><input type="range" id="tod" min="0" max="23.75" step="0.25" value="9.5"><output id="todO">09:30</output></div>
+    <div class="rng"><span><i>⛰️</i><b>ความสูง</b></span><input type="range" id="alt" min="25" max="180" value="70"><output id="altO">70 ม.</output></div>
+    <div class="rng"><span><i>⚡</i><b>ความเร็ว</b></span><input type="range" id="spd" min="1" max="10" value="4"><output id="spdO">4</output></div>
+    <div class="rng"><span><i>🕐</i><b>เวลา</b></span><input type="range" id="tod" min="0" max="23.75" step="0.25" value="9.5"><output id="todO">09:30</output></div>
   </div>
 </section>
 
@@ -458,7 +474,7 @@ function bld(o){return Object.assign({
 const DEFAULT_DATA = {
   meta:{
     schoolName:'โรงเรียนกาญจนาภิเษกวิทยาลัย ชัยภูมิ',
-    version:232,
+    version:234,
     source:'ตำแหน่งอาคาร ถนน และสนาม ประมาณจากภาพถ่ายดาวเทียมที่แนบมา; รูปทรงอาคารอ้างอิงภาพถ่ายอาคารจริง',
     notice:'ข้อมูลที่ไม่มีหลักฐาน (จำนวนชั้น, การใช้งาน, ผังภายใน, เส้นทาง) เป็นค่าประมาณการ แก้ไขได้'
   },
@@ -574,6 +590,17 @@ const DEFAULT_DATA = {
   shrubs:[{pts:PT([[564.7,157.4],[564.6,104]])},{pts:PT([[571.3,157.4],[571.2,104]])},{pts:PT([[488,187],[510,190],[510,219]])},{pts:PT([[487,165.5],[551,165.5],[554.5,163.5],[558,161],[561,158.7],[564.7,157.4]])},{pts:PT([[575,104],[592,106]])},{pts:PT([[489,163],[491.5,158],[492,142],[456,141.5],[456,108],[462,104.5],[556,104.5]])},{pts:PT([[592,106],[598.5,106],[606.5,120],[634.5,148],[620.3,212.3],[581.2,210.7],[581.2,180],[582.5,175.9],[583,172],[582.5,168.1],[581,164.5],[578.6,161.4],[575,158.7],[571.3,157.4]])},{pts:PT([[525.3,173.3],[553,173.3],[554,177.5],[555.7,180.6],[555.7,209.6],[525.3,208.3],[525.3,173.3]])}],
   /* จุดทิ้งขยะแยกประเภท ท้ายถนนข้างอาคาร 3 (ตามภาพผู้ใช้ 29 พ.ย. 2569) */
   wasteBins:[{at:P(289,333.6),angle:0,name:'จุดทิ้งขยะ'}],
+  /* ไฟถนนนีออนสีขาว: ตามแนวเส้นสีแดงที่ครูวาด (30 พ.ย. 2569) · side = ทิศฝั่งที่ตั้งเสา [x,z] */
+  streetLights:[{road:'R-DORM',from:0,to:5,side:[0,1]},{road:'R-DORM-W',side:[-1,0],start:12},{road:'R-B6N',from:3,to:5,side:[-.5,1]},
+    {road:'R-COURTS',side:[1,0]},{road:'R-EAST',from:0,to:3,side:[0,-1]},
+    {road:'R-RING',from:21,to:22,side:[1,-1]},{road:'R-RING',from:10,to:11,side:[-1,1]},{road:'R-IN-E',side:[1,0]},{road:'R-IN-W',side:[-1,0]},
+    {road:'R-TOP',from:0,to:2,side:[0,1]},{road:'R-TOP',side:[0,-1],start:10}],
+  /* เสาไฟนีออนตามถนน (ตามแนวเส้นแดงในภาพผู้ใช้ 30 พ.ย. 2569) */
+  streetLights:[
+    {road:'R-DORM',from:3,to:6,toward:[240,0]},{road:'R-DORM-W',from:0,to:3,toward:[120,99]},{road:'R-DORM',from:0,to:3,toward:[150,0]},
+    {road:'R-COURTS',from:5,to:4,toward:[166,7]},{road:'R-COURTS',from:4,to:0,toward:[170,-63]},{road:'R-EAST',from:0,to:2.9,toward:[100,-220]},
+    {road:'R-RING',from:21,to:22,away:[2,-97]},{road:'R-RING',from:10,to:11,away:[2,-97]},
+    {road:'R-TOP',from:0,to:2.6,toward:[-80,-60]},{road:'R-TOP',from:0,to:6,toward:[-100,-170]}],
   specialTrees:[{at:P(497,207),color:'#e8c12c',name:'ต้นไม้ดอกสีเหลือง',fence:true},{at:P(531,193.5),color:'#ec8fb8',leaf:'#6f9a4a',name:'ต้นจำปีดอกสีชมพู'},{at:P(531,185.5),color:'#ec8fb8',leaf:'#6f9a4a',name:'ต้นจำปีดอกสีชมพู'},{at:P(348,104),kind:'redpalm',name:'ต้นหมากแดง'},{at:P(342.5,104),kind:'redpalm',name:'ต้นหมากแดง'},{at:P(337,104),kind:'redpalm',name:'ต้นหมากแดง'},{at:P(364,112),kind:'redpalm',name:'ต้นหมากแดง'},{at:P(364,119),kind:'redpalm',name:'ต้นหมากแดง'},{at:P(410,132.5),color:'#f0a234',leaf:'#5f9442',name:'ต้นจำปา'},{at:P(401,132.5),color:'#f0a234',leaf:'#5f9442',name:'ต้นจำปา'},{at:P(619.7,143),kind:'banyan',name:'ต้นไทร'},{at:P(609.1,132.1),kind:'banyan',name:'ต้นไทร'},{at:P(582.1,142),kind:'tall',name:'ต้นไม้สูง'},{at:P(583.7,115.3),kind:'tall',name:'ต้นไม้สูง'},{at:P(597.7,113.6),kind:'tall',name:'ต้นไม้สูง'}],
   fences:[{id:'F-FOOT',height:1.8,pts:PT([[74,93.2],[106,91.2]]),gates:[{at:P(90,92.2),width:7.5}]},{id:'F-FRONT-W',height:1.8,pts:PT([[293.2,90.2],[537.5,74.2],[547.5,73.4],[568.3,87.2]])},
     {id:'F-FRONT-E',height:1.8,pts:PT([[671, 30.1], [680.9, 28.9], [715.1, 26.0], [815.0, 19.1], [915.1, 8.0], [1015.0, -9.9], [1065.1, -21.9], [1200, -52.7], [1330, -85.7], [1430, -110.7]]),
@@ -1716,6 +1743,35 @@ function nearPath(x,z,pad){for(const p of DATA.paths){if(p.hidden)continue;for(l
 let VEG=[];
 function crownGeo(){const parts=[];const R=rng(5);for(const [x,y,z,r] of [[0,0,0,1],[.55,-.15,.2,.72],[-.5,-.1,-.25,.75],[.1,.35,-.3,.65],[-.2,-.2,.5,.62]]){const s=new THREE.IcosahedronGeometry(r,2);const pa=s.attributes.position;for(let i=0;i<pa.count;i++){const f=1+(R()-.5)*.22;pa.setXYZ(i,pa.getX(i)*f+x,pa.getY(i)*f+y,pa.getZ(i)*f+z)}parts.push(s)}
   const g=mergeGeometries(parts.map(p=>p.index?p.toNonIndexed():p));g.computeVertexNormals();return g}
+/* ---------- ไฟถนนนีออนสีขาว ตามถนนภายในโรงเรียน (type 'road') เว้นระยะ ~24 ม. ---------- */
+const SL={pool:null,list:[]};
+function buildStreetLights(){const SP=20,MIN=9,boxes=DATA.places.filter(p=>p.size).map(p=>{const r=(p.rotation||0)*DEG;return{x:p.position.x,z:p.position.z,c:Math.cos(r),s:Math.sin(r),hw:p.size.w/2+.8,hd:p.size.d/2+.8}});
+  const inBox=(x,z)=>boxes.some(b=>{const dx=x-b.x,dz=z-b.z,lx=dx*b.c+dz*b.s,lz=-dx*b.s+dz*b.c;return Math.abs(lx)<b.hw&&Math.abs(lz)<b.hd});
+  const segD=(x,z,a,b)=>{const vx=b[0]-a[0],vz=b[1]-a[1],L=vx*vx+vz*vz,t=L?Math.max(0,Math.min(1,((x-a[0])*vx+(z-a[1])*vz)/L)):0;return Math.hypot(a[0]+t*vx-x,a[1]+t*vz-z)};
+  const onRoad=(x,z)=>DATA.paths.some(r=>(r.type==='road'||r.type==='highway')&&r.pts.some((q,i)=>i>0&&segD(x,z,r.pts[i-1],q)<r.width/2+.4));
+  const L=[];
+  /* แนวเสาไฟตามที่ผู้ใช้กำหนด: ถนน · ช่วงจุด (from→to, ทศนิยมได้) · ฝั่ง (toward/away จุดอ้างอิง) */
+  for(const run of DATA.streetLights||[]){const r=DATA.paths.find(p=>p.id===run.road);if(!r)continue;const pts=r.pts,a0=Math.min(run.from,run.to),a1=Math.max(run.from,run.to);
+    const at=t=>{const i=Math.min(pts.length-2,Math.floor(t)),f=t-i,A=pts[i],B=pts[i+1];return[A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f,B[0]-A[0],B[1]-A[1]]};
+    let len=0;const S=[];for(let t=a0;t<a1-1e-6;){const nt=Math.min(a1,Math.floor(t)+1),[x0,z0]=at(t),[x1,z1]=at(nt-1e-6);S.push([t,nt,Math.hypot(x1-x0,z1-z0)]);len+=S[S.length-1][2];t=nt}
+    const n=Math.max(1,Math.round(len/SP)),step=len/n;
+    for(let q=0;q<n;q++){let d=step*(q+.5),t=a0;for(const [ta,tb,l] of S){if(d<=l||tb===a1){t=ta+(tb-ta)*Math.min(1,d/(l||1));break}d-=l}
+      const [cx,cz,dx,dz]=at(t),ll=Math.hypot(dx,dz)||1,ux=dx/ll,uz=dz/ll,nx=-uz,nz=ux,ref=run.toward||run.away;let sd=Math.sign((ref[0]-cx)*nx+(ref[1]-cz)*nz)||1;if(run.away)sd=-sd;
+      const off=r.width/2+.75;let x=cx+nx*sd*off,z=cz+nz*sd*off;
+      for(let tries=0;tries<4&&(onRoad(x,z)||inBox(x,z));tries++){t=Math.min(a1,Math.max(a0,t+(tries%2?-1:1)*(tries+1)*.08));const [ax,az]=at(t);x=ax+nx*sd*off;z=az+nz*sd*off}
+      if(onRoad(x,z)||inBox(x,z)||L.some(l=>Math.hypot(l.x-x,l.z-z)<MIN))continue;L.push({x,z,yaw:Math.atan2(nz*sd,-nx*sd)})/* แขนโคมยื่นเข้าหาถนน */}}
+  SL.list=L;if(!L.length)return;const n=L.length,grp=new THREE.Group(),M=new THREE.Matrix4(),Q=new THREE.Quaternion(),Sc=new THREE.Vector3(1,1,1),Y=new THREE.Vector3(0,1,0);
+  const pole=new THREE.MeshStandardMaterial({color:0x9aa1a8,roughness:.45,metalness:.6}),head=new THREE.MeshStandardMaterial({color:0xd9dde1,roughness:.4,metalness:.4}),tube=new THREE.MeshStandardMaterial({color:0xf4f8ff,emissive:0xffffff,emissiveIntensity:.22,roughness:.2});
+  /* ชิ้นส่วนในพิกัดท้องถิ่น: แขนยื่นไปทาง +x (เข้าหาถนน) */
+  const parts=[[new THREE.CylinderGeometry(.07,.1,6.4,10).translate(0,3.2,0),pole],[new THREE.CylinderGeometry(.16,.2,.5,10).translate(0,.25,0),pole],
+    [new THREE.BoxGeometry(1.7,.07,.07).translate(.8,6.32,0),pole],[new THREE.BoxGeometry(.06,.5,.06).rotateZ(-.6).translate(.18,6.05,0),pole],
+    [new THREE.BoxGeometry(1.25,.1,.3).translate(1.35,6.27,0),head],[new THREE.BoxGeometry(1.15,.05,.16).translate(1.35,6.2,0),tube]];
+  for(const [geo,mat] of parts){const im=new THREE.InstancedMesh(geo,mat,n);im.castShadow=mat!==tube;im.receiveShadow=false;
+    L.forEach((l,i)=>{Q.setFromAxisAngle(Y,l.yaw);M.compose(new THREE.Vector3(l.x,0,l.z),Q,Sc);im.setMatrixAt(i,M)});grp.add(im)}
+  /* วงแสงบนพื้นตอนกลางคืน */{const [c,g]=cvs(128,128),gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(235,242,255,.9)');gr.addColorStop(.5,'rgba(220,232,255,.35)');gr.addColorStop(1,'rgba(220,232,255,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);
+    const t=new THREE.CanvasTexture(c);SL.pool=new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,fog:false});
+    const im=new THREE.InstancedMesh(new THREE.PlaneGeometry(9,9).rotateX(-Math.PI/2).translate(1.35,.06,0),SL.pool,n);im.renderOrder=2;L.forEach((l,i)=>{Q.setFromAxisAngle(Y,l.yaw);M.compose(new THREE.Vector3(l.x,0,l.z),Q,Sc);im.setMatrixAt(i,M)});grp.add(im)}
+  scene.add(grp)}
 function buildVegetation(){
   for(const m of VEG){scene.remove(m);m.dispose?.()}VEG=[];
   const R=rng(42),trees=[],shrubs=[];
@@ -2425,6 +2481,7 @@ function applyNight(n){if(!ENV.wins){ENV.wins=[];ENV.lamps=[];const glow=new Map
     scene.traverse(o=>{if(!o.isMesh)return;for(const m of(Array.isArray(o.material)?o.material:[o.material])){if(!m||!m.isMeshStandardMaterial)continue;
       const WT=[TEX.win,TEX.corr,TEX.end,TEX.outer,TEX.bal,TEX.clere].filter(Boolean);if(m.map&&WT.some(t=>t===m.map||t.source===m.map.source)){const gt=mk(m.map);if(gt&&!m.userData.nightOK){m.emissiveMap=gt;m.emissive=new THREE.Color(0xffc978);m.emissiveIntensity=0;m.userData.nightOK=1;m.needsUpdate=true;ENV.wins.push(m)}}
       else if(m.emissive&&m.emissive.getHex()>0&&!m.userData.lampOK){m.userData.lampOK=1;m.userData.ei=m.emissiveIntensity;ENV.lamps.push(m)}}})}
+  if(SL.pool)SL.pool.opacity=n*.55;
   for(const m of ENV.wins)m.emissiveIntensity=n*.9;for(const m of ENV.lamps)m.emissiveIntensity=m.userData.ei*(1+n*4);
   if(!ENV.stars){const N=1400,pos=new Float32Array(N*3);for(let i=0;i<N;i++){const u=Math.random(),v=Math.random()*.9+.08,th=u*Math.PI*2,ph=Math.acos(v);pos.set([Math.sin(ph)*Math.cos(th)*5200,Math.cos(ph)*5200,Math.sin(ph)*Math.sin(th)*5200],i*3)}
     const gm=new THREE.BufferGeometry();gm.setAttribute('position',new THREE.BufferAttribute(pos,3));ENV.stars=new THREE.Points(gm,new THREE.PointsMaterial({color:0xffffff,size:2.2,sizeAttenuation:false,transparent:true,opacity:0,fog:false,depthWrite:false}));scene.add(ENV.stars)}
@@ -2468,12 +2525,12 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);T+=dt;
 function boot(){
   $('#schoolName').textContent=DATA.meta.schoolName;$('#schoolName').title='Interactive School Map · '+DATA.meta.schoolName;
   try{const lg=localStorage.getItem(LS+'.logo');setLogo(lg||'img/logo.png')}catch(e){setLogo('img/logo.png')}
-  initTextures();initGround();paintGround();rebuildPlaces();buildVegetation();buildNav();buildGraphViz();setTime(9.5);try{ENV.mode=localStorage.getItem(LS+'.env')||'real'}catch(e){}if(ENV.mode==='manual')ENV.mode='real';envApply();if(ENV.mode==='real')fetchWx();placeLabels();renderSection('overview',false);setupComposer();
+  initTextures();initGround();paintGround();rebuildPlaces();buildVegetation();buildStreetLights();buildNav();buildGraphViz();setTime(9.5);try{ENV.mode=localStorage.getItem(LS+'.env')||'real'}catch(e){}if(ENV.mode==='manual')ENV.mode='real';envApply();if(ENV.mode==='real')fetchWx();placeLabels();renderSection('overview',false);setupComposer();
   $('#drone').classList.add('min');$('#droneMin').textContent='+';/* เปิดครั้งแรก: ย่อแผงโดรนไว้ */
   camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();camera.position.set(-420,520,900);controls.target.set(0,0,0);camera.lookAt(0,0,0);
   renderer.setAnimationLoop(frame);
   setTimeout(()=>{$('#loader').classList.add('done');view('home',2.6)},120);
-  window.__campus={pick:(x,y)=>{ndc.set(x,y);ray.setFromCamera(ndc,camera);const h=ray.intersectObjects(scene.children,true)[0];if(!h)return null;const o=h.object,p=o.geometry.parameters||{};let b=o;while(b.parent&&b.parent.userData?.id)b=b.parent;const l=b.worldToLocal(h.point.clone());return [o.position.x.toFixed(1),o.position.y.toFixed(1),o.position.z.toFixed(1),o.geometry.type,JSON.stringify(p).slice(0,120),l.x.toFixed(1),l.y.toFixed(1),l.z.toFixed(1),b?.userData?.id]},enterIndoor:id=>enterIndoor(id),IN:()=>IN,labels:()=>LBL.filter(l=>l.place).map(l=>[l.el.textContent,...l.pos.toArray()]),scene,VEG:()=>VEG,cam:(p,t)=>{TW=null;MODE.tour=null;camera.position.set(...p);controls.target.set(...t);controls.enabled=true;controls.update()},DATA,select,view,enterIndoor,exitIndoor,setFloor,setInMode,computeRoute,startTour,startFly,stopModes,startChar,endChar,CH,KEYS,chB:(x,z)=>chBlockedOut(x,z),chG:(x,z,c)=>chGround(x,z,c),chStep:(n,dt)=>{for(let i=0;i<n;i++)updChar(dt);return [CH.pos.toArray(),CH.gy]},OB:()=>OBST,chEnter:id=>chEnter(byId(id)),renderSection,NAV:()=>NAV,IN,UI,camera,controls,MODE,ROUTE:()=>ROUTE};
+  window.__campus={pick:(x,y)=>{ndc.set(x,y);ray.setFromCamera(ndc,camera);const h=ray.intersectObjects(scene.children,true)[0];if(!h)return null;const o=h.object,p=o.geometry.parameters||{};let b=o;while(b.parent&&b.parent.userData?.id)b=b.parent;const l=b.worldToLocal(h.point.clone());return [o.position.x.toFixed(1),o.position.y.toFixed(1),o.position.z.toFixed(1),o.geometry.type,JSON.stringify(p).slice(0,120),l.x.toFixed(1),l.y.toFixed(1),l.z.toFixed(1),b?.userData?.id]},enterIndoor:id=>enterIndoor(id),IN:()=>IN,labels:()=>LBL.filter(l=>l.place).map(l=>[l.el.textContent,...l.pos.toArray()]),scene,VEG:()=>VEG,cam:(p,t)=>{TW=null;MODE.tour=null;camera.position.set(...p);controls.target.set(...t);controls.enabled=true;controls.update()},DATA,select,view,enterIndoor,exitIndoor,setFloor,setInMode,computeRoute,startTour,startFly,stopModes,startChar,endChar,CH,KEYS,SL,chB:(x,z)=>chBlockedOut(x,z),chG:(x,z,c)=>chGround(x,z,c),chStep:(n,dt)=>{for(let i=0;i<n;i++)updChar(dt);return [CH.pos.toArray(),CH.gy]},OB:()=>OBST,chEnter:id=>chEnter(byId(id)),renderSection,NAV:()=>NAV,IN,UI,camera,controls,MODE,ROUTE:()=>ROUTE};
 }
 try{boot()}catch(e){console.error(e);$('#loadMsg').textContent='เกิดข้อผิดพลาดในการโหลด: '+e.message}
 </script>
