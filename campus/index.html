@@ -476,13 +476,13 @@ function bld(o){return Object.assign({
 const DEFAULT_DATA = {
   meta:{
     schoolName:'โรงเรียนกาญจนาภิเษกวิทยาลัย ชัยภูมิ',
-    version:235,
+    version:236,
     source:'ตำแหน่งอาคาร ถนน และสนาม ประมาณจากภาพถ่ายดาวเทียมที่แนบมา; รูปทรงอาคารอ้างอิงภาพถ่ายอาคารจริง',
     notice:'ข้อมูลที่ไม่มีหลักฐาน (จำนวนชั้น, การใช้งาน, ผังภายใน, เส้นทาง) เป็นค่าประมาณการ แก้ไขได้'
   },
   places:[
     bld({id:'BLD-01',name:'อาคาร 1',type:'อาคารอเนกประสงค์ (โรงอาหาร / ห้องสมุด / หอประชุม)',position:P(843,295),rotation:46,size:{w:67.5,d:26},floors:3,floorHeight:4.5,corridor:false,crossGables:[],
-      wallColor:'#efe2bd',plinthColor:'#9d8fc4',roofColor:'#f5c04a',endStyles:{'-1':'hall','1':'tower'},openGround:1,hallLobby:{h:3.4,downW:4,upW:3.6,end:-1},welfareShop:{width:6,front:3.2,door:3,end:1},hallPlanter:{side:[-1,1],fence:true,fenceColor:'#f4f4f1',tall:true},stairPlanters:{n:5,w:2},backEntry:[{end:-1,toilet:'ห้องน้ำชาย'},{end:1,noToilet:true},{end:-1,face:'front',toilet:'ห้องน้ำหญิง',toiletColor:'#c2477e'}],porchText:'อาคารเอนกประสงค์กาญจนาภิเษก',indoorPlan:['canteen','library','auditorium'],
+      wallColor:'#efe2bd',plinthColor:'#9d8fc4',roofColor:'#f5c04a',endStyles:{'-1':'hall','1':'tower'},openGround:1,hallLobby:{h:3.4,downW:4,upW:3.6,end:-1},welfareShop:{width:6,front:3.2,door:3,end:1},hallPlanter:{side:[-1,1],fence:true,fenceColor:'#f4f4f1',tall:true},stairPlanters:{n:5,w:2},graniteFloor:true,backEntry:[{end:-1,toilet:'ห้องน้ำชาย'},{end:1,noToilet:true},{end:-1,face:'front',toilet:'ห้องน้ำหญิง',toiletColor:'#c2477e'}],porchText:'อาคารเอนกประสงค์กาญจนาภิเษก',indoorPlan:['canteen','library','auditorium'],
       floorsNote:'ตามข้อมูลจากครู: ชั้น 1 โรงอาหาร · ชั้น 2 ห้องสมุด · ชั้น 3 หอประชุม (บันไดหน้าอาคารขึ้นชั้น 2 โดยตรง)',facilities:['โรงอาหาร (ชั้น 1)','ห้องสมุด (ชั้น 2)','หอประชุมขนาดใหญ่ (ชั้น 3)'],
       images:['img/ref-3.jpg'],aliases:['ตึก 1','อาคารอเนกประสงค์','อาคารอเนกประสงค์กาญจนาภิเษก','โรงอาหาร','ห้องสมุด','ห้องสมุดกลาง','หอประชุม'],entrance:P(786.7,191.8)}),
     bld({id:'BLD-02',throughHall:{w:7.2,h:3.3,z:0},name:'อาคาร 2',position:P(428,176),rotation:180,size:{w:51.8,d:28},floors:3,crossGables:[0],roofDormers:{n:3,side:-1},porch:true,corridor:false,roofColor:'#f5c04a',endStyle:'blank',endEntrance:-1,backStyle:'fins',goldVent:true,plinthColor:'#c9562f',stripe:true,
@@ -755,6 +755,7 @@ function initTextures(){
   [c,g]=cvs(180,120);[['#a51931',0,20],['#f4f5f8',20,40],['#2d2a4a',40,80],['#f4f5f8',80,100],['#a51931',100,120]].forEach(([col,a,b])=>{g.fillStyle=col;g.fillRect(0,a,180,b-a)});TEX.flag=mkTex(c,{rep:false});
   [c,g]=cvs(512,512);g.fillStyle='#9e9064';g.fillRect(0,0,512,512);for(let i=0;i<5000;i++){const v=R0();g.fillStyle=v<.5?`rgba(120,110,70,${.1+R0()*.15})`:`rgba(170,160,110,${.08+R0()*.12})`;g.beginPath();g.arc(R0()*512,R0()*512,1+R0()*9,0,7);g.fill()}TEX.outer=mkTex(c);
   [c,g]=cvs(256,256);g.fillStyle='#e9e5dc';g.fillRect(0,0,256,256);g.strokeStyle='rgba(0,0,0,.12)';g.lineWidth=2;for(let i=0;i<=256;i+=64){g.beginPath();g.moveTo(i,0);g.lineTo(i,256);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(256,i);g.stroke()}TEX.tile=mkTex(c);
+  /* กระเบื้องแกรนิตโต้สีครีม 1 แผ่น/ภาพ (ใช้ร่วม: ลานหน้าอาคาร + พื้นชั้น 1 ภายนอก/ภายใน) */[c,g]=cvs(256,256);g.fillStyle='#e4dccb';g.fillRect(0,0,256,256);for(let i=0;i<1600;i++){g.fillStyle=`rgba(${120+Math.random()*80|0},${110+Math.random()*70|0},${90+Math.random()*60|0},.2)`;g.fillRect(Math.random()*256,Math.random()*256,2,2)}g.strokeStyle='rgba(150,138,118,.6)';g.lineWidth=4;g.strokeRect(0,0,256,256);TEX.granite=mkTex(c);
 }
 
 /* ---------- capsule outline (island / basin) ---------- */
@@ -1017,11 +1018,12 @@ function openPilotisFloor(g,p,M,L,D,fh,bays){const B=boxBatch(),S=o=>new THREE.M
   const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;const bn=new THREE.Mesh(new THREE.PlaneGeometry(3.6,1.4),new THREE.MeshBasicMaterial({map:tx}));bn.position.set(sx0-e*.2,.9+sh+1.75,w*.12);bn.rotation.y=e>0?-Math.PI/2:Math.PI/2;g.add(bn);
   const fl=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.16,0),S({}),300),o=new THREE.Object3D(),cc=new THREE.Color();let n=0;for(let z=-w/2+.3;z<w/2-.3;z+=.16){o.position.set(sx0-e*(sd-.35),.9+sh+.2+(n%3)*.06,z);o.updateMatrix();fl.setMatrixAt(n,o.matrix);fl.setColorAt(n++,cc.set([0xf6d23e,0xffffff,0xf2a3c0,0xf6d23e][n%4]))}fl.count=n;g.add(fl)}
 function openCanteenFloor(g,p,M,L,D,zc,fh,side){
-  const B=boxBatch(),std=o=>new THREE.MeshStandardMaterial(Object.assign({roughness:.7},o)),y0=.9,
-    floorM=std({color:0xd8d3c8,roughness:.85}),ceilM=std({color:0xf3f1ec,roughness:.9}),tile=std({color:0xf4f4f0,roughness:.4}),steel=std({color:0xb9bec4,metalness:.7,roughness:.3}),
+  let floorM;const B=boxBatch(),std=o=>new THREE.MeshStandardMaterial(Object.assign({roughness:.7},o)),y0=.9,
+    floorM0=std({color:0xd8d3c8,roughness:.85}),ceilM=std({color:0xf3f1ec,roughness:.9}),tile=std({color:0xf4f4f0,roughness:.4}),steel=std({color:0xb9bec4,metalness:.7,roughness:.3}),
     wood=std({color:0xb98a57,roughness:.6}),leg=std({color:0x5b6066,metalness:.5,roughness:.4}),colM=M.wall;
   const zf=zc+side*(D/2-.1),zbk=zc-side*(D/2-.1);
-  const HPc=hallPlan(p,L,fh);B.box(L-.3,.05,D-.3,0,y0+.02,zc,floorM);if(HPc){const e=HPc.end,xs=e*L/2,xi=xs-e*(HPc.run+.3),hw=HPc.downW/2+.2,xa=Math.min(xs,xi),xb=Math.max(xs,xi);B.box(L-.2-(xb-xa),.35,D-.2,e<0?(xb+L/2)/2:(xa-L/2)/2,fh-.17,zc,ceilM);for(const q of[-1,1]){const w=(D-.2)/2-hw;B.box(xb-xa,.35,w,(xa+xb)/2,fh-.17,q*(hw+w/2),ceilM)}}else B.box(L-.2,.35,D-.2,0,fh-.17,zc,ceilM);
+  floorM=floorM0;if(p.graniteFloor){const t=TEX.granite.clone();t.needsUpdate=true;t.repeat.set((L-.3)/1.2,(D-.3)/1.2);floorM=std({map:t,roughness:.35,metalness:.05})}
+  const HPc=hallPlan(p,L,fh);B.box(L-.3,.05,D-.3,0,y0+.02,zc,floorM);if(HPc){const e=HPc.end,xs=e*L/2,xi=xs-e*(HPc.run+.3),hw=HPc.downW/2+.2,xa=Math.min(xs,xi),xb=Math.max(xs,xi);B.box(L-.2-(xb-xa),.35,D-.2,e<0?(xb+L/2)/2:(xa-L/2)/2,fh-.17,zc,ceilM);for(const q of[-1,1]){const w=(D-.2)/2-hw;B.box(xb-xa,.35,w,(xa+xb)/2,fh-.17,q*(hw+w/2),ceilM)}if(p.graniteFloor){/* พื้นโถงชั้นบน (ระดับลานหน้า) แกรนิตโต้ ต่อเนื่องจากลาน */const gp=(w,d,x,z)=>{const t=TEX.granite.clone();t.needsUpdate=true;t.repeat.set(w/1.2,d/1.2);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({map:t,roughness:.35,metalness:.05}));m.position.set(x,fh+.012,z);m.receiveShadow=true;g.add(m)};gp(L-.2-(xb-xa),D-.2,e<0?(xb+L/2)/2:(xa-L/2)/2,zc);for(const q of[-1,1]){const w=(D-.2)/2-hw;gp(xb-xa,w,(xa+xb)/2,q*(hw+w/2))}}}else B.box(L-.2,.35,D-.2,0,fh-.17,zc,ceilM);
   {const cs=p._cuts;if(cs&&cs.length){const A=-L/2+.15,Bx=L/2-.15,sg=[];let u=A;for(const c of [...cs].sort((a,b)=>a[0]-b[0])){sg.push([u,c[0]]);u=c[1]}sg.push([u,Bx]);for(const [u,v] of sg)if(v-u>.2)B.box(v-u,fh-y0,.2,(u+v)/2,y0+(fh-y0)/2,zbk+side*.1,M.wall)}else B.box(L-.3,fh-y0,.2,0,y0+(fh-y0)/2,zbk+side*.1,M.wall)}for(const s of[-1,1])B.box(.2,fh-y0,D-.3,s*(L/2-.2),y0+(fh-y0)/2,zc,M.wall);
   B.box(L-.2,.6,.3,0,fh-.3,zf-side*.05,M.white);
   const nb=Math.max(2,Math.round(L/7.5));for(let j=1;j<nb;j++){const x=-L/2+j*L/nb;B.box(.55,fh-y0,.55,x,y0+(fh-y0)/2,zc+side*D*.12,colM)}
@@ -1202,7 +1204,7 @@ function makeBuilding(p){
       const x=s*(L/2);
       if(st==='hall'){const cw=Math.min(D*.5,14),cd=2.2,ch=H*.98,gold=M.gold,cream=M.wall,lav=new THREE.MeshStandardMaterial({color:p.plinthColor||'#9d8fc4',roughness:.8});
         if(p.hallLobby){/* โถงหน้าอาคาร: บันไดลงโรงอาหารตรงกลาง + บันไดขึ้นชั้นบนฝั่งขวา (ข้อมูลร่วมกับผังภายใน hallPlan) */
-          const HP=hallPlan(p,L,fh),pf0=fh,LH=HP.h,terr=new THREE.MeshStandardMaterial({color:0xd8cbb4,roughness:.5}),lav2=new THREE.MeshStandardMaterial({color:0xb9c0d6,roughness:.85}),rail=new THREE.MeshStandardMaterial({color:0xd4d8dc,metalness:.85,roughness:.25}),stp=new THREE.MeshStandardMaterial({color:0xd5c9b2,roughness:.6});
+          const HP=hallPlan(p,L,fh),pf0=fh,LH=HP.h,terr=p.graniteFloor?(()=>{const t=TEX.granite.clone();t.needsUpdate=true;t.repeat.set(3,10);return new THREE.MeshStandardMaterial({map:t,roughness:.35,metalness:.05})})():new THREE.MeshStandardMaterial({color:0xd8cbb4,roughness:.5}),lav2=new THREE.MeshStandardMaterial({color:0xb9c0d6,roughness:.85}),rail=new THREE.MeshStandardMaterial({color:0xd4d8dc,metalness:.85,roughness:.25}),stp=new THREE.MeshStandardMaterial({color:0xd5c9b2,roughness:.6});
           add(new THREE.BoxGeometry(cd,pf0,cw),cream,x+s*cd/2,pf0/2,0);add(new THREE.BoxGeometry(cd,ch-pf0-LH,cw),cream,x+s*cd/2,pf0+LH+(ch-pf0-LH)/2,0);
           for(const sz of[-1,1]){add(new THREE.BoxGeometry(cd,LH,.6),cream,x+s*cd/2,pf0+LH/2,sz*(cw/2-.3));add(new THREE.BoxGeometry(cd+.02,1.3,.62),lav2,x+s*cd/2,pf0+.65,sz*(cw/2-.3),false)}
           add(new THREE.BoxGeometry(cd+1.2,.06,cw-1.2),terr,x+s*(cd/2-.6),pf0+.03,0,false);add(new THREE.BoxGeometry(.6,.6,cw-1.2),cream,x-s*.3,pf0+LH-.3,0,false);
@@ -1243,9 +1245,7 @@ function makeBuilding(p){
           /* ดอกไม้ก้านสูง (เหลือง/แดง) แถวชิดผนัง */
           if(p.hallPlanter.tall){const nT=Math.round(len/.22),stM=new THREE.MeshStandardMaterial({color:0x4f8a3a,roughness:.8}),hM=[new THREE.MeshStandardMaterial({color:0xf2c230,roughness:.6}),new THREE.MeshStandardMaterial({color:0xe0383e,roughness:.6})];
             for(let k=0;k<nT;k++){const hz=z0+(z1-z0)*(k+.5)/nT,hx=x+s*(ow+.25+rn()*.3),h=1.3+rn()*.5,lean=(rn()-.5)*.35;const st2=new THREE.Mesh(new THREE.CylinderGeometry(.025,.035,h,5),stM);st2.position.set(hx,y+.45+h/2,hz);st2.rotation.x=lean;g.add(st2);
-              const fh2=new THREE.Mesh(new THREE.IcosahedronGeometry(.22,0),hM[k%3===1?1:0]);fh2.position.set(hx,y+.45+h*Math.cos(lean),hz-Math.sin(lean)*h*.5);fh2.scale.y=.7;g.add(fh2)}}}{/* พื้นลานหน้าอาคาร: กระเบื้องแกรนิตโต้สีครีม ระดับเดียวกับบันได ไม่มีขอบสะดุด */const [c,tg]=cvs(256,256);tg.fillStyle='#e4dccb';tg.fillRect(0,0,256,256);for(let i=0;i<1400;i++){tg.fillStyle=`rgba(${120+Math.random()*80|0},${110+Math.random()*70|0},${90+Math.random()*60|0},.18)`;tg.fillRect(Math.random()*256,Math.random()*256,2,2)}
-          tg.strokeStyle='rgba(150,138,118,.55)';tg.lineWidth=3;for(let k=0;k<=256;k+=128){tg.beginPath();tg.moveTo(k,0);tg.lineTo(k,256);tg.stroke();tg.beginPath();tg.moveTo(0,k);tg.lineTo(256,k);tg.stroke()}
-          const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.repeat.set((pd+cd)/1.2,pw/1.2);tx.anisotropy=4;
+              const fh2=new THREE.Mesh(new THREE.IcosahedronGeometry(.22,0),hM[k%3===1?1:0]);fh2.position.set(hx,y+.45+h*Math.cos(lean),hz-Math.sin(lean)*h*.5);fh2.scale.y=.7;g.add(fh2)}}}{/* พื้นลานหน้าอาคาร: กระเบื้องแกรนิตโต้สีครีม (TEX.granite ชุดเดียวกับพื้นอาคาร) */const tx=TEX.granite.clone();tx.needsUpdate=true;tx.repeat.set((pd+cd)/1.2,pw/1.2);
           const fl=new THREE.Mesh(new THREE.PlaneGeometry(pd+cd,pw).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({map:tx,roughness:.35,metalness:.05}));fl.position.set(x+s*((cd+pd)/2),pf+.012,0);fl.receiveShadow=true;g.add(fl)}
         add(new THREE.BoxGeometry(pd+1.6,.7,pw+1.6),M.white,px,pf+3.6,0);
         const hip=new THREE.Mesh(new THREE.ConeGeometry(.7071,1,4,1).rotateY(Math.PI/4),new THREE.MeshStandardMaterial({color:0xe2ad35,roughness:.6,metalness:.08}));hip.scale.set(pd+1.8,2.2,pw+1.8);hip.position.set(px,pf+3.95+1.1,0);hip.castShadow=true;g.add(hip);
@@ -1258,15 +1258,17 @@ function makeBuilding(p){
         /* บันได 3 ด้าน (หน้า + ซ้าย + ขวา) แบบเดียวกับอาคารศูนย์กีฬา */const n=Math.round(pf/.17),rise=pf/n,tr=.3,stM=new THREE.MeshStandardMaterial({color:0xe9e7e1,roughness:.75});
         add(new THREE.BoxGeometry(pd,pf,pw),M.white,x+s*(cd+pd/2),pf/2,0,false);
         const kL=0,rise2=pf/(n-kL);/* ขั้นบันไดสูง ~17 ซม. ลึก 30 ซม. ทุกขั้น (ระยะยื่นรวมเท่าเดิม) */for(let i=1;i<=n;i++){const h=i<=kL?pf:pf-(i-kL)*rise2,dd=pd+i*tr,ww=pw+2*i*tr+10;if(h<=.01)break;add(new THREE.BoxGeometry(dd,h,ww),i%2?stM:M.white,x+s*(cd+dd/2),h/2,0,false)}
-        if(p.stairPlanters){/* กระบะดอกไม้ขั้นบันได: ข้างละ N ล็อก ลดหลั่นจากบนลงล่าง แต่ละล็อกคร่อม K ขั้น · ขอบกระบะสีครีม + รั้วเหล็กกลมกากบาทสีขาว + ดอกไม้ */
-          const SPn=p.stairPlanters.n||5,K=Math.max(1,Math.floor(n/SPn)),wz=p.stairPlanters.w||2,rim=new THREE.MeshStandardMaterial({color:0xefe9dc,roughness:.7}),soil=new THREE.MeshStandardMaterial({color:0x4a3426,roughness:1}),
-            fen=new THREE.MeshStandardMaterial({color:0xf4f4f1,metalness:.3,roughness:.45}),lf=new THREE.MeshStandardMaterial({color:0x3f7d36,roughness:.85}),FC=[0xe23b3b,0xf2c230,0xf5f2ea,0xd94f9a,0x8e5fd0,0xf08a2c].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.6}));
-          const bar=(x1,y1,z1,x2,y2,z2)=>{const A=new THREE.Vector3(x1,y1,z1),B=new THREE.Vector3(x2,y2,z2),l=A.distanceTo(B),m=new THREE.Mesh(new THREE.CylinderGeometry(.024,.024,l,8),fen);m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.clone().sub(A).normalize());m.castShadow=true;g.add(m)};
-          for(const sz of[-1,1])for(let q=0;q<SPn;q++){const k0=q*K,k1=Math.min(n,k0+K),xa=cd+pd+k0*tr,xb=cd+pd+k1*tr,yb=Math.max(0,pf-k1*rise),yt=pf-k0*rise+.45,zi=pw/2+.35,zo=zi+wz,zc=sz*(zi+zo)/2,xc=x+s*(xa+xb)/2,lx=xb-xa;
-            add(new THREE.BoxGeometry(lx-.06,yt-yb,wz),rim,xc,(yt+yb)/2,zc,true);add(new THREE.BoxGeometry(lx-.3,.06,wz-.24),soil,xc,yt+.005,zc,false);
-            /* ดอกไม้ */for(let f=0;f<Math.round(lx*wz*5);f++){const fx=xc+s*(Math.random()-.5)*(lx-.45),fz=zc+(Math.random()-.5)*(wz-.4),hh=.25+Math.random()*.35;add(new THREE.CylinderGeometry(.015,.015,hh,5),lf,fx,yt+hh/2,fz,false);
-              const fl=new THREE.Mesh(new THREE.IcosahedronGeometry(.09+Math.random()*.05,0),FC[(Math.random()*FC.length)|0]);fl.position.set(fx,yt+hh,fz);fl.castShadow=true;g.add(fl)}
-            /* รั้วเหล็กกลมกากบาท ด้านนอก (ฝั่งริมบันได) */const zf=sz*zo,xA=x+s*(xa+.05),xB=x+s*(xb-.05),y0=yt+.05,y1=yt+.75;bar(xA,y0,zf,xB,y0,zf);bar(xA,y1,zf,xB,y1,zf);bar(xA,yb,zf,xA,y1,zf);bar(xB,yb,zf,xB,y1,zf);bar(xA,y0,zf,xB,y1,zf);bar(xA,y1,zf,xB,y0,zf)}}}
+        if(p.stairPlanters){/* กระบะดอกไม้แบบเดียวกับกระบะข้างมุข (ดอกสูง + รั้วเหล็กกลมกากบาทสีขาว) ต่อจากกระบะเดิม ลดหลั่นลงตามบันไดข้างละ N ล็อก */
+          const SPn=p.stairPlanters.n||5,K=Math.max(1,Math.floor(n/SPn)),za=cw/2+.45,zb=cw/2+7.85,wz=zb-za,rim=new THREE.MeshStandardMaterial({color:0xefe9dc,roughness:.7}),soil=new THREE.MeshStandardMaterial({color:0x5a3f2b,roughness:1}),
+            fen=new THREE.MeshStandardMaterial({color:0xf4f4f1,metalness:.3,roughness:.45}),stM2=new THREE.MeshStandardMaterial({color:0x4f8a3a,roughness:.8}),lfM=new THREE.MeshStandardMaterial({color:0x3f8a3a,roughness:.85}),FC=[0xf2c230,0xe23b3b,0xf2c230,0xe8742c,0xd94f9a].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.6}));
+          const bar=(x1,y1,z1,x2,y2,z2)=>{const A=new THREE.Vector3(x1,y1,z1),B=new THREE.Vector3(x2,y2,z2),l=A.distanceTo(B),m=new THREE.Mesh(new THREE.CylinderGeometry(.026,.026,l,8),fen);m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.clone().sub(A).normalize());m.castShadow=true;g.add(m)};
+          const xpanel=(ax,az,bx,bz,y0,y1)=>{const L2=Math.hypot(bx-ax,bz-az),nP=Math.max(1,Math.round(L2/1.1));for(let k=0;k<nP;k++){const t0=k/nP,t1=(k+1)/nP,x0=ax+(bx-ax)*t0,z0=az+(bz-az)*t0,x1=ax+(bx-ax)*t1,z1=az+(bz-az)*t1;bar(x0,y0,z0,x1,y1,z1);bar(x0,y1,z0,x1,y0,z1);bar(x0,y0,z0,x0,y1,z0)}bar(ax,y0,az,bx,y0,bz);bar(ax,y1,az,bx,y1,bz);bar(bx,y0,bz,bx,y1,bz)};
+          for(const sz of[-1,1])for(let q=0;q<SPn;q++){const k0=q*K,k1=Math.min(n,k0+K),xa=cd+pd+k0*tr,xb=cd+pd+k1*tr,yt=pf-k0*rise+.45,lx=xb-xa,xc=x+s*(xa+xb)/2,zc=sz*(za+zb)/2;
+            add(new THREE.BoxGeometry(lx-.06,yt,wz),rim,xc,yt/2,zc,true);add(new THREE.BoxGeometry(lx-.3,.06,wz-.3),soil,xc,yt+.005,zc,false);
+            for(let f=0;f<Math.round(lx*wz*4.5);f++){const fx=xc+s*(Math.random()-.5)*(lx-.4),fz=zc+(Math.random()-.5)*(wz-.4),hh=.55+Math.random()*.55;add(new THREE.CylinderGeometry(.018,.018,hh,5),stM2,fx,yt+hh/2,fz,false);
+              const fl=new THREE.Mesh(new THREE.IcosahedronGeometry(.11+Math.random()*.05,0),FC[(Math.random()*FC.length)|0]);fl.position.set(fx,yt+hh,fz);fl.scale.y=.75;fl.castShadow=true;g.add(fl)}
+            for(let f=0;f<Math.round(lx*wz*3);f++){const lf=new THREE.Mesh(new THREE.IcosahedronGeometry(.16,0),lfM);lf.position.set(xc+s*(Math.random()-.5)*(lx-.4),yt+.12,zc+(Math.random()-.5)*(wz-.4));lf.scale.y=.6;g.add(lf)}
+            const XA=x+s*(xa+.04),XB=x+s*(xb-.04),z0=sz*za,z1=sz*zb,y0=yt+.08,y1=yt+1;xpanel(XA,z0,XB,z0,y0,y1);xpanel(XB,z0,XB,z1,y0,y1);xpanel(XB,z1,XA,z1,y0,y1)}}}
       if(st==='tower'){for(let f=0;f<F;f++){add(new THREE.BoxGeometry(.2,1.9,2.6),M.glass,x+s*1.12,f*fh+1.9,0,false);add(new THREE.BoxGeometry(.3,.25,3.2),M.white,x+s*1.15,f*fh+.75,0,false)}}if(st==='hall'&&p.hallLobby){const LH=hallPlan(p,L,fh).h,cw2=Math.min(D*.5,14)-1.2,T=H+1.1;add(new THREE.BoxGeometry(1.1,fh,bw),M.wall,x+s*.55,fh/2,0);add(new THREE.BoxGeometry(1.1,T-fh-LH,bw),M.wall,x+s*.55,fh+LH+(T-fh-LH)/2,0);for(const sz of[-1,1]){const w=(bw-cw2)/2;add(new THREE.BoxGeometry(1.1,LH,w),M.wall,x+s*.55,fh+LH/2,sz*(cw2/2+w/2))}}else if(throughPlan(p)){const T=throughPlan(p),p0=T.z-T.w/2,p1=T.z+T.w/2,yt=T.y0+T.h;
         add(new THREE.BoxGeometry(1.1,H+1.1,p0+bw/2),M.wall,x+s*.55,(H+1.1)/2,(-bw/2+p0)/2);add(new THREE.BoxGeometry(1.1,H+1.1,bw/2-p1),M.wall,x+s*.55,(H+1.1)/2,(p1+bw/2)/2);
         add(new THREE.BoxGeometry(1.1,H+1.1-yt,T.w),M.wall,x+s*.55,yt+(H+1.1-yt)/2,T.z);add(new THREE.BoxGeometry(1.1,T.y0,T.w),M.wall,x+s*.55,T.y0/2,T.z)}
@@ -2111,7 +2113,8 @@ function buildIndoor(p){
     const segs={};const addSeg=(axis,c,a0,a1,kind,door)=>{const k=axis+'|'+c.toFixed(2);(segs[k]||=[]).push({axis,c,a0,a1,kind,doors:door?[door]:[]})};
     const pri={ext:3,breeze:2.5,win:2,int:1};
     for(const r of rooms){const tl=RT[r.type]||RT.room;const pl=new THREE.Mesh(new THREE.PlaneGeometry(r.x1-r.x0-.02,r.z1-r.z0-.02).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:tl[1],roughness:.75,map:r.type==='toilet'||r.type==='corridor'?TEX.tile:null}));
-      if(pl.material.map){pl.material.map=TEX.tile.clone();pl.material.map.needsUpdate=true;pl.material.map.repeat.set((r.x1-r.x0)/1.2,(r.z1-r.z0)/1.2)}
+      const GR=p.graniteFloor&&r.floor===1&&r.type!=='toilet';if(GR){pl.material.map=TEX.granite;pl.material.color.set(0xffffff);pl.material.roughness=.35}/* ชั้น 1: แกรนิตโต้สีครีม เหมือนภายนอก */
+      if(pl.material.map){pl.material.map=(GR?TEX.granite:TEX.tile).clone();pl.material.map.needsUpdate=true;pl.material.map.repeat.set((r.x1-r.x0)/1.2,(r.z1-r.z0)/1.2)}
       pl.position.set((r.x0+r.x1)/2,base+(r.over?.035:.02),(r.z0+r.z1)/2);pl.receiveShadow=true;pl.userData.room=r;g.add(pl);IN.rooms.push(pl);
       if(r.type==='corridor'||r.type==='gallery'||r.type==='stairdown'){if(r.type==='stairdown')decorate(g,r,base,{woodM,darkM,metalM,wallM},fh);for(const [axis,c,a0,a1] of [['x',r.x0,r.z0,r.z1],['x',r.x1,r.z0,r.z1]])if(Math.abs(Math.abs(c)-L/2)<.01)addSeg(axis,c,a0,a1,'ext');
         if(r.type==='gallery'){const zz=r.z0<0?r.z1:r.z0;box(r.x1-r.x0,1.0,.15,(r.x0+r.x1)/2,base+.5,zz,metalM)}continue}
