@@ -1716,7 +1716,16 @@ function buildSchoolSign(g,w,std){
   const pr=new THREE.TorusGeometry(1,.06,6,40);pr.rotateX(Math.PI/2);pr.scale(3.25,1,.9);add(pr,std({color:0xe0b83a}),0,.9,cz-.35,false);
   const fl=[],cols=[0xd94b2b,0xf0c020,0x4f8f3a,0xe8722a,0x3d7a2f,0xc8302a,0xf5d742];let n=0;for(let x=-Rx+.5;x<=Rx-.5;x+=.55)for(let z=cz-Rz+.45;z<=cz+Rz-.45;z+=.5){const ex=x/(Rx-.45),ez=(z-cz)/(Rz-.4);if(ex*ex+ez*ez>1)continue;const px=x/3.45,pz=(z-(cz-.35))/1.0;if(px*px+pz*pz<1)continue;n++;fl.push([x+((n*37)%10-5)*.02,z+((n*53)%10-5)*.02,cols[(n*5+Math.floor(x*3))%cols.length]])}
   const ig=new THREE.IcosahedronGeometry(.34,1),im=new THREE.InstancedMesh(ig,std({color:0xffffff,roughness:.8,flatShading:true}),fl.length),o=new THREE.Object3D(),col=new THREE.Color();
-  fl.forEach(([x,z,cc],i)=>{o.position.set(x,1.05,z);const s=.8+((i*7)%5)/10;o.scale.set(s,s*.7,s);o.updateMatrix();im.setMatrixAt(i,o.matrix);im.setColorAt(i,col.set(cc))});im.castShadow=true;g.add(im)}
+  fl.forEach(([x,z,cc],i)=>{o.position.set(x,1.05,z);const s=.8+((i*7)%5)/10;o.scale.set(s,s*.7,s);o.updateMatrix();im.setMatrixAt(i,o.matrix);im.setColorAt(i,col.set(cc))});im.castShadow=true;g.add(im);
+  /* สปอตไลท์ส่องป้ายโรงเรียน: โคมฝังพื้นหน้าป้าย 7 ดวง ส่องขึ้นหน้าป้าย (แสงเป็นแผ่นเรืองซ้อนหน้าป้าย เปิดตอนกลางคืน — ไม่ใช้ไฟจริง เพื่อไม่หน่วงเครื่อง) */
+  {const gxs=[-7.5,-5,-2.5,0,2.5,5,7.5],hm=std({color:0x2c3136,metalness:.5,roughness:.5}),lm=new THREE.MeshStandardMaterial({color:0xfff4d6,roughness:.3,emissive:0xffd9a0,emissiveIntensity:.4});
+    for(const gx of gxs){const fx=new THREE.Group();fx.position.set(gx,1.0,-1.0);fx.rotation.x=.55;
+      const body=new THREE.Mesh(new THREE.CylinderGeometry(.09,.11,.22,12),hm);body.castShadow=true;fx.add(body);
+      const lens=new THREE.Mesh(new THREE.CircleGeometry(.075,14).rotateX(-Math.PI/2),lm);lens.position.y=.112;fx.add(lens);g.add(fx)}
+    const [gc,gg]=cvs(CW,CH),gtx=new THREE.CanvasTexture(gc);gtx.colorSpace=THREE.SRGBColorSpace;
+    gg.beginPath();gg.moveTo(X(-P/2),Yc(0));gg.lineTo(X(P/2),Yc(0));for(let i=0;i<=120;i++){const x=P/2-i*P/120;gg.lineTo(X(x),Yc(top(x)))}gg.closePath();gg.clip();
+    for(const gx of gxs){gg.save();gg.translate(X(gx),Yc(.05));gg.scale(1,2.1);const r=1.55*sx,gr=gg.createRadialGradient(0,0,0,0,0,r);gr.addColorStop(0,'rgba(255,218,160,.85)');gr.addColorStop(.45,'rgba(255,206,140,.38)');gr.addColorStop(1,'rgba(255,200,130,0)');gg.fillStyle=gr;gg.beginPath();gg.arc(0,0,r,Math.PI,0);gg.fill();gg.restore()}
+    const gm=new THREE.MeshBasicMaterial({map:gtx,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0,fog:false,toneMapped:false}),gp=new THREE.Mesh(new THREE.PlaneGeometry(P+.4,HM),gm);gp.position.set(0,Y0-.1+HM/2,-.27);gp.rotation.y=Math.PI;gp.renderOrder=2;g.add(gp);GLOWS.push(gm)}}
 /* พุ่มไม้ตามแนวเส้น + ต้นไม้พิเศษ (เช่น ต้นดอกสีเหลือง) */
 const decorRoot=new THREE.Group();
 function buildDecor(){if(!decorRoot.parent)scene.add(decorRoot);while(decorRoot.children.length){const c=decorRoot.children[0];decorRoot.remove(c);c.traverse(o=>o.geometry?.dispose())}
@@ -1781,7 +1790,7 @@ let VEG=[];
 function crownGeo(){const parts=[];const R=rng(5);for(const [x,y,z,r] of [[0,0,0,1],[.55,-.15,.2,.72],[-.5,-.1,-.25,.75],[.1,.35,-.3,.65],[-.2,-.2,.5,.62]]){const s=new THREE.IcosahedronGeometry(r,2);const pa=s.attributes.position;for(let i=0;i<pa.count;i++){const f=1+(R()-.5)*.22;pa.setXYZ(i,pa.getX(i)*f+x,pa.getY(i)*f+y,pa.getZ(i)*f+z)}parts.push(s)}
   const g=mergeGeometries(parts.map(p=>p.index?p.toNonIndexed():p));g.computeVertexNormals();return g}
 /* ---------- ไฟถนนนีออนสีขาว ตามถนนภายในโรงเรียน (type 'road') เว้นระยะ ~24 ม. ---------- */
-const SL={pool:null,list:[]};let SPOTS=[];/* สปอตไลท์ส่องกรอบพระบรมฉายาลักษณ์ (เปิดตอนกลางคืน) */
+const SL={pool:null,list:[]};let SPOTS=[],GLOWS=[];/* สปอตไลท์ส่องกรอบพระบรมฉายาลักษณ์ (เปิดตอนกลางคืน) */
 function buildStreetLights(){const SP=20,MIN=9,boxes=DATA.places.filter(p=>p.size).map(p=>{const r=(p.rotation||0)*DEG;return{x:p.position.x,z:p.position.z,c:Math.cos(r),s:Math.sin(r),hw:p.size.w/2+.8,hd:p.size.d/2+.8}});
   const inBox=(x,z)=>boxes.some(b=>{const dx=x-b.x,dz=z-b.z,lx=dx*b.c+dz*b.s,lz=-dx*b.s+dz*b.c;return Math.abs(lx)<b.hw&&Math.abs(lz)<b.hd});
   const segD=(x,z,a,b)=>{const vx=b[0]-a[0],vz=b[1]-a[1],L=vx*vx+vz*vz,t=L?Math.max(0,Math.min(1,((x-a[0])*vx+(z-a[1])*vz)/L)):0;return Math.hypot(a[0]+t*vx-x,a[1]+t*vz-z)};
@@ -2525,6 +2534,7 @@ function applyNight(n){if(!ENV.wins){ENV.wins=[];ENV.lamps=[];const glow=new Map
     scene.traverse(o=>{if(!o.isMesh)return;for(const m of(Array.isArray(o.material)?o.material:[o.material])){if(!m||!m.isMeshStandardMaterial)continue;
       const WT=[TEX.win,TEX.corr,TEX.end,TEX.outer,TEX.bal,TEX.clere].filter(Boolean);if(m.map&&WT.some(t=>t===m.map||t.source===m.map.source)){const gt=mk(m.map);if(gt&&!m.userData.nightOK){m.emissiveMap=gt;m.emissive=new THREE.Color(ROOM_LIGHT.window);m.emissiveIntensity=0;m.userData.nightOK=1;m.needsUpdate=true;ENV.wins.push(m)}}
       else if(m.emissive&&m.emissive.getHex()>0&&!m.userData.lampOK){m.userData.lampOK=1;m.userData.ei=m.emissiveIntensity;ENV.lamps.push(m)}}})}
+  GLOWS=GLOWS.filter(m=>m.userData.alive!==false);for(const m of GLOWS)m.opacity=n*.85;
   SPOTS=SPOTS.filter(l=>l.parent);for(const l of SPOTS)l.intensity=n*60;
   if(SL.pool)SL.pool.opacity=n*.85;if(SL.halo){SL.halo.opacity=n;SL.halo.visible=n>.02}
   for(const m of ENV.wins)m.emissiveIntensity=n*.9;for(const m of ENV.lamps)m.emissiveIntensity=m.userData.ei*(1+n*4);
