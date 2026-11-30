@@ -2515,12 +2515,15 @@ function setupComposer(){try{composer=new EffectComposer(renderer);composer.setP
 /* ---------- main loop ---------- */
 const clock=new THREE.Clock();let T=0,perf={n:0,sum:0,stage:0};
 /* ---------- แสง กลางวัน/กลางคืน + เวลาและอากาศจริง (ชัยภูมิ) ---------- */
+/* สีแสงไฟในห้องตามประเภทห้อง (ค่ากำหนดของโรงเรียน) — ห้องที่สร้างเพิ่มให้ใช้ค่านี้เสมอ
+   ห้องเรียน/ปฏิบัติการ/คอม 4000–5000K · ห้องสมุด 4000K · โรงอาหาร 3500–4000K · หอประชุม 3000K · ทางเดิน/บันได/ห้องน้ำ 4000–5000K · ห้องพักครู/ธุรการ 4000K */
+const ROOM_LIGHT={window:0xfff0d6,/* ขาวนวล ~4000–4500K ใช้กับแสงหน้าต่างอาคารทั่วไป */classroom:{k:4500,color:0xfff3e0},lab:{k:4500,color:0xfff3e0},computer:{k:4500,color:0xfff3e0},library:{k:4000,color:0xfff0d6},canteen:{k:3800,color:0xffe9c8},auditorium:{k:3000,color:0xffd9a8},corridor:{k:4500,color:0xfff3e0},stair:{k:4500,color:0xfff3e0},toilet:{k:4500,color:0xfff3e0},office:{k:4000,color:0xfff0d6}};
 const ENV={mode:'real',wx:null,last:0,wxT:0,stars:null,rain:null,wins:null,lamps:null};
 function applyNight(n){if(!ENV.wins){ENV.wins=[];ENV.lamps=[];const glow=new Map();
     const mk=t=>{if(glow.has(t))return glow.get(t);const im=t.image;if(!im||!im.width){glow.set(t,null);return null}const [c,g]=cvs(im.width,im.height);g.drawImage(im,0,0);const d=g.getImageData(0,0,c.width,c.height),a=d.data;
-      for(let i=0;i<a.length;i+=4){const L=(a[i]+a[i+1]+a[i+2])/3;const on=L<95?1:0;a[i]=255*on;a[i+1]=196*on;a[i+2]=110*on;a[i+3]=255}g.putImageData(d,0,0);const gt=new THREE.CanvasTexture(c);gt.colorSpace=THREE.SRGBColorSpace;gt.wrapS=t.wrapS;gt.wrapT=t.wrapT;gt.repeat.copy(t.repeat);glow.set(t,gt);return gt};
+      for(let i=0;i<a.length;i+=4){const L=(a[i]+a[i+1]+a[i+2])/3;const on=L<95?1:0;a[i]=255*on;a[i+1]=255*on;a[i+2]=255*on;a[i+3]=255}g.putImageData(d,0,0);const gt=new THREE.CanvasTexture(c);gt.colorSpace=THREE.SRGBColorSpace;gt.wrapS=t.wrapS;gt.wrapT=t.wrapT;gt.repeat.copy(t.repeat);glow.set(t,gt);return gt};
     scene.traverse(o=>{if(!o.isMesh)return;for(const m of(Array.isArray(o.material)?o.material:[o.material])){if(!m||!m.isMeshStandardMaterial)continue;
-      const WT=[TEX.win,TEX.corr,TEX.end,TEX.outer,TEX.bal,TEX.clere].filter(Boolean);if(m.map&&WT.some(t=>t===m.map||t.source===m.map.source)){const gt=mk(m.map);if(gt&&!m.userData.nightOK){m.emissiveMap=gt;m.emissive=new THREE.Color(0xffc978);m.emissiveIntensity=0;m.userData.nightOK=1;m.needsUpdate=true;ENV.wins.push(m)}}
+      const WT=[TEX.win,TEX.corr,TEX.end,TEX.outer,TEX.bal,TEX.clere].filter(Boolean);if(m.map&&WT.some(t=>t===m.map||t.source===m.map.source)){const gt=mk(m.map);if(gt&&!m.userData.nightOK){m.emissiveMap=gt;m.emissive=new THREE.Color(ROOM_LIGHT.window);m.emissiveIntensity=0;m.userData.nightOK=1;m.needsUpdate=true;ENV.wins.push(m)}}
       else if(m.emissive&&m.emissive.getHex()>0&&!m.userData.lampOK){m.userData.lampOK=1;m.userData.ei=m.emissiveIntensity;ENV.lamps.push(m)}}})}
   SPOTS=SPOTS.filter(l=>l.parent);for(const l of SPOTS)l.intensity=n*60;
   if(SL.pool)SL.pool.opacity=n*.85;if(SL.halo){SL.halo.opacity=n;SL.halo.visible=n>.02}
