@@ -1257,7 +1257,7 @@ function makeBuilding(p){
           g2.clearRect(0,0,2048,96);if(x1<0)return;const w=x1-x0+1,h=y1-y0+1,sc=Math.min(1880/w,80/h),dw=w*sc,dh=h*sc;g2.drawImage(tc,x0,y0,w,h,(2048-dw)/2,(96-dh)/2,dw,dh)};dr();const tx=new THREE.CanvasTexture(c2);tx.colorSpace=THREE.SRGBColorSpace;try{document.fonts.ready.then(()=>{dr();tx.needsUpdate=true})}catch(e){}
           const sg=new THREE.Mesh(new THREE.PlaneGeometry(pw,pw*96/2048),new THREE.MeshBasicMaterial({map:tx,transparent:true}));sg.position.set(x+s*(cd+pd+.81),pf+3.6+pcL,0);sg.rotation.y=s*Math.PI/2;g.add(sg)}
         /* บันได 3 ด้าน (หน้า + ซ้าย + ขวา) แบบเดียวกับอาคารศูนย์กีฬา */const n=Math.round(pf/.17),rise=pf/n,tr=.3,stM=new THREE.MeshStandardMaterial({color:0xe9e7e1,roughness:.75});
-        add(new THREE.BoxGeometry(pd,pf,pwT),M.white,x+s*(cd+pd/2),pf/2,0,false);
+        add(new THREE.BoxGeometry(pd,pf,pwT-.6),M.white,x+s*(cd+pd/2),pf/2,0,false);/* ชานบันไดย่นเข้าด้านละ 0.3 ม. จากขอบขั้นบนสุด */
         const kL=0,rise2=pf/(n-kL);/* ขั้นบันไดสูง ~17 ซม. ลึก 30 ซม. ทุกขั้น (ระยะยื่นรวมเท่าเดิม) */for(let i=1;i<=n;i++){const h=i<=kL?pf:pf-(i-kL)*rise2,dd=pd+i*tr,ww=pw+2*i*tr+10;if(h<=.01)break;add(new THREE.BoxGeometry(dd,h,ww),i%2?stM:M.white,x+s*(cd+dd/2),h/2,0,false)}
         if(p.stairPlanters){/* กระบะดอกไม้แบบเดียวกับกระบะข้างมุข (ดอกสูง + รั้วเหล็กกลมกากบาทสีขาว) ต่อจากกระบะเดิม ลดหลั่นลงตามบันไดข้างละ N ล็อก */
           const SPn=p.stairPlanters.n||5,K=Math.max(1,Math.floor(n/SPn)),zb=cw/2+.45+(p.hallPlanter&&p.hallPlanter.len||7.4),za=zb-(p.stairPlanters.w||2),wz=zb-za,rim=new THREE.MeshStandardMaterial({color:0xefe9dc,roughness:.7}),soil=new THREE.MeshStandardMaterial({color:0x5a3f2b,roughness:1}),
