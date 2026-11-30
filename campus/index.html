@@ -1251,7 +1251,7 @@ function makeBuilding(p){
           const sg=new THREE.Mesh(new THREE.PlaneGeometry(pw,pw*96/2048),new THREE.MeshBasicMaterial({map:tx,transparent:true}));sg.position.set(x+s*(cd+pd+.81),pf+3.6,0);sg.rotation.y=s*Math.PI/2;g.add(sg)}
         /* บันได 3 ด้าน (หน้า + ซ้าย + ขวา) แบบเดียวกับอาคารศูนย์กีฬา */const n=Math.round(pf/.17),rise=pf/n,tr=.3,stM=new THREE.MeshStandardMaterial({color:0xe9e7e1,roughness:.75});
         add(new THREE.BoxGeometry(pd,pf,pw),M.white,x+s*(cd+pd/2),pf/2,0,false);
-        const kL=16,rise2=pf/(n-kL);for(let i=1;i<=n;i++){const h=i<=kL?pf:pf-(i-kL)*rise2,dd=pd+i*tr,ww=pw+2*i*tr+10;if(h<=.01)break;add(new THREE.BoxGeometry(dd,h,ww),i%2?stM:M.white,x+s*(cd+dd/2),h/2,0,false)}}
+        const kL=0,rise2=pf/(n-kL);/* ขั้นบันไดสูง ~17 ซม. ลึก 30 ซม. ทุกขั้น (ระยะยื่นรวมเท่าเดิม) */for(let i=1;i<=n;i++){const h=i<=kL?pf:pf-(i-kL)*rise2,dd=pd+i*tr,ww=pw+2*i*tr+10;if(h<=.01)break;add(new THREE.BoxGeometry(dd,h,ww),i%2?stM:M.white,x+s*(cd+dd/2),h/2,0,false)}}
       if(st==='tower'){for(let f=0;f<F;f++){add(new THREE.BoxGeometry(.2,1.9,2.6),M.glass,x+s*1.12,f*fh+1.9,0,false);add(new THREE.BoxGeometry(.3,.25,3.2),M.white,x+s*1.15,f*fh+.75,0,false)}}if(st==='hall'&&p.hallLobby){const LH=hallPlan(p,L,fh).h,cw2=Math.min(D*.5,14)-1.2,T=H+1.1;add(new THREE.BoxGeometry(1.1,fh,bw),M.wall,x+s*.55,fh/2,0);add(new THREE.BoxGeometry(1.1,T-fh-LH,bw),M.wall,x+s*.55,fh+LH+(T-fh-LH)/2,0);for(const sz of[-1,1]){const w=(bw-cw2)/2;add(new THREE.BoxGeometry(1.1,LH,w),M.wall,x+s*.55,fh+LH/2,sz*(cw2/2+w/2))}}else if(throughPlan(p)){const T=throughPlan(p),p0=T.z-T.w/2,p1=T.z+T.w/2,yt=T.y0+T.h;
         add(new THREE.BoxGeometry(1.1,H+1.1,p0+bw/2),M.wall,x+s*.55,(H+1.1)/2,(-bw/2+p0)/2);add(new THREE.BoxGeometry(1.1,H+1.1,bw/2-p1),M.wall,x+s*.55,(H+1.1)/2,(p1+bw/2)/2);
         add(new THREE.BoxGeometry(1.1,H+1.1-yt,T.w),M.wall,x+s*.55,yt+(H+1.1-yt)/2,T.z);add(new THREE.BoxGeometry(1.1,T.y0,T.w),M.wall,x+s*.55,T.y0/2,T.z)}
@@ -1761,7 +1761,7 @@ function buildStreetLights(){const SP=20,MIN=9,boxes=DATA.places.filter(p=>p.siz
       for(let tries=0;tries<4&&(onRoad(x,z)||inBox(x,z));tries++){t=Math.min(a1,Math.max(a0,t+(tries%2?-1:1)*(tries+1)*.08));const [ax,az]=at(t);x=ax+nx*sd*off;z=az+nz*sd*off}
       if(onRoad(x,z)||inBox(x,z)||L.some(l=>Math.hypot(l.x-x,l.z-z)<MIN))continue;L.push({x,z,yaw:Math.atan2(nz*sd,-nx*sd)})/* แขนโคมยื่นเข้าหาถนน */}}
   SL.list=L;if(!L.length)return;const n=L.length,grp=new THREE.Group(),M=new THREE.Matrix4(),Q=new THREE.Quaternion(),Sc=new THREE.Vector3(1,1,1),Y=new THREE.Vector3(0,1,0);
-  const pole=new THREE.MeshStandardMaterial({color:0x9aa1a8,roughness:.45,metalness:.6}),head=new THREE.MeshStandardMaterial({color:0xd9dde1,roughness:.4,metalness:.4}),tube=new THREE.MeshStandardMaterial({color:0xf4f8ff,emissive:0xffffff,emissiveIntensity:.22,roughness:.2});
+  const pole=new THREE.MeshStandardMaterial({color:0x9aa1a8,roughness:.45,metalness:.6}),head=new THREE.MeshStandardMaterial({color:0xd9dde1,roughness:.4,metalness:.4}),tube=new THREE.MeshStandardMaterial({color:0xf4f8ff,emissive:0xffffff,emissiveIntensity:.3,roughness:.2,toneMapped:false});
   /* ชิ้นส่วนในพิกัดท้องถิ่น: แขนยื่นไปทาง +x (เข้าหาถนน) */
   const parts=[[new THREE.CylinderGeometry(.07,.1,6.4,10).translate(0,3.2,0),pole],[new THREE.CylinderGeometry(.16,.2,.5,10).translate(0,.25,0),pole],
     [new THREE.BoxGeometry(1.7,.07,.07).translate(.8,6.32,0),pole],[new THREE.BoxGeometry(.06,.5,.06).rotateZ(-.6).translate(.18,6.05,0),pole],
@@ -1769,8 +1769,11 @@ function buildStreetLights(){const SP=20,MIN=9,boxes=DATA.places.filter(p=>p.siz
   for(const [geo,mat] of parts){const im=new THREE.InstancedMesh(geo,mat,n);im.castShadow=mat!==tube;im.receiveShadow=false;
     L.forEach((l,i)=>{Q.setFromAxisAngle(Y,l.yaw);M.compose(new THREE.Vector3(l.x,0,l.z),Q,Sc);im.setMatrixAt(i,M)});grp.add(im)}
   /* วงแสงบนพื้นตอนกลางคืน */{const [c,g]=cvs(128,128),gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(235,242,255,.9)');gr.addColorStop(.5,'rgba(220,232,255,.35)');gr.addColorStop(1,'rgba(220,232,255,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);
-    const t=new THREE.CanvasTexture(c);SL.pool=new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,fog:false});
-    const im=new THREE.InstancedMesh(new THREE.PlaneGeometry(9,9).rotateX(-Math.PI/2).translate(1.35,.06,0),SL.pool,n);im.renderOrder=2;L.forEach((l,i)=>{Q.setFromAxisAngle(Y,l.yaw);M.compose(new THREE.Vector3(l.x,0,l.z),Q,Sc);im.setMatrixAt(i,M)});grp.add(im)}
+    const t=new THREE.CanvasTexture(c);SL.pool=new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,fog:false,toneMapped:false,color:0x8a96aa,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});
+    const im=new THREE.InstancedMesh(new THREE.PlaneGeometry(10,10).rotateX(-Math.PI/2).translate(1.35,.22,0),SL.pool,n);im.renderOrder=2;L.forEach((l,i)=>{Q.setFromAxisAngle(Y,l.yaw);M.compose(new THREE.Vector3(l.x,0,l.z),Q,Sc);im.setMatrixAt(i,M)});grp.add(im)}
+  /* ดวงไฟเรืองแสงที่หัวโคม (เห็นชัดตอนกลางคืนแม้มองจากไกล) */{const [c,g]=cvs(64,64),gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.25,'rgba(235,244,255,.75)');gr.addColorStop(1,'rgba(220,235,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);
+    const pos=new Float32Array(n*3);L.forEach((l,i)=>pos.set([l.x+Math.cos(l.yaw)*1.35,6.12,l.z-Math.sin(l.yaw)*1.35],i*3));const gm=new THREE.BufferGeometry();gm.setAttribute('position',new THREE.BufferAttribute(pos,3));
+    SL.halo=new THREE.PointsMaterial({map:new THREE.CanvasTexture(c),size:7,sizeAttenuation:true,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,fog:false,toneMapped:false});const pt=new THREE.Points(gm,SL.halo);pt.renderOrder=3;grp.add(pt)}
   scene.add(grp)}
 function buildVegetation(){
   for(const m of VEG){scene.remove(m);m.dispose?.()}VEG=[];
@@ -2481,7 +2484,7 @@ function applyNight(n){if(!ENV.wins){ENV.wins=[];ENV.lamps=[];const glow=new Map
     scene.traverse(o=>{if(!o.isMesh)return;for(const m of(Array.isArray(o.material)?o.material:[o.material])){if(!m||!m.isMeshStandardMaterial)continue;
       const WT=[TEX.win,TEX.corr,TEX.end,TEX.outer,TEX.bal,TEX.clere].filter(Boolean);if(m.map&&WT.some(t=>t===m.map||t.source===m.map.source)){const gt=mk(m.map);if(gt&&!m.userData.nightOK){m.emissiveMap=gt;m.emissive=new THREE.Color(0xffc978);m.emissiveIntensity=0;m.userData.nightOK=1;m.needsUpdate=true;ENV.wins.push(m)}}
       else if(m.emissive&&m.emissive.getHex()>0&&!m.userData.lampOK){m.userData.lampOK=1;m.userData.ei=m.emissiveIntensity;ENV.lamps.push(m)}}})}
-  if(SL.pool)SL.pool.opacity=n*.55;
+  if(SL.pool)SL.pool.opacity=n*.85;if(SL.halo){SL.halo.opacity=n;SL.halo.visible=n>.02}
   for(const m of ENV.wins)m.emissiveIntensity=n*.9;for(const m of ENV.lamps)m.emissiveIntensity=m.userData.ei*(1+n*4);
   if(!ENV.stars){const N=1400,pos=new Float32Array(N*3);for(let i=0;i<N;i++){const u=Math.random(),v=Math.random()*.9+.08,th=u*Math.PI*2,ph=Math.acos(v);pos.set([Math.sin(ph)*Math.cos(th)*5200,Math.cos(ph)*5200,Math.sin(ph)*Math.sin(th)*5200],i*3)}
     const gm=new THREE.BufferGeometry();gm.setAttribute('position',new THREE.BufferAttribute(pos,3));ENV.stars=new THREE.Points(gm,new THREE.PointsMaterial({color:0xffffff,size:2.2,sizeAttenuation:false,transparent:true,opacity:0,fog:false,depthWrite:false}));scene.add(ENV.stars)}
