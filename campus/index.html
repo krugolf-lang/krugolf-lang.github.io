@@ -307,6 +307,11 @@ body.selfie #chBtns,body.selfie #chAct,body.selfie #lockHint,body.selfie #hdr,bo
 #shotView img{display:block;max-width:100%;max-height:68vh;border-radius:10px}
 #shotView .svb{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}#shotView .svb .btn{text-decoration:none;min-height:40px;display:inline-flex;align-items:center}
 @media (max-width:760px),(max-height:520px){#sfShutter{width:60px;height:60px}.sfb{width:40px;height:40px;font-size:16px}#sfBar{gap:10px;bottom:calc(14px + env(safe-area-inset-bottom))}#sfFrame{inset:6px;border-radius:24px}#sfTop{top:12px}#sfHint{top:36px}body.selfie #joy{bottom:calc(90px + env(safe-area-inset-bottom))!important}}
+/* ไม่แสดงกล่องคำแนะนำ */#help{display:none!important}
+#envChip{position:fixed;right:calc(12px + env(safe-area-inset-right));top:calc(84px + env(safe-area-inset-top));z-index:15;border:0;cursor:pointer;padding:6px 12px;border-radius:18px;font:500 13px Kanit,sans-serif;color:var(--ink);white-space:nowrap}
+#envChip span{color:var(--mute);font-size:12px}
+body:has(#info.on) #envChip,body.char #envChip,body.selfie #envChip,body.immersive #envChip,body.indoor #envChip{display:none}
+body.phone #envChip{top:calc(70px + env(safe-area-inset-top));font-size:12px;padding:5px 10px}body.phone.land #envChip{top:calc(8px + env(safe-area-inset-top))}
 </style>
 </head>
 <body>
@@ -347,7 +352,7 @@ body.selfie #chBtns,body.selfie #chAct,body.selfie #lockHint,body.selfie #hdr,bo
     </div>
     <div class="rng"><span>ความสูง</span><input type="range" id="alt" min="25" max="180" value="70"><output id="altO">70 ม.</output></div>
     <div class="rng"><span>ความเร็ว</span><input type="range" id="spd" min="1" max="10" value="4"><output id="spdO">4</output></div>
-    <div class="rng"><span>เวลา</span><input type="range" id="tod" min="6.5" max="18" step="0.25" value="9.5"><output id="todO">09:30</output></div>
+    <div class="rng"><span>เวลา</span><input type="range" id="tod" min="0" max="23.75" step="0.25" value="9.5"><output id="todO">09:30</output></div>
   </div>
 </section>
 
@@ -376,6 +381,7 @@ body.selfie #chBtns,body.selfie #chAct,body.selfie #lockHint,body.selfie #hdr,bo
   <button id="cLabels" class="on x">Aa<span>ป้ายชื่อ</span></button>
   <button id="cSat" class="x">▦<span class="l">ภาพดาวเทียม</span><span class="s">ดาวเทียม</span></button>
   <button id="cGraph" class="x">⋰<span class="l">โครงข่ายทาง</span><span class="s">เส้นทาง</span></button>
+  <button id="cEnv" class="x" title="แสง">🕐<span>เรียลไทม์</span></button>
   <button id="cChar" class="x">🚶<span id="cCharT">เดิน</span></button>
   <button id="cFull">⤢<span>เต็มจอ</span></button>
   <button id="cMore" aria-expanded="false"><b style="font-size:18px;line-height:1">⋯</b><span>เพิ่มเติม</span></button>
@@ -383,6 +389,7 @@ body.selfie #chBtns,body.selfie #chAct,body.selfie #lockHint,body.selfie #hdr,bo
 
 <div id="help" class="glass">คลิกพื้น: บินไปจุดนั้น · คลิกอาคาร: ดูข้อมูล · ลากซ้าย: หมุน · ลากขวา/สองนิ้ว: เลื่อน · ล้อเมาส์: ซูม</div>
 <div id="flyHud" class="glass"></div>
+<button id="envChip" class="glass" title="กดเพื่อเปลี่ยนแสง: เรียลไทม์ / กลางวัน / กลางคืน"></button>
 
 <div id="indoorUI">
   <div id="inTop" class="glass"><h2 id="inName">-</h2><span class="note">แบบจำลองภายในประมาณการ — ไม่ใช่ผังภายในจริง แก้ไขได้เมื่อมีแปลนจริง</span></div>
@@ -655,15 +662,20 @@ scene.fog=new THREE.Fog(0xc9d6dc,900,3800);
 const pmrem=new THREE.PMREMGenerator(renderer);
 let envRT=null,envTimer=0;
 const SUN=new THREE.Vector3();
-function setTime(h){
-  const a=(h-6)/12*Math.PI, el=Math.max(3,Math.sin(a)*60+2)*DEG, az=(90+(h-6)/12*180)*DEG;
-  SUN.set(Math.sin(az)*Math.cos(el),Math.sin(el),-Math.cos(az)*Math.cos(el)).normalize();
-  sky.material.uniforms.sunPosition.value.copy(SUN);envSky.material.uniforms.sunPosition.value.copy(SUN);
-  sunL.position.copy(SUN).multiplyScalar(800);
-  const k=Math.min(1,el/(40*DEG));
-  sunL.color.setRGB(1,0.72+0.27*k,0.5+0.42*k);sunL.intensity=1.1+2.2*k;
-  hemi.intensity=0.28+0.32*k;
-  scene.fog.color.setRGB(0.85-0.07*k,0.8+0.04*k,0.74+0.12*k);
+/* แสงตามเวลา (0–24 ชม.) + เมฆ/ฝน · กลางคืนใช้แสงจันทร์ ท้องฟ้ามืด มีดาว */
+const ENVST={h:9.5,cloud:0,rain:0,night:0};
+function setTime(h,o){if(o){if(o.cloud!=null)ENVST.cloud=o.cloud;if(o.rain!=null)ENVST.rain=o.rain}ENVST.h=h;const C=ENVST.cloud;
+  const elD=Math.sin((h-6)/12*Math.PI)*72,az=(90+(h-6)/12*180)*DEG,dl=THREE.MathUtils.clamp((elD+5)/15,0,1),k=THREE.MathUtils.clamp(elD/40,0,1);ENVST.night=1-dl;
+  const el=Math.max(elD,-12)*DEG;SUN.set(Math.sin(az)*Math.cos(el),Math.sin(el),-Math.cos(az)*Math.cos(el)).normalize();
+  for(const sk of[sky,envSky]){const u=sk.material.uniforms;u.sunPosition.value.copy(SUN);u.turbidity.value=4.5+C*9;u.rayleigh.value=Math.max(.25,1.3-C*1);u.mieCoefficient.value=.004+C*.012}
+  sky.visible=elD>-9;scene.background=new THREE.Color(0x070d1c);
+  if(dl>.35){sunL.position.copy(SUN).multiplyScalar(800);sunL.color.setRGB(1,0.72+0.27*k,0.5+0.42*k);sunL.intensity=(1.1+2.2*k)*(1-.7*C)*Math.min(1,dl*1.4)}
+  else{/* แสงจันทร์ */const m=new THREE.Vector3(-SUN.x,Math.max(.45,-SUN.y),-SUN.z).normalize();sunL.position.copy(m).multiplyScalar(800);sunL.color.setRGB(.66,.76,1);sunL.intensity=1.05*(1-.6*C)}
+  hemi.color.setRGB(.81+.0*dl,.89,1).lerp(new THREE.Color(.35,.45,.75),1-dl);hemi.groundColor.setRGB(.55,.5,.36).multiplyScalar(.35+.65*dl);hemi.intensity=(0.28+0.32*k)*(1-.25*C)*dl+.45*(1-dl)+.12*C;
+  const fd=new THREE.Color(0.85-0.07*k,0.8+0.04*k,0.74+0.12*k).lerp(new THREE.Color(.72,.74,.76),C*.8),fn=new THREE.Color(.05,.08,.15);scene.fog.color.copy(fd.lerp(fn,1-dl));
+  scene.fog.near=900-C*500-ENVST.rain*250;scene.fog.far=3800-C*1900-ENVST.rain*900;
+  renderer.toneMappingExposure=.58*(.8+.2*dl)+.16*(1-dl);scene.environmentIntensity=.55*dl+.14;
+  if(typeof applyNight==='function')applyNight(1-dl);
   clearTimeout(envTimer);envTimer=setTimeout(()=>{const old=envRT;envRT=pmrem.fromScene(envScene,0.02);scene.environment=envRT.texture;if(IN.scene)IN.scene.environment=envRT.texture;if(old)old.dispose()},60);
 }
 scene.environmentIntensity=0.55;
@@ -1798,7 +1810,7 @@ function updTween(dt){if(!TW)return;TW.t=Math.min(1,TW.t+dt/TW.dur);const e=ease
   controls.target.lerpVectors(TW.t0,TW.t1,e);camera.lookAt(controls.target);if(TW.t>=1){const d=TW.done;TW=null;controls.enabled=true;d&&d()}}
 const fitK=()=>camera.aspect<1?Math.min(2.4,1.25/camera.aspect):1;
 const VIEWS={
-  home:()=>{const t=new V(77,0,100),k=Math.max(1,.69/camera.aspect);return[t.clone().add(new V(-528,331,-611).multiplyScalar(k)),t]},
+  home:()=>{/* มุมมองแรก: จากด้านหน้าโรงเรียน (ถนนหน้า) มองเข้าไป เห็นทุกอาคารและสนามทั้งสองฝั่ง */const p=P(570,205),t=new V(p.x,0,p.z),k=Math.min(3,Math.max(1,1.95/camera.aspect));return[t.clone().add(new V(-105,270,-255).multiplyScalar(k)),t]},
   top:()=>[new V(0,620*fitK(),.1),new V(0,0,0)],
   drone:()=>[new V(210,135,230).multiplyScalar(fitK()),new V(10,0,0)],
   ground:()=>{const a=P(588,302),b=P(560,205);return[new V(a.x,1.7,a.z),new V(b.x,7,b.z)]}};
@@ -2345,8 +2357,8 @@ $('#menu').addEventListener('click',e=>{const b=e.target.closest('button[data-k]
 $('#sidePanel').addEventListener('click',e=>{const en=e.target.closest('[data-enter]');if(en){e.stopPropagation();enterIndoor(en.dataset.enter);return}
   const as=e.target.closest('[data-assign]');if(as){if(!SEL){toast('เลือกอาคารก่อน แล้วจึงกดจับคู่ภาพ');return}const p=byId(SEL),src=DATA.referencePhotos[+as.dataset.assign].src;(p.images||=[]);if(!p.images.includes(src))p.images.push(src);saveData();openInfo(p);toast('เพิ่มภาพให้ '+p.name+' แล้ว');return}
   const it=e.target.closest('.item[data-id]');if(it)select(it.dataset.id)});
-$('#menuBtn').onclick=()=>{const B=document.body.classList;if(B.contains('phone')&&B.contains('land')&&B.contains('hdrOpen')){B.remove('hdrOpen');B.add('noside');return}if(innerWidth<760){document.body.classList.toggle('menu');return}const h=document.body.classList.toggle('noside');try{localStorage.setItem(LS+'.noside',h?'1':'')}catch(e){}};
-try{if(localStorage.getItem(LS+'.noside')==='1')document.body.classList.add('noside')}catch(e){}
+$('#menuBtn').onclick=()=>{const B=document.body.classList;if(B.contains('phone')&&B.contains('land')&&B.contains('hdrOpen')){B.remove('hdrOpen');B.add('noside');return}if(innerWidth<760){document.body.classList.toggle('menu');return}const h=document.body.classList.toggle('noside');try{localStorage.setItem(LS+'.noside',h?'1':'0')}catch(e){}};
+try{if(localStorage.getItem(LS+'.noside')!=='0')document.body.classList.add('noside')}catch(e){document.body.classList.add('noside')}
 $('#iClose').onclick=$('#iClose2').onclick=()=>{if(INFO.mode==='room')$('#info').classList.remove('on');else deselect()};
 $('#iExplore').onclick=()=>SEL&&enterIndoor(SEL);
 $('#iNav').onclick=()=>{if(INFO.mode==='room'){goRoom(INFO.room);return}if(SEL)openNavTo(SEL)};
@@ -2360,7 +2372,7 @@ $('#hdrMini').onclick=()=>document.body.classList.add('hdrOpen');cv.addEventList
 $('#droneMin').onclick=()=>{$('#drone').classList.toggle('min');$('#droneMin').textContent=$('#drone').classList.contains('min')?'+':'–'};
 const fmtT=h=>`${String(Math.floor(h)).padStart(2,'0')}:${String(Math.round(h%1*60)).padStart(2,'0')}`;
 $('#alt').oninput=e=>$('#altO').textContent=e.target.value+' ม.';$('#spd').oninput=e=>$('#spdO').textContent=e.target.value;
-$('#tod').oninput=e=>{$('#todO').textContent=fmtT(+e.target.value);setTime(+e.target.value)};
+$('#tod').oninput=e=>{ENV.mode='manual';$('#todO').textContent=fmtT(+e.target.value);setTime(+e.target.value,{cloud:0,rain:0});envChip()};
 $('#cNorth').onclick=()=>{const t=controls.target.clone(),off=camera.position.clone().sub(t),h=Math.hypot(off.x,off.z);flyCam(new V(t.x,camera.position.y,t.z+h),t,.9)};
 const needle=$('#needle'),_d=new V();let _lastYaw=1e9;
 $('#cZin').onclick=()=>zoom(.6);$('#cZout').onclick=()=>zoom(1.6);$('#cReset').onclick=()=>{stopModes();view('home')};
@@ -2405,9 +2417,39 @@ function setupComposer(){try{composer=new EffectComposer(renderer);composer.setP
 
 /* ---------- main loop ---------- */
 const clock=new THREE.Clock();let T=0,perf={n:0,sum:0,stage:0};
+/* ---------- แสง กลางวัน/กลางคืน + เวลาและอากาศจริง (ชัยภูมิ) ---------- */
+const ENV={mode:'real',wx:null,last:0,wxT:0,stars:null,rain:null,wins:null,lamps:null};
+function applyNight(n){if(!ENV.wins){ENV.wins=[];ENV.lamps=[];const glow=new Map();
+    const mk=t=>{if(glow.has(t))return glow.get(t);const im=t.image;if(!im||!im.width){glow.set(t,null);return null}const [c,g]=cvs(im.width,im.height);g.drawImage(im,0,0);const d=g.getImageData(0,0,c.width,c.height),a=d.data;
+      for(let i=0;i<a.length;i+=4){const L=(a[i]+a[i+1]+a[i+2])/3;const on=L<95?1:0;a[i]=255*on;a[i+1]=196*on;a[i+2]=110*on;a[i+3]=255}g.putImageData(d,0,0);const gt=new THREE.CanvasTexture(c);gt.colorSpace=THREE.SRGBColorSpace;gt.wrapS=t.wrapS;gt.wrapT=t.wrapT;gt.repeat.copy(t.repeat);glow.set(t,gt);return gt};
+    scene.traverse(o=>{if(!o.isMesh)return;for(const m of(Array.isArray(o.material)?o.material:[o.material])){if(!m||!m.isMeshStandardMaterial)continue;
+      const WT=[TEX.win,TEX.corr,TEX.end,TEX.outer,TEX.bal,TEX.clere].filter(Boolean);if(m.map&&WT.some(t=>t===m.map||t.source===m.map.source)){const gt=mk(m.map);if(gt&&!m.userData.nightOK){m.emissiveMap=gt;m.emissive=new THREE.Color(0xffc978);m.emissiveIntensity=0;m.userData.nightOK=1;m.needsUpdate=true;ENV.wins.push(m)}}
+      else if(m.emissive&&m.emissive.getHex()>0&&!m.userData.lampOK){m.userData.lampOK=1;m.userData.ei=m.emissiveIntensity;ENV.lamps.push(m)}}})}
+  for(const m of ENV.wins)m.emissiveIntensity=n*.9;for(const m of ENV.lamps)m.emissiveIntensity=m.userData.ei*(1+n*4);
+  if(!ENV.stars){const N=1400,pos=new Float32Array(N*3);for(let i=0;i<N;i++){const u=Math.random(),v=Math.random()*.9+.08,th=u*Math.PI*2,ph=Math.acos(v);pos.set([Math.sin(ph)*Math.cos(th)*5200,Math.cos(ph)*5200,Math.sin(ph)*Math.sin(th)*5200],i*3)}
+    const gm=new THREE.BufferGeometry();gm.setAttribute('position',new THREE.BufferAttribute(pos,3));ENV.stars=new THREE.Points(gm,new THREE.PointsMaterial({color:0xffffff,size:2.2,sizeAttenuation:false,transparent:true,opacity:0,fog:false,depthWrite:false}));scene.add(ENV.stars)}
+  ENV.stars.material.opacity=Math.max(0,n-.3)/.7*(1-ENVST.cloud*.85);ENV.stars.visible=ENV.stars.material.opacity>.02}
+function updRain(dt){const R=ENVST.rain;if(!R){if(ENV.rain)ENV.rain.visible=false;return}
+  if(!ENV.rain){const N=4000,pos=new Float32Array(N*6);for(let i=0;i<N;i++){const x=(Math.random()-.5)*160,y=Math.random()*80,z=(Math.random()-.5)*160;pos.set([x,y,z,x+.15,y-1.4,z],i*6)}
+    const gm=new THREE.BufferGeometry();gm.setAttribute('position',new THREE.BufferAttribute(pos,3));ENV.rain=new THREE.LineSegments(gm,new THREE.LineBasicMaterial({color:0xb9c6d6,transparent:true,opacity:.45,depthWrite:false}));ENV.rain.frustumCulled=false;scene.add(ENV.rain)}
+  const r=ENV.rain,a=r.geometry.attributes.position.array,sp=38*dt,cam=UI.indoor?null:camera;r.visible=!UI.indoor;if(!cam)return;r.position.set(cam.position.x,Math.max(0,cam.position.y-50),cam.position.z);r.material.opacity=.25+.35*Math.min(1,R);
+  for(let i=0;i<a.length;i+=6){a[i+1]-=sp;a[i+4]-=sp;if(a[i+4]<0){a[i+1]+=80;a[i+4]+=80}}r.geometry.attributes.position.needsUpdate=true}
+const WXC={0:['☀️','ท้องฟ้าแจ่มใส'],1:['🌤️','มีเมฆบางส่วน'],2:['⛅','มีเมฆเป็นส่วนมาก'],3:['☁️','เมฆครึ้ม'],45:['🌫️','หมอก'],48:['🌫️','หมอก'],51:['🌦️','ฝนปรอย'],53:['🌦️','ฝนปรอย'],55:['🌦️','ฝนปรอย'],61:['🌧️','ฝนตกเล็กน้อย'],63:['🌧️','ฝนตกปานกลาง'],65:['🌧️','ฝนตกหนัก'],80:['🌦️','ฝนเป็นช่วง ๆ'],81:['🌧️','ฝนตกเป็นช่วง ๆ'],82:['⛈️','ฝนตกหนัก'],95:['⛈️','พายุฝนฟ้าคะนอง'],96:['⛈️','พายุฝนฟ้าคะนอง'],99:['⛈️','พายุฝนฟ้าคะนอง']};
+const bkkNow=()=>{const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date());const h=+p.find(x=>x.type==='hour').value%24,m=+p.find(x=>x.type==='minute').value;return{h,m,v:h+m/60}};
+async function fetchWx(){ENV.wxT=performance.now();try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=15.79&longitude=102.03&current=temperature_2m,weather_code,cloud_cover,precipitation&timezone=Asia%2FBangkok');if(!r.ok)throw 0;const j=await r.json();ENV.wx=j.current;envApply()}catch(e){ENV.wx=ENV.wx||null;envChip()}}
+function envApply(){const M=ENV.mode;if(M==='day')setTime(10,{cloud:0,rain:0});else if(M==='night')setTime(21,{cloud:0,rain:0});else if(M==='real'){const t=bkkNow(),w=ENV.wx,code=w?w.weather_code:0,cl=w?Math.min(1,(w.cloud_cover||0)/100):0,rn=w&&(code>=51&&code<=67||code>=80)?(code>=63&&code<70||code>=81?1:.55):0;
+    setTime(t.v,{cloud:cl*.85,rain:rn});const o=$('#tod');if(o){o.value=Math.min(o.max,Math.max(o.min,t.v));$('#todO').textContent=fmtT(t.v)}}
+  envChip()}
+function envChip(){const M=ENV.mode,b=$('#cEnv');const ic=M==='real'?'🕐':M==='day'?'☀️':M==='night'?'🌙':'🎚️',lb=M==='real'?'เรียลไทม์':M==='day'?'กลางวัน':M==='night'?'กลางคืน':'ปรับเอง';
+  if(b){b.firstChild.nodeValue=ic;b.querySelector('span').textContent=lb;b.title='แสง: '+lb+' (กดเพื่อเปลี่ยน)'}
+  const c=$('#envChip');if(!c)return;let h='';if(M==='real'){const t=bkkNow(),w=ENV.wx,wc=w?(WXC[w.weather_code]||WXC[w.weather_code-w.weather_code%10]||['🌡️','']):null;h=`🕐 ${String(t.h).padStart(2,'0')}:${String(t.m).padStart(2,'0')}`+(w?` · ${wc[0]} ${Math.round(w.temperature_2m)}°C <span>${wc[1]}</span>`:` <span>· ไม่มีข้อมูลอากาศ</span>`)+` <span>· ชัยภูมิ</span>`}
+  else h=`${ic} ${lb}`;c.innerHTML=h}
+function setEnvMode(m){ENV.mode=m;try{localStorage.setItem(LS+'.env',m)}catch(e){}if(m==='real'&&(!ENV.wx||performance.now()-ENV.wxT>6e5))fetchWx();envApply();toast(m==='real'?'แสงและอากาศตามเวลาจริงที่ชัยภูมิ':m==='day'?'☀️ กลางวัน':'🌙 กลางคืน',1600)}
+$('#cEnv').onclick=()=>{const o=['real','day','night'],i=o.indexOf(ENV.mode);setEnvMode(o[(i+1)%3])};$('#envChip').onclick=()=>$('#cEnv').click();
+setInterval(()=>{if(ENV.mode==='real'){if(performance.now()-ENV.wxT>9e5)fetchWx();else envApply()}},60000);
 function frame(){const dt=Math.min(clock.getDelta(),.05);T+=dt;
   if(UI.indoor){updIndoor(dt);renderer.render(IN.scene,IN.cam);if(CH.shotReq){CH.shotReq=false;takeShot()}updateLabels(IN.cam,'in');return}
-  updTween(dt);updTour(dt);updFly(dt);updFollow(dt);if(MODE.char)updChar(dt);
+  updTween(dt);updTour(dt);updFly(dt);updFollow(dt);if(MODE.char)updChar(dt);updRain(dt);
   if(controls.enabled&&!TW)controls.update();if(camera.position.y<1.2)camera.position.y=1.2;
   if(FLAG.mesh){const a=FLAG.mesh.geometry.attributes.position,b=FLAG.base;for(let i=0;i<a.count;i++){const x=b[i*3];a.setZ(i,(Math.sin(x*1.7-T*4.2)*.2+Math.sin(x*3.3-T*6.5)*.05)*(x/3.6))}a.needsUpdate=true;FLAG.mesh.geometry.computeVertexNormals()}
   if(ROUTE){ROUTE.tex.offset.x-=dt*.9;routeRoot.traverse(o=>{if(o.userData.pulse){const s=1+(T*.8%1)*1.6;o.scale.set(s,1,s);o.material.opacity=.85*(1-T*.8%1)}})}
@@ -2426,8 +2468,8 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);T+=dt;
 function boot(){
   $('#schoolName').textContent=DATA.meta.schoolName;$('#schoolName').title='Interactive School Map · '+DATA.meta.schoolName;
   try{const lg=localStorage.getItem(LS+'.logo');setLogo(lg||'img/logo.png')}catch(e){setLogo('img/logo.png')}
-  initTextures();initGround();paintGround();rebuildPlaces();buildVegetation();buildNav();buildGraphViz();setTime(9.5);placeLabels();renderSection('overview',false);setupComposer();
-  if(innerWidth<900)$('#drone').classList.add('min'),$('#droneMin').textContent='+';
+  initTextures();initGround();paintGround();rebuildPlaces();buildVegetation();buildNav();buildGraphViz();setTime(9.5);try{ENV.mode=localStorage.getItem(LS+'.env')||'real'}catch(e){}if(ENV.mode==='manual')ENV.mode='real';envApply();if(ENV.mode==='real')fetchWx();placeLabels();renderSection('overview',false);setupComposer();
+  $('#drone').classList.add('min');$('#droneMin').textContent='+';/* เปิดครั้งแรก: ย่อแผงโดรนไว้ */
   camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();camera.position.set(-420,520,900);controls.target.set(0,0,0);camera.lookAt(0,0,0);
   renderer.setAnimationLoop(frame);
   setTimeout(()=>{$('#loader').classList.add('done');view('home',2.6)},120);
