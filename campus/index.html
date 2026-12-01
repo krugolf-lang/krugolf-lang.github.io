@@ -2473,7 +2473,7 @@ function buildIndoor(p){
       const X=y=>L/2-(y-497)/1070*L,Z=px=>-D/2+(px-413)/477*D,std=c=>new THREE.MeshStandardMaterial({color:c,roughness:.6}),tim=std(0xc58f4a),timD=std(0x8a5a2b),gold=new THREE.MeshStandardMaterial({color:0xd8b13a,roughness:.35,metalness:.6}),blue=std(0x2f86c8),red=std(0xd23b3b),flower=std(0xf2c230),
         gl=new THREE.MeshStandardMaterial({color:0x9ec3d6,transparent:true,opacity:.35,roughness:.05});
       /* เสาไม้สี่เหลี่ยม 1x1 เมตร ในโถงและทางเดิน */
-      for(const [px,py] of [[640,1100],[640,1330],[700,1100],[700,1330],[640,1500],[700,1500]])box(.95,wh,.95,X(py),base+wh/2,Z(px),tim);
+      for(const [px,py] of [[739,1400],[799,1400],[705,1330],[770,1330],[669,1100],[734,1100]])box(.95,wh,.95,X(py),base+wh/2,Z(px),tim);
       /* เคาน์เตอร์ลงชื่อหน้าห้องธุรการ + ท็อปไม้ */
       box(4.8,1.05,.8,X(1088),base+.52,Z(612),tim);box(4.9,.07,.9,X(1088),base+1.08,Z(612),timD,false);
       /* ฉากกั้นห้องน้ำ */
