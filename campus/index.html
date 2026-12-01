@@ -542,7 +542,7 @@ const DEFAULT_DATA = {
       sign:{title:'โรงเรียนกาญจนาภิเษกวิทยาลัย ชัยภูมิ',label:'อาคาร ๒'},
       floorsNote:'ประมาณจากภาพถ่าย: 3 ชั้น (ป้ายในภาพ "อาคารเฉลิมพระเกียรติกาญจนาภิเษก")',images:['img/ref-4.jpg'],aliases:['ตึก 2','อาคารเฉลิมพระเกียรติ','เฉลิมพระเกียรติกาญจนาภิเษก'],entrance:P(428,132)}),
     bld({id:'ALUMNI',name:'อาคารศิษย์เก่า',category:'landmark',type:'อาคารศิษย์เก่า',position:P(382,120),rotation:180,size:{w:10.8,d:7.8},floors:1,floorHeight:4,corridor:false,roofColor:'#f5c04a',floorsNote:EST,aliases:['ศิษย์เก่า','สมาคมศิษย์เก่า'],entrance:P(382,110)}),
-    bld({id:'BLD-03',name:'อาคาร 3',openPilotis:{stage:'north',depth:7,backGaps:'SSBBBBBBBS'},facade:'fascia',stripe:true,plinthColor:'#c9562f',roofColor:'#f5c04a',position:P(333,216),rotation:270,size:{w:95.4,d:22.5},floors:5,crossGables:[],singleLoaded:true,classroomsPerFloor:7,endStyles:{'1':'tower','-1':'tower'},aliases:['ตึก 3'],entrance:P(360,242)}),
+    bld({id:'BLD-03',name:'อาคาร 3',openPilotis:{stage:'north',depth:7,backGaps:'SSBBBBBBBS'},facade:'fascia',stripe:true,plinthColor:'#c9562f',roofColor:'#f5c04a',position:P(333,216),rotation:270,size:{w:95.4,d:22.5},floors:5,crossGables:[],singleLoaded:true,classroomsPerFloor:7,endStyles:{'1':'tower','-1':'tower'},noGableEnds:[1],aliases:['ตึก 3'],entrance:P(360,242)}),
     bld({id:'BLD-04',name:'อาคาร 4',singleLoaded:true,classroomsPerFloor:2,classroomName:'ห้องเรียนขนาดใหญ่',endStyles:{'1':'tower'},position:P(381,361),rotation:180,size:{w:35.1,d:24},floors:4,solar:true,roofColor:'#f5c04a',aliases:['ตึก 4'],entrance:P(381,334)}),
     bld({id:'BLD-05',name:'อาคาร 5',pillarStyle:{backGaps:'SSBBBBBBBS',frontGaps:'BBSBBBBBBSS'},facade:'fascia',stripe:true,plinthColor:'#c9562f',singleLoaded:true,classroomsPerFloor:7,endStyles:{'-1':'tower'},position:P(533,361),rotation:180,size:{w:92.3,d:24},floors:5,solar:true,roofColor:'#f5c04a',
       floorsNote:'ประมาณจากภาพถ่าย: ชั้นล่างโล่ง + ระเบียง 4 ชั้น (ป้าย "อาคาร ๕" ปรากฏในภาพ)',
@@ -1002,12 +1002,13 @@ function slopeGeo(L,D,rh,ov){
     if(s>0)I.push(b,b+3,b+2,b,b+2,b+1);else I.push(b,b+1,b+2,b,b+2,b+3)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();return g}
 function triGeo(D,rh){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([0,0,-D/2,0,0,D/2,0,rh,0],3));g.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,1,0,.5,1],2));g.computeVertexNormals();return g}
-function gableRoof(L,D,rh,ov,M,skip=[]){
+function gableRoof(L,D,rh,ov,M,skip=[],flat=[]){
   const r=new THREE.Group();const add=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;r.add(m);return m};
   add(slopeGeo(L,D,rh,ov),M.roof,0,0,0);
   add(new THREE.BoxGeometry(L+2*ov+.2,.32,.55),M.roofDark,0,rh+.05,0);
   const ye=-ov*rh/(D/2);
   for(const s of[1,-1]){
+    if(flat.includes(s)){add(triGeo(D,rh),M.white,s*L/2,0,0);continue}
     add(triGeo(D,rh),M.gable,s*L/2,0,0).rotation.y=0;
     add(new THREE.BoxGeometry(L+2*ov,.35,.22),M.white,0,ye-.1,s*(D/2+ov));
     const bl=Math.hypot(D/2+ov,rh-ye),ang=Math.atan2(rh-ye,D/2+ov);
@@ -1399,7 +1400,7 @@ function makeBuilding(p){
   else if(!small){const n=Math.max(2,Math.round(L/7.5));for(let j=0;j<=n;j++){const x=-L/2+j*L/n;add(new THREE.BoxGeometry(.85,H+.6,1.0),M.wall,x,(H+.6)/2,D/2-.3);if(j%2===0)add(new THREE.BoxGeometry(.6,H+.6,.45),M.wall,x,(H+.6)/2,-D/2+.1)}}
   add(new THREE.BoxGeometry(L+.6,1.1,D+.6),M.wall,0,H+.55,0);
   const modern=p.roofStyle==='modern',rh=modern?1.4:Math.min(D*.3,9),top=H+1.1;
-  const sd={east:1,west:-1}[p.roofSlope],roof=modern?(sd?modernRoof(D,L,rh,M):modernRoof(L,D,rh,M)):gableRoof(L,D,rh,small?.8:1.3,M,p.joinEnds||[]);if(modern&&sd)roof.rotation.y=sd*Math.PI/2;roof.position.y=top;g.add(roof);
+  const sd={east:1,west:-1}[p.roofSlope],roof=modern?(sd?modernRoof(D,L,rh,M):modernRoof(L,D,rh,M)):gableRoof(L,D,rh,small?.8:1.3,M,p.joinEnds||[],p.noGableEnds||[]);if(modern&&sd)roof.rotation.y=sd*Math.PI/2;roof.position.y=top;g.add(roof);
   /* จั่วเล็กบนลาดหลังคา (roofDormers: จำนวน, ด้าน) วางห่างเท่ากัน */
   if(p.roofDormers&&!modern){const nd=p.roofDormers.n||3,side=p.roofDormers.side||-1,dw=Math.min(7,L/(nd*2.6)),rh2=dw*.62,fr=.66,zf=side*D/2*fr,yb=rh*(1-fr),Ld=D*.26;
     for(let i=0;i<nd;i++){const cx=-L/2+L*(i+.5)/nd;const dr=gableRoof(Ld,dw,rh2,.15,M);dr.rotation.y=-Math.PI/2;dr.position.set(cx,top+yb,zf-side*Ld/2);g.add(dr);
