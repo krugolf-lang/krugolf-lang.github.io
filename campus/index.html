@@ -87,7 +87,9 @@ body.noside #drone{left:12px}
 .menu button.on{background:var(--acc);color:var(--acc-ink)}
 .menu .n{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:12px;background:var(--panel2);color:var(--mute);flex:none}
 .menu button.on .n{background:rgba(255,255,255,.22);color:#fff}
-#sidePanel{border-top:1px solid var(--line);flex:1;overflow:auto;padding:12px}
+#side{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
+.menu{flex:none}
+#sidePanel{border-top:1px solid var(--line);flex:none;overflow:visible;padding:12px 12px 28px}
 #sidePanel h3{font-size:15px;margin-bottom:8px}
 .list{display:grid;gap:4px}
 .item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;border:1px solid transparent;background:none;text-align:left;width:100%}
