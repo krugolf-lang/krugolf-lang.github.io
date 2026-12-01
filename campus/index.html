@@ -1566,6 +1566,9 @@ function buildPlace(p){
   g.traverse(o=>{o.userData.id=pickable?p.id:null});g.userData.id=pickable?p.id:null;
   placeRoot.add(g);OBJ[p.id]=g;
 }
+let _brTile=null;function bridgeTileTex(){if(_brTile)return _brTile;const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle='#8a6a3a';x.fillRect(0,0,128,128);
+  for(let i=0;i<2;i++)for(let j=0;j<4;j++){const v=Math.floor(Math.random()*14);x.fillStyle=`rgb(${226+v},${178+v},${112+v})`;x.fillRect(i*64+2,j*32+2,60,28)}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;return _brTile=t}
 const bridgeRoot=new THREE.Group();scene.add(bridgeRoot);
 function buildBridges(){while(bridgeRoot.children.length){const c=bridgeRoot.children[0];bridgeRoot.remove(c);c.traverse(o=>o.geometry?.dispose())}
   const wall=new THREE.MeshStandardMaterial({color:0xf1efe9,roughness:.88}),deco=new THREE.MeshStandardMaterial({color:0xf1efe9,map:TEX.breeze,roughness:.85}),floorM=new THREE.MeshStandardMaterial({color:0xcfc8bb,roughness:.9});
@@ -1573,8 +1576,18 @@ function buildBridges(){while(bridgeRoot.children.length){const c=bridgeRoot.chi
     const g=new THREE.Group();g.position.set((br.a.x+br.b.x)/2,0,(br.a.z+br.b.z)/2);g.rotation.y=-Math.atan2(dz,dx);
     const add=(geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;g.add(o);return o};
     const fl=[...br.floors].sort((a,b)=>a-b);
-    for(const f of fl){const y=(f-1)*fh;add(new THREE.BoxGeometry(len,.4,w),wall,0,y+.2,0);add(new THREE.BoxGeometry(len-.1,.02,w-.5),floorM,0,y+.41,0);
-      for(const sz of[-1,1]){add(new THREE.BoxGeometry(len,1.05,.22),wall,0,y+.92,sz*(w/2-.11));const pl=add(uvPlane(len,1.05,Math.max(1,len/4),1),deco,0,y+.92,sz*(w/2+.005));if(sz<0)pl.rotation.y=Math.PI}}
+    const tileT=bridgeTileTex().clone();tileT.needsUpdate=true;tileT.repeat.set(len/.6,w/.3);const tileM=new THREE.MeshStandardMaterial({color:0xffffff,map:tileT,roughness:.75});
+    const railM=new THREE.MeshStandardMaterial({color:0xf6f6f2,roughness:.55,metalness:.25}),shutM=new THREE.MeshStandardMaterial({color:0x3b4048,roughness:.5,metalness:.5});
+    const barG=new THREE.BoxGeometry(.04,.85,.04),nb=Math.max(2,Math.floor((len-.4)/.13)),inst=new THREE.InstancedMesh(barG,railM,nb*2*fl.length),mt=new THREE.Matrix4();let ic=0;
+    for(const f of fl){const y=(f-1)*fh;add(new THREE.BoxGeometry(len,.4,w),wall,0,y+.2,0);add(new THREE.BoxGeometry(len-.1,.02,w-.2),tileM,0,y+.41,0);
+      for(const sz of[-1,1]){const zz=sz*(w/2-.11);
+        add(new THREE.BoxGeometry(len,.15,.2),wall,0,y+.485,zz);add(new THREE.BoxGeometry(len,.06,.09),railM,0,y+1.43,zz);add(new THREE.BoxGeometry(len,.04,.05),railM,0,y+.75,zz);
+        for(let i=0;i<nb;i++){mt.makeTranslation(-len/2+.2+i*((len-.4)/(nb-1)),y+.985,zz);inst.setMatrixAt(ic++,mt)}
+        for(const sx of[-1,1])add(new THREE.BoxGeometry(1.2,1.05,.22),wall,sx*(len/2-.6),y+.92,zz)}
+      for(const sx of[-1,1]){const xx=sx*(len/2-.85),ow=Math.min(2.4,w-.8);
+        for(const sz of[-1,1])add(new THREE.BoxGeometry(.14,2.6,.14),shutM,xx,y+.41+1.3,sz*ow/2);
+        add(new THREE.BoxGeometry(.32,.6,ow+.3),shutM,xx,y+.41+2.6+.3,0)}}
+    inst.count=ic;inst.castShadow=true;g.add(inst);
     const top=fl[fl.length-1]*fh;add(new THREE.BoxGeometry(len,.35,w+.5),wall,0,top+.18,0);
     for(const sz of[-1,1]){const lowest=(fl[0]-1)*fh;if(len>5)for(const sx of[-1,1])add(new THREE.BoxGeometry(.45,lowest,.45),wall,sx*(len/2-1.4),lowest/2,sz*(w/2-.3));
       for(const sx of[-1,1])add(new THREE.BoxGeometry(.35,top-lowest,.35),wall,sx*(len/2-1.2),lowest+(top-lowest)/2,sz*(w/2-.2))}
