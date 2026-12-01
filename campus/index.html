@@ -324,6 +324,15 @@ body.phone:not(.land) #bar button{height:44px}
 #phoneUI .home{height:18px}#phoneUI .home::after{width:90px;height:4px}
 #phoneUI .sub h4{padding:8px 16px 6px 34px}#phoneUI .lst{padding:0 16px 8px 34px;grid-template-columns:1fr 1fr}
 }
+/* เดินในอาคารบนมือถือแนวนอน: ไม่ให้ปุ่ม/แผงบังฉาก */
+@media (max-height:520px){
+body.charIn #inTop{display:none!important}
+body.charIn #floors{display:grid!important;left:calc(8px + env(safe-area-inset-left));top:calc(8px + env(safe-area-inset-top));bottom:auto;transform:none;grid-auto-flow:row;gap:4px;padding:4px}
+body.charIn #floors button{min-width:58px;height:30px;font-size:11.5px;border-radius:8px;padding:0 6px}
+body.charIn #chAct{max-width:calc(100vw - 340px);flex-wrap:nowrap;padding:3px;gap:4px}
+body.charIn #chAct .btn{min-height:32px;padding:3px 9px;font-size:12px;white-space:nowrap}
+body.charIn #chAct .chRoom{font-size:11.5px;white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
+}
 /* ---------- โหมดเซลฟี่ ---------- */
 body.selfie .lbl{display:none!important}
 #sfUI{display:none}body.selfie #sfUI{display:block}
