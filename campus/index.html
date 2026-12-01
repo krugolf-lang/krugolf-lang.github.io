@@ -2479,7 +2479,8 @@ function buildIndoor(p){
       /* เคาน์เตอร์ลงชื่อหน้าห้องธุรการ + ท็อปไม้ */
       box(4.8,1.05,.8,X(1088),base+.52,Z(612),tim);box(4.9,.07,.9,X(1088),base+1.08,Z(612),timD,false);
       /* ฉากกั้นห้องน้ำ */
-      box(1.7,2.4,.12,X(669),base+1.2,Z(625)-.45,timD);
+      {const vc=X(669),va=X(700),vb=X(638),zw=Z(625);/* ทางเข้าห้องน้ำกว้าง 1.5 ม. */box(vc-.75-va,wh,.18,(va+vc-.75)/2,base+wh/2,zw,wallM);box(vb-vc-.75,wh,.18,(vc+.75+vb)/2,base+wh/2,zw,wallM);
+      /* ฉากกั้น กว้าง 3 ม. สูง 2 ม. ห่างปากทางเข้า 1.2 ม. */box(3,2,.12,vc,base+1,zw+1.2,timD)}
       /* ป้ายหน้าห้อง (ใช้ป้ายตัวหนังสือเดิม) */
       const sg=(t,x,y,z,ry,w=2.6,h=.55)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:roomSignTex(t)}));m.position.set(x,y,z);m.rotation.y=ry;g.add(m)};
       sg('ห้องธุรการ ติดต่อ-สอบถาม',X(1150),base+2.7,Z(580)+.06,Math.PI/2,3.2);sg('ธนาคารโรงเรียน',X(1450),base+2.7,Z(580)+.06,Math.PI/2,3.2);sg('ห้องน้ำหญิง / ชาย',X(669),base+2.6,Z(625)+.06,Math.PI/2,2.2,.45);
