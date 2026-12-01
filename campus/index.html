@@ -538,7 +538,7 @@ const DEFAULT_DATA = {
       wallColor:'#efe2bd',plinthColor:'#9d8fc4',roofColor:'#f5c04a',endStyles:{'-1':'hall','1':'tower'},openGround:1,hallLobby:{h:3.4,downW:4,upW:3.6,end:-1},welfareShop:{width:6,front:3.2,door:3,end:1},hallPlanter:{side:[-1,1],fence:true,fenceColor:'#f4f4f1',tall:true,len:4.65},stairPlanters:{n:5,w:2},graniteFloor:true,backEntry:[{end:-1,toilet:'ห้องน้ำชาย'},{end:1,noToilet:true},{end:-1,face:'front',toilet:'ห้องน้ำหญิง',toiletColor:'#c2477e'}],porchText:'อาคารเอนกประสงค์กาญจนาภิเษก',indoorPlan:['canteen','library','auditorium'],
       floorsNote:'ตามข้อมูลจากครู: ชั้น 1 โรงอาหาร · ชั้น 2 ห้องสมุด · ชั้น 3 หอประชุม (บันไดหน้าอาคารขึ้นชั้น 2 โดยตรง)',facilities:['โรงอาหาร (ชั้น 1)','ห้องสมุด (ชั้น 2)','หอประชุมขนาดใหญ่ (ชั้น 3)'],
       images:['img/ref-3.jpg'],aliases:['ตึก 1','อาคารอเนกประสงค์','อาคารอเนกประสงค์กาญจนาภิเษก','โรงอาหาร','ห้องสมุด','ห้องสมุดกลาง','หอประชุม'],entrance:P(786.7,191.8)}),
-    bld({id:'BLD-02',throughHall:{w:7.2,h:3.3,z:0},name:'อาคาร 2',position:P(428,176),rotation:180,size:{w:51.8,d:28},floors:3,crossGables:[0],roofDormers:{n:3,side:-1},porch:true,corridor:false,roofColor:'#f5c04a',endStyle:'blank',endEntrance:-1,backStyle:'fins',goldVent:true,plinthColor:'#c9562f',stripe:true,
+    bld({id:'BLD-02',floor1Plan:true,throughHall:{w:7.2,h:3.3,z:0},name:'อาคาร 2',position:P(428,176),rotation:180,size:{w:51.8,d:28},floors:3,crossGables:[0],roofDormers:{n:3,side:-1},porch:true,corridor:false,roofColor:'#f5c04a',endStyle:'blank',endEntrance:-1,backStyle:'fins',goldVent:true,plinthColor:'#c9562f',stripe:true,
       sign:{title:'โรงเรียนกาญจนาภิเษกวิทยาลัย ชัยภูมิ',label:'อาคาร ๒'},
       floorsNote:'ประมาณจากภาพถ่าย: 3 ชั้น (ป้ายในภาพ "อาคารเฉลิมพระเกียรติกาญจนาภิเษก")',images:['img/ref-4.jpg'],aliases:['ตึก 2','อาคารเฉลิมพระเกียรติ','เฉลิมพระเกียรติกาญจนาภิเษก'],entrance:P(428,132)}),
     bld({id:'ALUMNI',name:'อาคารศิษย์เก่า',category:'landmark',type:'อาคารศิษย์เก่า',position:P(382,120),rotation:180,size:{w:10.8,d:7.8},floors:1,floorHeight:4,corridor:false,roofColor:'#f5c04a',floorsNote:EST,aliases:['ศิษย์เก่า','สมาคมศิษย์เก่า'],entrance:P(382,110)}),
@@ -2385,7 +2385,16 @@ const RT={stairdown:['บันไดลง','#d5c9b2'],shop:['ร้านค�
 const roomOverride=r=>(DATA.indoorOverrides?.[IN.p?.id]||{})[r.id]||{};
 function genLayout(p){const L=p.size.w,D=p.size.d,F=Math.max(1,Math.round(p.floors||1)),floors=[];
   for(let f=1;f<=F;f++){const rooms=[];let n=0,cn=0;const room=(name,type,x0,x1,z0,z1,door)=>rooms.push({id:`${p.id}-F${f}-${String(++n).padStart(2,'0')}`,name,type,x0,x1,z0,z1,doors:door==null?[]:typeof door==='string'?[{side:door}]:door,floor:f});
-    if(p.indoorPlan){const PL={canteen:['โรงอาหาร','canteen'],library:['ห้องสมุด','library'],auditorium:['หอประชุม','auditorium']},[nm,tp]=PL[p.indoorPlan[f-1]]||['พื้นที่โล่ง','hall'];
+    if(p.floor1Plan&&f===1){/* ชั้น 1 อาคาร 2 ตามผังที่ครูวาด: บน=ทิศตะวันตก(ต่ออาคาร 3) ล่าง=ทางเข้าเสาธง, ขวาของผัง=ทิศเหนือ */
+      const X=y=>L/2-(y-497)/1070*L,Z=px=>-D/2+(px-413)/477*D,R=(nm,tp,px0,px1,y0,y1,dr)=>room(nm,tp,X(y1),X(y0),Z(px0),Z(px1),dr);
+      R('ทางเดินกลาง','corridor',625,718,497,1037,null);R('โถงทางเดิน','corridor',580,718,1037,1567,null);
+      R('ห้องเก็บของ','store',413,625,497,652,'+z');R('ห้องน้ำหญิง','toilet',413,625,652,725,'+z');R('ห้องน้ำชาย','toilet',413,625,725,797,'+z');
+      R('ห้องรอง ผอ.','office',413,625,797,915,'+z');R('ห้องว่าง','room',413,625,915,1037,'+z');
+      R('ห้องธุรการ','office',413,580,1037,1265,'+z');R('ห้องรอง ผอ.','office',413,580,1265,1330,'+z');R('ห้องการเงิน','office',413,580,1330,1567,'+z');
+      R('ห้องเก็บของ','store',718,890,497,652,'-z');R('บันได','stair',718,890,652,825,'-z');R('ห้องกิจการนักเรียน','office',718,890,825,1035,'-z');
+      R('ห้อง ผอ.','office',718,890,1423,1567,'-z');
+      const hx=X(1035),hx1=X(1423);room('โถงทางเข้าด้านหน้า','hall',hx1,hx,Z(718),Z(890),[{side:'-z',at:(hx+hx1)/2,w:hx-hx1-.4,win:false},{side:'+z',at:X(1147),w:(1260-1035)/1070*L,win:false}])}
+    else if(p.indoorPlan){const PL={canteen:['โรงอาหาร','canteen'],library:['ห้องสมุด','library'],auditorium:['หอประชุม','auditorium']},[nm,tp]=PL[p.indoorPlan[f-1]]||['พื้นที่โล่ง','hall'];
       if(f===1&&p.openGround&&p.backEntry){/* ชั้น 1 ตรงกับโมเดลภายนอก: โรงอาหารโล่ง ช่องขาย 7 ช่อง ทางเข้า 3 จุด ห้องน้ำชาย/หญิง */
         const GP=groundPlan(p,L),{bw,E1}=GP,S=GP.shop,sd=S?S.e:1,sx0=S?S.x0:L/2-6,sx1=S?S.x1:L/2,fz=k=>k*D/2;
         const ds=[{side:sd>0?'-x':'+x',w:4}];
@@ -2466,7 +2475,7 @@ function buildIndoor(p){
         if(j<n){const bl=L/n-.8;box(bl,.08,.5,x+L/n/2,base+.47,zb-.4,benchM,false);box(bl,.4,.12,x+L/n/2,base+.22,zb-.2,benchM,false)}}
       const ce=new THREE.Mesh(new THREE.BoxGeometry(L,.2,D),ceilM);ce.position.set(0,base+fh-.1,0);ce.userData.ceil=true;ce.receiveShadow=true;g.add(ce);
       g.children.forEach(o=>{if(Math.abs(o.position.y-(base+fh-.42))<.01)o.userData.ceil=true})}
-    else if(p.category==='academic'&&L>=16){const zb=D/2-.12,cut=f===1&&p.openGround&&p.backEntry?6:0;box(L-cut,1.05,.22,-cut/2,base+.52,zb,wallM);const n=Math.max(2,Math.round(L/7.5));for(let j=0;j<=n;j++)box(.6,wh,.6,-L/2+j*L/n,base+wh/2,zb,wallM,false)}
+    else if(p.category==='academic'&&L>=16&&!(f===1&&p.floor1Plan)){const zb=D/2-.12,cut=f===1&&p.openGround&&p.backEntry?6:0;box(L-cut,1.05,.22,-cut/2,base+.52,zb,wallM);const n=Math.max(2,Math.round(L/7.5));for(let j=0;j<=n;j++)box(.6,wh,.6,-L/2+j*L/n,base+wh/2,zb,wallM,false)}
     for(const k in segs){const list=segs[k].sort((a,b)=>a.a0-b.a0),merged=[];for(const s of list){const m=merged[merged.length-1];if(m&&s.a0<=m.a1+.01){m.a1=Math.max(m.a1,s.a1);if(pri[s.kind]>pri[m.kind])m.kind=s.kind;m.doors.push(...s.doors)}else merged.push({...s,doors:[...s.doors]})}
       for(const s of merged){const gaps=s.doors.map(([c,w])=>[c-w/2,c+w/2]).sort((a,b)=>a[0]-b[0]);const solids=[];let cur=s.a0;for(const [g0,g1] of gaps){if(g0>cur)solids.push([cur,g0]);cur=Math.max(cur,g1)}if(cur<s.a1)solids.push([cur,s.a1]);
         const put=(a0,a1,y0,y1,m,col)=>{const len=a1-a0,mid=(a0+a1)/2;if(len<.02)return;if(s.axis==='z')box(len,y1-y0,.2,mid,base+(y0+y1)/2,s.c,m,col);else box(.2,y1-y0,len,s.c,base+(y0+y1)/2,mid,m,col)};
