@@ -1819,6 +1819,9 @@ function buildStreetLights(){const SP=20,MIN=9,boxes=DATA.places.filter(p=>p.siz
   const inBox=(x,z)=>boxes.some(b=>{const dx=x-b.x,dz=z-b.z,lx=dx*b.c+dz*b.s,lz=-dx*b.s+dz*b.c;return Math.abs(lx)<b.hw&&Math.abs(lz)<b.hd});
   const segD=(x,z,a,b)=>{const vx=b[0]-a[0],vz=b[1]-a[1],L=vx*vx+vz*vz,t=L?Math.max(0,Math.min(1,((x-a[0])*vx+(z-a[1])*vz)/L)):0;return Math.hypot(a[0]+t*vx-x,a[1]+t*vz-z)};
   const onRoad=(x,z)=>DATA.paths.some(r=>(r.type==='road'||r.type==='highway')&&r.pts.some((q,i)=>i>0&&segD(x,z,r.pts[i-1],q)<r.width/2+.4));
+  /* พื้นแข็ง (ถนน ทางเดิน ลานปูน ชานชาลา) — เสาไฟต้องตั้งบนสนามหญ้า ไม่ตั้งบนพื้นเหล่านี้ */
+  const ptIn=(P,x,z)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [xi,zi]=P[i],[xj,zj]=P[j];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)c=!c}return c};
+  const hard=(x,z)=>nearPath(x,z,.7)||(DATA.areas||[]).some(a=>a.pts&&(a.type==='plaza'||a.type==='platform'||a.type==='asphalt')&&ptIn(a.pts,x,z));
   const L=[];
   /* แนวเสาไฟตามที่ผู้ใช้กำหนด: ถนน · ช่วงจุด (from→to, ทศนิยมได้) · ฝั่ง (toward/away จุดอ้างอิง) */
   for(const run of DATA.streetLights||[]){const r=DATA.paths.find(p=>p.id===run.road);if(!r)continue;const pts=r.pts,a0=Math.min(run.from,run.to),a1=Math.max(run.from,run.to);
@@ -1829,6 +1832,7 @@ function buildStreetLights(){const SP=20,MIN=9,boxes=DATA.places.filter(p=>p.siz
       const [cx,cz,dx,dz]=at(t),ll=Math.hypot(dx,dz)||1,ux=dx/ll,uz=dz/ll,nx=-uz,nz=ux,ref=run.toward||run.away;let sd=Math.sign((ref[0]-cx)*nx+(ref[1]-cz)*nz)||1;if(run.away)sd=-sd;
       const off=r.width/2+.75;let x=cx+nx*sd*off,z=cz+nz*sd*off;
       for(let tries=0;tries<4&&(onRoad(x,z)||inBox(x,z));tries++){t=Math.min(a1,Math.max(a0,t+(tries%2?-1:1)*(tries+1)*.08));const [ax,az]=at(t);x=ax+nx*sd*off;z=az+nz*sd*off}
+      if(hard(x,z)){for(let k=1;k<=20;k++){const x2=x+nx*sd*k*.6,z2=z+nz*sd*k*.6;if(!hard(x2,z2)&&!onRoad(x2,z2)&&!inBox(x2,z2)){x=x2;z=z2;break}}}
       if(onRoad(x,z)||inBox(x,z)||L.some(l=>Math.hypot(l.x-x,l.z-z)<MIN))continue;L.push({x,z,yaw:Math.atan2(nz*sd,-nx*sd)})/* แขนโคมยื่นเข้าหาถนน */}}
   SL.list=L;if(!L.length)return;const n=L.length,grp=new THREE.Group(),M=new THREE.Matrix4(),Q=new THREE.Quaternion(),Sc=new THREE.Vector3(1,1,1),Y=new THREE.Vector3(0,1,0);
   const pole=new THREE.MeshStandardMaterial({color:0x9aa1a8,roughness:.45,metalness:.6}),head=new THREE.MeshStandardMaterial({color:0xd9dde1,roughness:.4,metalness:.4}),tube=new THREE.MeshStandardMaterial({color:0xf4f8ff,emissive:0xffffff,emissiveIntensity:.3,roughness:.2,toneMapped:false});
