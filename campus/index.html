@@ -1913,8 +1913,10 @@ function makeGuardHouse(p){const g=new THREE.Group(),W=p.size.w,D=p.size.d,fy=.2
   /* ผนังหน้า (+z) หน้าต่างบานใหญ่ติดบาร์ */
   bx(W,1,t,wall,0,fy+.5,front);bx(W,H-2.3,t,wall,0,fy+2.3+(H-2.3)/2,front);bx(W,.4,.02,base,0,fy+.2,front+.08);bx(W-1,1.3,.04,glass,0,fy+1.65,front,g,false);bx(.5,1.3,t,wall,-W/2+.25,fy+1.65,front);bx(.5,1.3,t,wall,W/2-.25,fy+1.65,front);
   /* ผนังหัวท้าย (±x) พร้อมช่องประตูกว้าง 1.1 ม. สูง 2.1 ม. + บานประตูแง้ม */
-  for(const sx of[-1,1]){const x=sx*(W/2-t/2),zl=(D/2-dg)/2+dg/2;for(const sz of[-1,1])bx(t,H,D/2-dg,wall,x,fy+H/2,sz*(dg+(D/2-dg)/2));bx(t,H-2.1,dg*2,wall,x,fy+2.1+(H-2.1)/2,0);bx(t+.04,.4,D,base,x,fy+.2,0);
-    const leaf=new THREE.Group();leaf.position.set(sx*(W/2),fy,dg*.98);leaf.rotation.y=sx*1.15;bx(.06,2.05,dg*1.95,doorM,0,1.025,-dg*.98,leaf);bx(.07,.8,dg*1.2,glass,0,1.45,-dg*.98,leaf,false);bx(.1,.06,.12,steel,0,1.05,-dg*1.8,leaf);g.add(leaf);
+  for(const sx of[-1,1]){const x=sx*(W/2-t/2),zl=(D/2-dg)/2+dg/2;for(const sz of[-1,1]){const zw=D/2-dg,zc=sz*(dg+zw/2),wy0=.95,wy1=2.3;bx(t,wy0,zw,wall,x,fy+wy0/2,zc);bx(t,H-wy1,zw,wall,x,fy+wy1+(H-wy1)/2,zc);
+      bx(t*.5,wy1-wy0,zw-.14,glass,x,fy+(wy0+wy1)/2,zc,g,false);bx(t+.02,.07,zw,steel,x,fy+wy0,zc);bx(t+.02,.07,zw,steel,x,fy+wy1,zc);bx(t+.02,wy1-wy0,.07,steel,x,fy+(wy0+wy1)/2,sz*(dg+.035));bx(t+.02,wy1-wy0,.07,steel,x,fy+(wy0+wy1)/2,sz*(D/2-.035));bx(t+.02,wy1-wy0,.05,steel,x,fy+(wy0+wy1)/2,zc)}
+    bx(t,H-2.1,dg*2,wall,x,fy+2.1+(H-2.1)/2,0);bx(t+.04,.4,D,base,x,fy+.2,0);
+    const leaf=new THREE.Group();leaf.position.set(sx*(W/2),fy,dg*.98);leaf.rotation.y=sx*1.15;bx(.05,1.8,dg*1.7,glass,0,1.1,-dg*.98,leaf,false);bx(.07,.07,dg*1.95,steel,0,2.03,-dg*.98,leaf);bx(.07,.22,dg*1.95,steel,0,.12,-dg*.98,leaf);bx(.07,2.05,.07,steel,0,1.025,-.035,leaf);bx(.07,2.05,.07,steel,0,1.025,-dg*1.95+.035,leaf);bx(.07,.06,dg*1.95,steel,0,1.0,-dg*.98,leaf);bx(.1,.06,.12,steel,0,1.05,-dg*1.8,leaf);g.add(leaf);
     bx(.7,.12,D*.42,floor,sx*(W/2+.38),.06,0)}
   /* เพดาน + หลังคาจั่ว */
   bx(W+.1,.1,D+.1,wall,0,fy+H+.05,0);const rise=.95,run=D/2+.6,ang=Math.atan(rise/run),len=Math.hypot(rise,run);
