@@ -2018,7 +2018,7 @@ function updJan(dt){updGuardHouse(dt);if(!JAN||!JAN.on)return;const J=JAN;if(J.c
   let walking=false;
   if(J.talking){const fa=Math.atan2(CH.pos.x-J.x,CH.pos.z-J.z);J.face+=Math.atan2(Math.sin(fa-J.face),Math.cos(fa-J.face))*Math.min(1,dt*6)}
   else if(J.st==='walk'){const dx=J.tx-J.x,dz=J.tz-J.z,d=Math.hypot(dx,dz);if(d<.35){J.st=J.after;J.t=0;if(J.after==='saw'&&J.tree){J.face=Math.atan2(J.tree.x-J.x,J.tree.z-J.z)}}
-    else{const sp=(d>60?10:d>12?5:1.7)*dt;let h=Math.atan2(dx,dz),moved=false;for(const off of[0,.7,-.7,1.4,-1.4]){const a=h+off,nx=J.x+Math.sin(a)*sp,nz=J.z+Math.cos(a)*sp;if(!chBlockedOut(nx,nz)){J.x=nx;J.z=nz;J.face+=(Math.atan2(Math.sin(a-J.face),Math.cos(a-J.face)))*Math.min(1,dt*8);moved=true;break}}
+    else{const sp=(d>60?10:d>12?5:1.7)*dt;let h=Math.atan2(dx,dz),moved=false;for(const off of[0,.7,-.7,1.4,-1.4]){const a=h+off,nx=J.x+Math.sin(a)*sp,nz=J.z+Math.cos(a)*sp;if(!chBlockedOut(nx,nz)&&!(CH.active&&CH.where==='out'&&Math.hypot(nx-CH.pos.x,nz-CH.pos.z)<.85&&Math.hypot(nx-CH.pos.x,nz-CH.pos.z)<Math.hypot(J.x-CH.pos.x,J.z-CH.pos.z))){J.x=nx;J.z=nz;J.face+=(Math.atan2(Math.sin(a-J.face),Math.cos(a-J.face)))*Math.min(1,dt*8);moved=true;break}}
       walking=moved;J.stuck=moved?0:J.stuck+dt;if(J.stuck>1.5){J.stuck=0;if(J.after==='saw')J.st='sweep',J.t=0;else janNext()}}}
   else if(J.st==='sweep'){J.t+=dt;if(J.t>6)janNext()}
   else if(J.st==='saw'){J.t+=dt;if(J.t>3.6){const c=J.tree;if(c&&!c.st){const dx=c.x-J.x,dz=c.z-J.z,l=Math.hypot(dx,dz)||1;c.st=1;c.t=0;c.dx=dx/l;c.dz=dz/l;CUTN++}J.tree=null;J.st='sweep';J.t=0}}
@@ -2725,7 +2725,7 @@ function updChar(dt){if(!CH.active)return;if(CH.selfie){updSelfie(dt);return}con
     /* ตรวจจากระดับศีรษะลงมา: ผนัง/แท่น/สิ่งของที่สูงเกิน 60 ซม. จะกั้นไว้ ไม่ให้เดินทะลุ */
     const ft=CH.gy+CH.jy,x0=CH.pos.x,z0=CH.pos.z,stuck=CH.where==='out'&&chGround(x0,z0,ft,2.4)-ft>.6;
     const tall=(x,z)=>chGround(x,z,ft,2.4)-ft>=.6;/* ตรวจทั้งจุดกลางตัวและขอบตัว (รัศมี 30 ซม.) ไม่ให้ไหล่/ลำตัวกินเข้าไปในแท่น */
-    const ok=(x,z)=>{if(chBlocked(x,z))return false;if(CH.where!=='out'||stuck)return true;const dx=x-x0,dz=z-z0,l=Math.hypot(dx,dz)||1,ux=dx/l,uz=dz/l,R=.3;
+    const ok=(x,z)=>{if(chBlocked(x,z))return false;if(CH.where==='out'&&JAN&&JAN.on){const dn=Math.hypot(x-JAN.x,z-JAN.z);if(dn<.7&&dn<Math.hypot(x0-JAN.x,z0-JAN.z))return false}if(CH.where!=='out'||stuck)return true;const dx=x-x0,dz=z-z0,l=Math.hypot(dx,dz)||1,ux=dx/l,uz=dz/l,R=.3;
       if(tall(x,z)||tall(x+ux*R,z+uz*R)||tall(x+uz*R*.7+ux*R*.7,z-ux*R*.7+uz*R*.7)||tall(x-uz*R*.7+ux*R*.7,z+ux*R*.7+uz*R*.7))return false;
       for(const h of[.5,1,1.4])if(chHitH(x0,z0,x,z,ft+h))return false;return true};
     if(ok(nx,nz)){CH.pos.x=nx;CH.pos.z=nz;moved=true}else if(ok(nx,CH.pos.z)){CH.pos.x=nx;moved=true}else if(ok(CH.pos.x,nz)){CH.pos.z=nz;moved=true}
