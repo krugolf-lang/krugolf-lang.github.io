@@ -2451,7 +2451,7 @@ function startChar(){if(UI.indoor){setInMode('char');return}stopModes();TW=null;
   const sp=s||byId('FLAG');if(!s&&sp?.entrance){const dx=sp.entrance.x-sp.position.x,dz=sp.entrance.z-sp.position.z,l=Math.hypot(dx,dz)||1;x=sp.entrance.x+dx/l*7;z=sp.entrance.z+dz/l*7}else if(sp?.entrance){x=sp.entrance.x;z=sp.entrance.z}else if(sp){x=sp.position.x;z=sp.position.z+6}
   const d=new V();camera.getWorldDirection(d);CH.camYaw=Math.atan2(-d.x,-d.z);CH.face=CH.camYaw+Math.PI;CH.camPitch=.42;CH.dist=4.5;
   chShow('out',x,z);MODE.char=true;controls.enabled=false;$('#bChar').textContent='เลิกเดิน';$('#cCharT').textContent='เลิกเดิน';$('#fsWalkT').textContent='เลิกเดิน';$('#cChar').classList.add('on');$('#info').classList.remove('on');
-  toast(isTouch?'จอยซ้ายล่าง: เดิน · ปุ่มวิ่ง · ลากนิ้วบนจอ: หันกล้อง · แตะพื้น: เดินไปจุดนั้น':'W A S D เดิน · Shift วิ่ง · Space กระโดด · ล้อเมาส์ซูม · F เข้าอาคาร',4500)}
+  toast(isTouch?'จอยซ้าย: เดิน · ลากนิ้ว: หันกล้อง · แตะพื้น: เดินไปจุดนั้น':'W A S D เดิน · Shift วิ่ง · Space กระโดด · F เข้าอาคาร',2000)}
 function endChar(){if(!MODE.char)return;CH.sit=null;MODE.char=null;controls.target.set(CH.pos.x,0,CH.pos.z);controls.enabled=true;controls.update();chHide();$('#bChar').textContent='🚶 เดินด้วยตัวละคร';$('#cCharT').textContent='เดิน';$('#fsWalkT').textContent='เดิน';$('#cChar').classList.remove('on')}
 function chEnter(p){const o=OBST.b.find(b=>b.p===p);if(!o)return;const [lx,lz]=obLocal(o,CH.pos.x,CH.pos.z);MODE.char=null;CH.active=false;
   enterIndoor(p.id);IN.chFrom={x:lx,z:lz};setInMode('char');toast('เข้าสู่ '+p.name+' — เดินเข้าห้องได้ · ยืนที่บันไดเพื่อขึ้น/ลงชั้น',3200)}
