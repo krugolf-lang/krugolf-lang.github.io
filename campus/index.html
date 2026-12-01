@@ -555,7 +555,7 @@ const DEFAULT_DATA = {
     {id:'FLAG',name:'เสาธง',kind:'flag',category:'landmark',type:'ลานเสาธง',position:P(568,172),rotation:0,size:{w:6,d:6},description:'',facilities:[],images:[],aliases:['ลานธง'],entrance:P(568,182),labelled:true},
     {id:'DOME',name:'โดมอเนกประสงค์',kind:'dome',category:'landmark',type:'โดมอเนกประสงค์ (ตามภาพแบบ)',position:P(440,260),rotation:0,size:{w:46,d:28},area:{w:54,d:41},domeHeight:13,frontSide:1,
       description:'',facilities:[],images:[],aliases:['โดม','dome','ลานอเนกประสงค์'],entrance:P(495,262),labelled:true},
-    {id:'GAZEBO-1',name:'ศาลาไม้นั่งเล่น',kind:'gazebo',category:'landmark',type:'ศาลาไม้แปดเหลี่ยม',position:P(677.5,46.5),rotation:45,size:{w:4.6,d:4.6},description:'',facilities:['ม้านั่ง','โต๊ะ'],images:[],aliases:['ศาลา','ศาลานั่งเล่น','ศาลาไม้'],entrance:P(683.2,51),labelled:true},
+    {id:'GAZEBO-1',name:'ศาลาไม้นั่งเล่น',kind:'gazebo',category:'landmark',type:'ศาลาไม้แปดเหลี่ยม',position:P(665.5,47),rotation:45,size:{w:4.6,d:4.6},description:'',facilities:['ม้านั่ง','โต๊ะ'],images:[],aliases:['ศาลา','ศาลานั่งเล่น','ศาลาไม้'],entrance:P(683.2,51),labelled:true},
     {id:'BUDDHA',name:'ฐานพระพุทธรูป',kind:'shrine',category:'landmark',type:'ฐานพระพุทธรูป',position:P(733,95),rotation:45,size:{w:6,d:6},description:'',facilities:[],images:[],aliases:['พระพุทธรูป','ศาลพระพุทธ','พระประจำโรงเรียน'],entrance:P(727,101),labelled:true},
     {id:'SALA',name:'พระบรมสารีริกธาตุ',kind:'sala',category:'landmark',type:'ศาลาแปดเหลี่ยม',signText:'พระบรมสารีริกธาตุ',position:P(674,262),rotation:180,size:{w:8,d:8},description:'',facilities:[],images:[],aliases:['ศาลา','ศาลาแปดเหลี่ยม','ศาลาพระบรมสารีริกธาตุ'],entrance:P(662,262),labelled:true},
     {id:'PARK',name:'ที่จอดรถ',kind:'parking',category:'parking',type:'โรงจอดรถ',position:P(899.6,189),rotation:46,size:{w:63,d:11.6},description:'',facilities:[],images:[],aliases:['จอดรถ','parking'],entrance:P(890.3,198),labelled:true},
@@ -683,9 +683,9 @@ const DEFAULT_DATA = {
     {type:'plaza',pts:PT([[830.3,209.9], [790,168.2], [718.1,237.7], [758.4,279.4]])},
     {type:'fountain',shape:'capsule',center:P(428,106.2),rx:5.2,rz:3.1,bulge:.8,rot:0},
     /* ตัดขอบถนนหน้าประตู ตามภาพผู้ใช้ 1 ธ.ค.: ขอบหญ้าใหม่ (เส้นแดง) ทั้งสองข้าง → คืนพื้นหญ้า ส่วนประตูที่เกินเป็นรั้วโรงเรียน */
-    {type:'cut',pts:PT([[671,69],[651.8,40.8],[671,30.1],[673,30.1],[673,69]]),edges:[0]},
-    {type:'cut',pts:PT([[581,80.1],[570,38],[568,38],[568,86]]),edges:[0]},
-    {type:'asphalt',pts:PT([[570,32],[671,20],[671,66],[668,74],[645,86],[615.5,94],[598,94],[570,94.5]])},
+    {type:'cut',solid:true,pts:PT([[671,69],[651.8,40.8],[671,30.1],[673,30.1],[673,69]]),edges:[0]},
+    {type:'cut',solid:true,pts:PT([[581,80.1],[570,64.7],[568,64.7],[568.3,87.2]]),edges:[0]},
+    {type:'asphalt',pts:PT([[552,33],[671,20],[671,66],[668,74],[645,86],[615.5,94],[598,94],[570,94.5],[570,64.7],[552,39.5]])},
     {type:'asphalt',pts:PT([[282.5,104],[282.5,97],[284.5,94],[288,92.4],[293.2,92],[360,87.6],[409,84.4],[414,85.3],[414,92],[360,99.5],[289,103]])},
     {type:'asphalt',pts:PT([[601.5,101.8],[612.5,101.8],[612.5,120],[609.5,118]])},
     {type:'water',center:P(1338,652),rx:M(62),rz:M(48)}
@@ -888,7 +888,7 @@ function paintGround(){alignGate();
   for(const p of roads){const W=p.width*MPX;line(p);g.strokeStyle=p.type==='highway'?'#5a5b5b':'#555758';g.lineWidth=W;g.stroke()}
   /* ตัดผิวถนนออก (areas type 'cut'): คืนพื้นเดิมก่อนปูถนน แล้วตีขอบคันหิน */
   for(const a of DATA.areas||[]){if(a.type!=='cut')continue;const path=()=>{g.beginPath();a.pts.forEach(([x,z],i)=>i?g.lineTo(gx(x),gz(z)):g.moveTo(gx(x),gz(z)));g.closePath()};
-    g.save();path();g.clip();g.drawImage(preRoad,0,0);g.restore();const P=a.pts,ed=a.edges||P.map((_,i)=>i);g.beginPath();for(const i of ed){const A=P[i],B=P[(i+1)%P.length];g.moveTo(gx(A[0]),gz(A[1]));g.lineTo(gx(B[0]),gz(B[1]))}g.lineWidth=1.1*MPX;g.strokeStyle='#e2ddd2';g.stroke();g.strokeStyle='#b5412f';g.setLineDash([1*MPX,1*MPX]);g.stroke();g.setLineDash([])}
+    g.save();path();g.clip();g.drawImage(preRoad,0,0);g.restore();const P=a.pts,ed=a.edges||P.map((_,i)=>i);g.beginPath();for(const i of ed){const A=P[i],B=P[(i+1)%P.length];g.moveTo(gx(A[0]),gz(A[1]));g.lineTo(gx(B[0]),gz(B[1]))}g.lineWidth=1.1*MPX;if(a.solid){g.lineJoin='round';g.strokeStyle='#b5412f';g.stroke()}else{g.strokeStyle='#e2ddd2';g.stroke();g.strokeStyle='#b5412f';g.setLineDash([1*MPX,1*MPX]);g.stroke();g.setLineDash([])}}
   for(const p of roads)if(p.type==='highway'){line(p);g.strokeStyle='#e9d27a';g.lineWidth=0.15*MPX;g.setLineDash([3*MPX,4*MPX]);g.stroke();g.setLineDash([])}
   for(const p of DATA.places){
     const w=p.size?.w||4,d=p.size?.d||4;
