@@ -1773,7 +1773,7 @@ const SIGN_RIGHT_LAMP=-1;
 function buildSchoolSign(g,w,std){
   const add=(geo,m,x,y,z,cast=true)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;g.add(o);return o};
   const white=std({color:0xf4f3ef,roughness:.6}),gold=std({color:0xd4a531,metalness:.7,roughness:.3}),black=std({color:0x1c1c1e,metalness:.4,roughness:.4}),granite=std({color:0x3b3f44,roughness:.45});
-  const P=w-2.6,Y0=.55,h1=1.75,h2=3.05,A=3.4,top=x=>{const u=Math.abs(x)/A;if(u>=1)return h1;const s=(1+Math.cos(Math.PI*u))/2;return h1+(h2-h1)*Math.pow(s,.55)};
+  const P=w-2.6,Y0=.55,h1=2.0,h2=3.1,A=3.4,top=x=>{const u=Math.abs(x)/A;if(u>=1)return h1;const s=(1+Math.cos(Math.PI*u))/2;return h1+(h2-h1)*Math.pow(s,.55)};
   /* แผ่นป้าย */
   const sh=new THREE.Shape();sh.moveTo(-P/2,0);sh.lineTo(P/2,0);for(let i=0;i<=80;i++){const x=P/2-i*P/80;sh.lineTo(x,top(x))}sh.lineTo(-P/2,0);
   const pg=new THREE.ExtrudeGeometry(sh,{depth:.45,bevelEnabled:false});pg.translate(0,Y0,-.225);add(pg,granite,0,0,0);
@@ -1787,7 +1787,7 @@ function buildSchoolSign(g,w,std){
     cg.save();cg.clip();for(let i=0;i<9000;i++){cg.fillStyle=`rgba(${200+((i*37)%55)},${200+((i*17)%55)},${210},${.05+((i*13)%10)/120})`;cg.fillRect((i*7919)%CW,(i*104729)%CH,3,3)}cg.restore();
     cg.lineWidth=.16*sx;cg.strokeStyle='#f3f1ea';cg.beginPath();cg.moveTo(X(-P/2+.12),Yc(.12));cg.lineTo(X(P/2-.12),Yc(.12));for(let i=0;i<=120;i++){const x=P/2-.12-i*(P-.24)/120;cg.lineTo(X(x),Yc(top(x)-.14))}cg.closePath();cg.stroke();
     if(LOGO.complete&&LOGO.naturalWidth){const lh=.95*sx,lw=lh*LOGO.naturalWidth/LOGO.naturalHeight;cg.drawImage(LOGO,X(0)-lw/2,Yc(h2-.25),lw,lh)}
-    drawTextFit(cg,'โรงเรียนกาญจนาภิเษกวิทยาลัย ชัยภูมิ',X(0),Yc(1.45),(P-1.2)*sx,.82*sx,'700 220px Kanit, Sarabun, sans-serif','#e2b84a');tx.needsUpdate=true};
+    drawTextFit(cg,'โรงเรียนกาญจนาภิเษกวิทยาลัย ชัยภูมิ',X(0),Yc(1.4),(P-1.6)*sx,.7*sx,'700 220px Kanit, Sarabun, sans-serif','#e2b84a');tx.needsUpdate=true};
   draw();SIGN_DRAW.push(draw);try{document.fonts.ready.then(draw)}catch(e){}
   const face=new THREE.Mesh(new THREE.PlaneGeometry(P+.4,HM),new THREE.MeshStandardMaterial({map:tx,transparent:true,roughness:.35,metalness:.1}));face.position.set(0,Y0-.1+HM/2,-.24);face.rotation.y=Math.PI;g.add(face);
   /* เสาขาว 2 ข้าง */
