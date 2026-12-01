@@ -296,7 +296,7 @@ body.phone:not(.land) #bar button{height:44px}
 #pickBar{display:none;position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);z-index:44;padding:8px 14px;border-radius:20px;font:500 14px Kanit,sans-serif;align-items:center;gap:10px}#pickBar.on{display:flex}
 /* สมาร์ทโฟนในเกม (เปิดจากปุ่มมือถือ) */
 #phoneUI{display:none;position:fixed;inset:0;z-index:45;background:rgba(10,14,20,.42);align-items:center;justify-content:center;font-family:Kanit,sans-serif}#phoneUI.on{display:flex}
-#phoneUI .ph{position:relative;width:min(330px,88vw);height:min(620px,92vh);border-radius:38px;background:#0d0f14;padding:10px;box-shadow:0 20px 60px rgba(0,0,0,.55),inset 0 0 0 2px #2a2d36;animation:phIn .28s cubic-bezier(.2,.9,.3,1.1)}
+#phoneUI .ph{position:relative;width:330px;height:620px;border-radius:38px;background:#0d0f14;padding:10px;box-shadow:0 20px 60px rgba(0,0,0,.55),inset 0 0 0 2px #2a2d36;animation:phIn .28s cubic-bezier(.2,.9,.3,1.1)}
 @keyframes phIn{from{transform:translateY(40px) scale(.92);opacity:0}to{transform:none;opacity:1}}
 #phoneUI .scr{position:relative;width:100%;height:100%;border-radius:30px;overflow:hidden;color:#fff;background:linear-gradient(160deg,#6a5acd 0%,#3b7fb5 45%,#7cc3a8 100%);display:flex;flex-direction:column}
 #phoneUI .notch{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:72px;height:18px;border-radius:10px;background:#000;z-index:3}
@@ -2713,7 +2713,8 @@ function phInfo(){const t=new Date(),hh=t.toLocaleTimeString('th-TH',{timeZone:'
 function phPlaces(){$('#phMain').style.display='none';$('#phSub').classList.add('on');$('#phSubT').textContent='🗺️ สถานที่ (แตะเพื่อไป)';const L=$('#phLst');L.innerHTML='';
   for(const p of DATA.places){if(!p.name||['parking','redpalm','banyan','tall'].includes(p.kind))continue;const b=document.createElement('button');b.innerHTML=esc(p.name)+(p.type?`<small>${esc(p.type)}</small>`:'');
     b.onclick=()=>{const e=p.entrance||p.position;const [x,z]=chFree(e.x,e.z);CH.pos.x=x;CH.pos.z=z;CH.snap=true;CH.camYaw=CH.face+Math.PI;phoneClose();toast('ถึง '+p.name+' แล้ว',1500)};L.appendChild(b)}}
-function phoneOpen(){if(!CH.active)return;phGrid();phInfo();$('#phMain').style.display='flex';$('#phSub').classList.remove('on');$('#phoneUI').classList.add('on');CH.joy.id=null}
+function phFit(){const e=document.querySelector('#phoneUI .ph');if(e)e.style.zoom=Math.min(1,innerHeight*.94/620,innerWidth*.92/330)}addEventListener('resize',phFit);
+function phoneOpen(){if(!CH.active)return;phFit();phGrid();phInfo();$('#phMain').style.display='flex';$('#phSub').classList.remove('on');$('#phoneUI').classList.add('on');CH.joy.id=null}
 function phoneClose(){$('#phoneUI').classList.remove('on')}
 $('#phBack').onclick=()=>{$('#phMain').style.display='flex';$('#phSub').classList.remove('on')};$('#phHome').onclick=phoneClose;$('#phoneUI').addEventListener('pointerdown',e=>{if(e.target===$('#phoneUI'))phoneClose()});
 $('#chSelfie').onclick=()=>CH.selfie?endSelfie():phoneOpen();
