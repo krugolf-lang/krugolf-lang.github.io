@@ -311,6 +311,10 @@ body.selfie #chBtns,body.selfie #chAct,body.selfie #lockHint,body.selfie #hdr,bo
 #shotView img{-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;display:block;max-width:100%;max-height:68vh;border-radius:10px}
 #shotView .svb{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}#shotView .svb .btn{text-decoration:none;min-height:40px;display:inline-flex;align-items:center}
 @media (max-width:760px),(max-height:520px){#sfShutter{width:60px;height:60px}.sfb{width:40px;height:40px;font-size:16px}#sfBar{gap:10px;bottom:calc(14px + env(safe-area-inset-bottom))}#sfFrame{inset:6px;border-radius:24px}#sfTop{top:12px}#sfHint{top:36px}body.selfie #joy{bottom:calc(90px + env(safe-area-inset-bottom))!important}}
+/* iPad/มือถือ ขณะเดินด้วยตัวละคร: ซ่อนแถบบน ย้ายปุ่มเลิกเดิน/เข้าอาคารมาไว้ด้านล่าง */
+@media (pointer:coarse){body.char #hdr,body.char #hdrMini,body.charIn #hdr{display:none!important}
+ body.char #chAct,body.charIn #chAct{top:auto!important;left:auto!important;transform:none!important;bottom:calc(14px + env(safe-area-inset-bottom))!important;right:calc(14px + env(safe-area-inset-right))!important;flex-wrap:nowrap}}
+@media (pointer:coarse) and (max-width:760px),(pointer:coarse) and (max-height:520px){body.char #chAct,body.charIn #chAct{left:50%!important;right:auto!important;transform:translateX(-50%)!important}}
 /* ไม่แสดงกล่องคำแนะนำ */#help{display:none!important}
 #envChip{position:fixed;right:calc(12px + env(safe-area-inset-right));top:calc(84px + env(safe-area-inset-top));z-index:15;border:0;cursor:pointer;padding:6px 12px;border-radius:18px;font:500 13px Kanit,sans-serif;color:var(--ink);white-space:nowrap}
 #envChip span{color:var(--mute);font-size:12px}
