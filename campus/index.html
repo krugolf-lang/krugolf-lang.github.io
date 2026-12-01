@@ -610,7 +610,7 @@ const DEFAULT_DATA = {
     {road:'R-RING',from:21,to:22,side:[1,-1]},{road:'R-RING',from:10,to:11,side:[-1,1]},{road:'R-IN-E',side:[1,0]},{road:'R-IN-W',side:[-1,0]},
     {road:'R-TOP',from:0,to:2,side:[0,1]},{road:'R-TOP',side:[0,-1],start:10}],
   /* เสาไฟนีออนตามถนน (ตามแนวเส้นแดงในภาพผู้ใช้ 30 พ.ย. 2569) */
-  marbleZone:{count:20,seed:21,pts:[[-14.2,-54.5],[-10.3,-74.4],[-3.8,-68.6],[9.9,-55],[10.7,-39.6],[4.3,-39.7],[1,-46.1],[-6.1,-50.3]]},
+  marbleZone:{count:30,cols:5,gap:2,set:2.06,buf:4,pts:[[-14.2,-54.5],[-10.3,-74.4],[-3.8,-68.6],[9.9,-55],[10.7,-39.6],[4.3,-39.7],[1,-46.1],[-6.1,-50.3]]},
   streetLights:[
     {road:'R-DORM',from:3,to:6,toward:[240,0]},{road:'R-DORM-W',from:0,to:3,toward:[120,99]},{road:'R-DORM',from:0,to:3,toward:[150,0]},
     {road:'R-COURTS',from:5,to:4,toward:[166,7]},{road:'R-COURTS',from:4,to:0,toward:[170,-63]},{road:'R-EAST',from:0,to:2.9,toward:[100,-220]},
@@ -1833,7 +1833,10 @@ function buildStreetLights(){const SP=20,MIN=9,boxes=DATA.places.filter(p=>p.siz
       const [cx,cz,dx,dz]=at(t),ll=Math.hypot(dx,dz)||1,ux=dx/ll,uz=dz/ll,nx=-uz,nz=ux,ref=run.toward||run.away;let sd=Math.sign((ref[0]-cx)*nx+(ref[1]-cz)*nz)||1;if(run.away)sd=-sd;
       const off=r.width/2+.75;let x=cx+nx*sd*off,z=cz+nz*sd*off;
       for(let tries=0;tries<4&&(onRoad(x,z)||inBox(x,z));tries++){t=Math.min(a1,Math.max(a0,t+(tries%2?-1:1)*(tries+1)*.08));const [ax,az]=at(t);x=ax+nx*sd*off;z=az+nz*sd*off}
-      if(hard(x,z)){for(let k=1;k<=20;k++){const x2=x+nx*sd*k*.6,z2=z+nz*sd*k*.6;if(!hard(x2,z2)&&!onRoad(x2,z2)&&!inBox(x2,z2)){x=x2;z=z2;break}}}
+      if(hard(x,z)){let ok=false;const good=(X,Z)=>!hard(X,Z)&&!onRoad(X,Z)&&!inBox(X,Z)&&!nearPath(X,Z,1.2);
+        for(let k=1;k<=60&&!ok;k++){for(const sg of[sd,-sd]){const x2=x+nx*sg*k*.6,z2=z+nz*sg*k*.6;if(good(x2,z2)){x=x2;z=z2;ok=true;break}}}
+        for(let R=1;R<=30&&!ok;R+=1)for(let q=0;q<16&&!ok;q++){const an=q/16*6.2832,x2=x+Math.cos(an)*R,z2=z+Math.sin(an)*R;if(good(x2,z2)){x=x2;z=z2;ok=true}}
+        if(!ok)continue}
       if(onRoad(x,z)||inBox(x,z)||L.some(l=>Math.hypot(l.x-x,l.z-z)<MIN))continue;L.push({x,z,yaw:Math.atan2(nz*sd,-nx*sd)})/* แขนโคมยื่นเข้าหาถนน */}}
   SL.list=L;if(!L.length)return;const n=L.length,grp=new THREE.Group(),M=new THREE.Matrix4(),Q=new THREE.Quaternion(),Sc=new THREE.Vector3(1,1,1),Y=new THREE.Vector3(0,1,0);
   const pole=new THREE.MeshStandardMaterial({color:0x9aa1a8,roughness:.45,metalness:.6}),head=new THREE.MeshStandardMaterial({color:0xd9dde1,roughness:.4,metalness:.4}),tube=new THREE.MeshStandardMaterial({color:0xf4f8ff,emissive:0xffffff,emissiveIntensity:.3,roughness:.2,toneMapped:false});
@@ -1874,32 +1877,48 @@ function buildVegetation(){
       o.position.set(x,y+th+cs*.55,z);o.scale.set(cs*(.9+r*.25),cs*(.75+((r*7)%1)*.35),cs*(.9+((r*13)%1)*.25));o.updateMatrix();cr.setMatrixAt(i,o.matrix);
       col.setHSL(.2+((r*17)%1)*.1,.32+((r*5)%1)*.25,.2+((r*11)%1)*.12);cr.setColorAt(i,col)});
     tr.castShadow=cr.castShadow=shadow;tr.receiveShadow=cr.receiveShadow=true;scene.add(tr,cr);VEG.push(tr,cr)};
+  planMarble();for(let i=trees.length-1;i>=0;i--)if(MSITES.some(m=>Math.hypot(m[0]-trees[i][0],m[1]-trees[i][1])<2.5))trees.splice(i,1);
   mk(trees,true,null,5);
   const oy=(x,z)=>{const r=Math.max(Math.abs(x)/(WORLD_W/2),Math.abs(z)/(WORLD_H/2));const f=THREE.MathUtils.smoothstep(r,1.4,3.5);return -0.08+f*(Math.sin(x*.0042)*Math.cos(z*.0051)*22+Math.sin(x*.011+1.3)*Math.cos(z*.009)*9+12)};
   mk(outer,false,oy);
   const sh=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.95}),shrubs.length),o=new THREE.Object3D(),col=new THREE.Color();
   shrubs.forEach(([x,z,r],i)=>{o.position.set(x,.55,z);o.scale.set(1+r*.4,.7+r*.3,1+r*.4);o.updateMatrix();sh.setMatrixAt(i,o.matrix);col.setHSL(.24+r*.06,.45,.2+r*.08);if(r>.85)col.setHSL(.01,.75,.45);sh.setColorAt(i,col)});
   sh.castShadow=true;sh.receiveShadow=true;scene.add(sh);VEG.push(sh);
-  buildMarbleSets(trees)}
-/* ---------- ชุดโต๊ะม้าหินอ่อน (โต๊ะกลม + ม้านั่ง 4 ตัว) 20 ชุด ในบริเวณสนามหญ้าข้างศาลาพระบรมสารีริกธาตุ (ตามที่ครูวงสีแดง 1 ธ.ค. 2569) ---------- */
-let MARBLE=null;
-function buildMarbleSets(trees){if(MARBLE){scene.remove(MARBLE);MARBLE.traverse(o=>{o.geometry?.dispose?.()});MARBLE=null}
-  const Z=DATA.marbleZone;if(!Z)return;const poly=Z.pts,N=Z.count||20,R=rng(Z.seed||21);
+  buildMarbleSets()}
+/* ---------- ชุดโต๊ะม้าหินอ่อน (โต๊ะสี่เหลี่ยม + ม้านั่งมีพนักพิง 4 ตัว แบบ TB-0002) 30 ชุด เรียงแถวละ 5 ห่างกัน 2 ม. ในบริเวณสนามหญ้าข้างศาลาพระบรมสารีริกธาตุ (ตามที่ครูวงสีแดง 1 ธ.ค. 2569) ---------- */
+let MARBLE=null,MSITES=[];
+function planMarble(){MSITES=[];const Z=DATA.marbleZone;if(!Z)return;const poly=Z.pts,COLS=Z.cols||5,ROWS=Math.ceil((Z.count||30)/COLS),PITCH=(Z.set||2.06)+(Z.gap||2),BUF=Z.buf??4;
   const inP=(x,z)=>{let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const [xi,zi]=poly[i],[xj,zj]=poly[j];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)c=!c}return c};
-  const xs=poly.map(q=>q[0]),zs=poly.map(q=>q[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs);
-  const boxes=DATA.places.filter(p=>p.size).map(p=>{const r=(p.rotation||0)*DEG;return{x:p.position.x,z:p.position.z,c:Math.cos(r),s:Math.sin(r),hw:p.size.w/2+1.6,hd:p.size.d/2+1.6}});
+  const dSeg=(x,z,a,b)=>{const vx=b[0]-a[0],vz=b[1]-a[1],L=vx*vx+vz*vz,t=L?Math.max(0,Math.min(1,((x-a[0])*vx+(z-a[1])*vz)/L)):0;return Math.hypot(a[0]+t*vx-x,a[1]+t*vz-z)};
+  const dist=(x,z)=>inP(x,z)?0:Math.min(...poly.map((p,i)=>dSeg(x,z,p,poly[(i+1)%poly.length])));
+  const boxes=DATA.places.filter(p=>p.size).map(p=>{const r=(p.rotation||0)*DEG;return{x:p.position.x,z:p.position.z,c:Math.cos(r),s:Math.sin(r),hw:p.size.w/2+2,hd:p.size.d/2+2}});
   const inBox=(x,z)=>boxes.some(b=>{const dx=x-b.x,dz=z-b.z,lx=dx*b.c+dz*b.s,lz=-dx*b.s+dz*b.c;return Math.abs(lx)<b.hw&&Math.abs(lz)<b.hd});
-  const ok=(x,z,sp,L)=>inP(x,z)&&!inBox(x,z)&&!nearPath(x,z,1.6)&&!(DATA.specialTrees||[]).some(t=>Math.hypot(x-t.at.x,z-t.at.z)<2.2)&&!(trees||[]).some(t=>Math.hypot(x-t[0],z-t[1])<1.5+t[2]*.4)&&!L.some(l=>Math.hypot(l[0]-x,l[1]-z)<sp);
-  let L=[];for(const sp of[3.8,3.4,3.0,2.7]){L=[];for(let k=0;k<6000&&L.length<N;k++){const x=x0+R()*(x1-x0),z=z0+R()*(z1-z0);if(ok(x,z,sp,L))L.push([x,z,R()*6.283])}if(L.length>=N)break}
-  if(!L.length)return;
-  const mat=new THREE.MeshStandardMaterial({color:0xe8e4dc,roughness:.28,metalness:.05}),mat2=new THREE.MeshStandardMaterial({color:0xcfc9bd,roughness:.35});
-  const cyl=(rt,rb,h,y)=>new THREE.CylinderGeometry(rt,rb,h,20).translate(0,y,0);
-  const tbl=mergeGeometries([cyl(.46,.46,.07,.75),cyl(.13,.17,.7,.38),cyl(.34,.38,.05,.03)]),stl=mergeGeometries([cyl(.21,.21,.06,.46),cyl(.09,.12,.4,.23),cyl(.19,.22,.04,.02)]);
-  const T=new THREE.InstancedMesh(tbl,mat,L.length),St=new THREE.InstancedMesh(stl,mat,L.length*4),o=new THREE.Object3D();let n=0;
-  L.forEach(([x,z,a],i)=>{o.position.set(x,0,z);o.rotation.set(0,a,0);o.scale.set(1,1,1);o.updateMatrix();T.setMatrixAt(i,o.matrix);
-    for(let k=0;k<4;k++){const b=a+k*Math.PI/2+Math.PI/4;o.position.set(x+Math.cos(b)*.85,0,z+Math.sin(b)*.85);o.rotation.set(0,0,0);o.updateMatrix();St.setMatrixAt(n++,o.matrix)}});
-  T.castShadow=St.castShadow=true;T.receiveShadow=St.receiveShadow=true;
-  MARBLE=new THREE.Group();MARBLE.add(T,St);MARBLE.userData.count=L.length;scene.add(MARBLE)}
+  const xs=poly.map(q=>q[0]),zs=poly.map(q=>q[1]),cx=(Math.min(...xs)+Math.max(...xs))/2,cz=(Math.min(...zs)+Math.max(...zs))/2,CELL=.5,H=34,W=Math.round(H*2/CELL),cache=new Int8Array(W*W).fill(-1);
+  const valid=(x,z)=>{const ix=Math.round((x-cx+H)/CELL),iz=Math.round((z-cz+H)/CELL);if(ix<0||iz<0||ix>=W||iz>=W)return false;const k=iz*W+ix;if(cache[k]<0){const X=cx-H+ix*CELL,Z2=cz-H+iz*CELL;cache[k]=(dist(X,Z2)<=BUF&&!inBox(X,Z2)&&!nearPath(X,Z2,2.2))?1:0}return cache[k]===1};
+  let best=null;for(let ang=0;ang<180;ang+=3){const a=ang*DEG,c=Math.cos(a),sn=Math.sin(a);
+    for(let ox=-14;ox<=14;ox++)for(let oz=-14;oz<=14;oz++){let n=0;const pts=[];for(let r=0;r<ROWS;r++)for(let k=0;k<COLS;k++){const u=(k-(COLS-1)/2)*PITCH,v=(r-(ROWS-1)/2)*PITCH,x=cx+ox+u*c-v*sn,z=cz+oz+u*sn+v*c;if(valid(x,z)){n++;pts.push([x,z,-a])}}
+      const sc=n*1000-Math.hypot(ox,oz);if(!best||sc>best.sc)best={sc,pts}}}
+  MSITES=best?best.pts:[]}
+let MTEX=null;
+function marbleTex(){if(MTEX)return MTEX;const [c,g]=cvs(256,256),R=rng(77),pal=['#c79c98','#d9b8ad','#b8b2ac','#e6d9cb','#a98884','#cdc3b8','#9a918a','#dcc5b9'];g.fillStyle='#efe9e1';g.fillRect(0,0,256,256);
+  const N=7,cs=256/N;for(let i=0;i<N;i++)for(let j=0;j<N;j++){const j2=()=>(R()-.5)*cs*.45,x=(i+.5)*cs,y=(j+.5)*cs;g.fillStyle=pal[(R()*pal.length)|0];g.beginPath();g.moveTo(x-cs*.46+j2(),y-cs*.46+j2());g.lineTo(x+cs*.46+j2(),y-cs*.46+j2());g.lineTo(x+cs*.46+j2(),y+cs*.46+j2());g.lineTo(x-cs*.46+j2(),y+cs*.46+j2());g.closePath();g.fill()}
+  for(let k=0;k<900;k++){g.fillStyle=`rgba(${R()>.5?255:90},${R()>.5?255:90},${R()>.5?255:90},.07)`;g.fillRect(R()*256,R()*256,2,2)}
+  MTEX=new THREE.CanvasTexture(c);MTEX.colorSpace=THREE.SRGBColorSpace;MTEX.anisotropy=4;return MTEX}
+function buildMarbleSets(){if(MARBLE){scene.remove(MARBLE);MARBLE.traverse(o=>{o.geometry?.dispose?.()});MARBLE=null}
+  if(!MSITES.length)return;const W=[],Mo=[];
+  const bx=(w,h,d,x,y,z,arr,ry=0)=>{const g=new THREE.BoxGeometry(w,h,d).translate(x,y,z);if(ry)g.rotateY(ry);arr.push(g)};
+  const pl=(w,d,x,y,z,arr,ry=0,face='up')=>{const g=face==='up'?new THREE.PlaneGeometry(w,d).rotateX(-Math.PI/2):new THREE.PlaneGeometry(w,d).rotateY(Math.PI);g.translate(x,y,z);if(ry)g.rotateY(ry);arr.push(g)};
+  /* โต๊ะ: ท็อปหินโมเสก ขาตั้งทรงตัน ฐานกว้าง */
+  bx(.92,.08,.92,0,.71,0,W);pl(.88,.88,0,.753,0,Mo);bx(.3,.62,.3,0,.34,0,W);bx(.5,.06,.5,0,.66,0,W);bx(.58,.07,.58,0,.035,0,W);
+  /* ม้านั่งมีพนักพิง 4 ด้าน (ด้านนอก = +z) */
+  for(let q=0;q<4;q++){const ry=q*Math.PI/2;
+    bx(1,.07,.4,0,.42,.77,W,ry);pl(.9,.34,0,.4565,.77,Mo,ry);bx(1,.43,.06,0,.665,1,W,ry);pl(.9,.36,0,.66,.969,Mo,ry,'front');
+    for(const sx of[-.47,.47])bx(.07,.45,.5,sx,.225,.79,W,ry)}
+  const gW=mergeGeometries(W.map(g=>g.index?g.toNonIndexed():g)),gM=mergeGeometries(Mo.map(g=>g.index?g.toNonIndexed():g));
+  const mW=new THREE.MeshStandardMaterial({color:0xe6e2da,roughness:.55}),mM=new THREE.MeshStandardMaterial({map:marbleTex(),roughness:.35});
+  const A=new THREE.InstancedMesh(gW,mW,MSITES.length),B=new THREE.InstancedMesh(gM,mM,MSITES.length),o=new THREE.Object3D();
+  MSITES.forEach(([x,z,yaw],i)=>{o.position.set(x,0,z);o.rotation.set(0,yaw,0);o.updateMatrix();A.setMatrixAt(i,o.matrix);B.setMatrixAt(i,o.matrix)});
+  A.castShadow=true;A.receiveShadow=true;B.receiveShadow=true;MARBLE=new THREE.Group();MARBLE.add(A,B);MARBLE.userData.count=MSITES.length;scene.add(MARBLE)}
 
 /* ---------- navigation graph (A*) ---------- */
 let NAV={nodes:[],adj:[],edges:[]};
