@@ -1967,9 +1967,9 @@ function gateLeafGeo(len,h){const parts=[],add=(g,x,y,z,rz=0)=>{if(rz)g.rotateZ(
 function buildSlideGates(){GATE.lanes=[];GATE.built=false;const fs=DATA.fences||[],E=fs.find(f=>f.sign&&f.sign.align);if(!E)return;const sg=E.sign,W=fs.find(f=>f.id===sg.align[0]),Ee=fs.find(f=>f.id===sg.align[1]);if(!W||!Ee)return;
   const a=W.pts[W.pts.length-1],b=Ee.pts[0],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz),ux=dx/L,uz=dz/L,nx=-uz,nz=ux,ts=(sg.at.x-a[0])*ux+(sg.at.z-a[1])*uz,hw=sg.width/2+.7;
   const mat=new THREE.MeshStandardMaterial({color:0x17181b,roughness:.45,metalness:.55}),ry=-Math.atan2(uz,ux),H=2.1;
-  const mk=(sNear,dir,Lo)=>{const lane={leaves:[]};for(const [far,r0,r1,offO] of[[0,.1,Lo/2-.05,.9],[1,Lo/2+.05,Lo-.1,.45]]){const len=r1-r0,cc=(r0+r1)/2,sc=sNear+dir*cc,so=sNear+dir*(Lo+.25+len/2);
+  const mk=(sNear,dir,Lo)=>{const lane={leaves:[]};for(const [far,r0,r1,offO] of[[0,.1,Lo/2-.05,1.0],[1,Lo/2+.05,Lo-.1,1.4]]){const len=r1-r0,cc=(r0+r1)/2,sc=sNear+dir*cc,so=sNear-dir*(.4+len/2);
       const mesh=new THREE.Mesh(gateLeafGeo(len,H),mat);mesh.castShadow=true;mesh.rotation.y=ry;fenceRoot.add(mesh);lane.leaves.push({mesh,len,sc,so,offO,s:sc,o:0})}
-    /* รางเลื่อนพื้น */const tr=new THREE.Mesh(new THREE.BoxGeometry(Lo+Lo*.55,.05,.08),new THREE.MeshStandardMaterial({color:0x777b80,metalness:.6,roughness:.5}));tr.rotation.y=ry;tr.position.set(a[0]+ux*(sNear+dir*(Lo*.775))+nx*.05,.03,a[1]+uz*(sNear+dir*(Lo*.775))+nz*.05);fenceRoot.add(tr);GATE.lanes.push(lane)};
+    /* รางเลื่อนพื้น */const tr=new THREE.Mesh(new THREE.BoxGeometry(Lo,.05,.08),new THREE.MeshStandardMaterial({color:0x777b80,metalness:.6,roughness:.5}));tr.rotation.y=ry;tr.position.set(a[0]+ux*(sNear+dir*(Lo/2))+nx*.05,.03,a[1]+uz*(sNear+dir*(Lo/2))+nz*.05);fenceRoot.add(tr);GATE.lanes.push(lane)};
   mk(ts-hw,-1,ts-hw);mk(ts+hw,1,L-(ts+hw));GATE.a=a;GATE.u=[ux,uz];GATE.n=[nx,nz];GATE.built=true;gateApply()}
 const gEase=t=>t*t*(3-2*t);
 function gateApply(){if(!GATE.built)return;const [ux,uz]=GATE.u,[nx,nz]=GATE.n,k=gEase(GATE.t);for(const ln of GATE.lanes)for(const lf of ln.leaves){lf.s=lf.sc+(lf.so-lf.sc)*k;lf.o=lf.offO*k;lf.mesh.position.set(GATE.a[0]+ux*lf.s+nx*lf.o,0,GATE.a[1]+uz*lf.s+nz*lf.o)}}
