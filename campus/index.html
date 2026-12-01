@@ -2473,6 +2473,9 @@ $('#sfFrameBtn').onclick=()=>{SELF.frame=(SELF.frame+1)%FRAMES.length;setFrame()
 $('#sfPose').onclick=()=>{SELF.pose=(SELF.pose+1)%POSES.length;$('#sfPose').textContent=POSES[SELF.pose]};
 $('#sfNear').onclick=()=>SELF.dist=Math.max(.55,SELF.dist-.15);$('#sfFar').onclick=()=>SELF.dist=Math.min(1.6,SELF.dist+.15);
 $('#shotClose').onclick=()=>$('#shotView').classList.remove('on');
+const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+/* iPad/iPhone: เว็บบันทึกลงแอปรูปภาพตรงๆ ไม่ได้ จึงเปิดแผ่นแชร์ที่มีปุ่ม "บันทึกรูปภาพ" แทนการดาวน์โหลดลงแอปไฟล์ */
+$('#shotSave').addEventListener('click',async e=>{if(!isIOS||!SELF.blob)return;e.preventDefault();try{const f=new File([SELF.blob],$('#shotSave').download,{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(err){if(err&&err.name==='AbortError')return}toast('กดค้างที่รูป แล้วเลือก "เพิ่มลงในรูปภาพ" / "บันทึกรูปภาพ"',4500)});
 $('#shotShare').onclick=async()=>{try{const f=new File([SELF.blob],$('#shotSave').download,{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'เซลฟี่ที่โรงเรียนกาญจนาภิเษกวิทยาลัย ชัยภูมิ'});else{$('#shotSave').click()}}catch(e){}};
 function chContext(){let key='',html='';const B=(id,t,cls='')=>`<button class="btn ${cls}" data-ch="${id}">${t}</button>`;
   if(CH.where==='out'){let near=null,nd=1e9;for(const o of OBST.b){if(o.p.kind!=='building')continue;const [lx,lz]=obLocal(o,CH.pos.x,CH.pos.z),dd=Math.max(Math.abs(lx)-o.hw,Math.abs(lz)-o.hd);if(dd<1.6&&dd<nd){nd=dd;near=o.p}}
