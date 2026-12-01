@@ -888,7 +888,7 @@ function paintGround(){alignGate();
   for(const p of roads){const W=p.width*MPX;line(p);g.strokeStyle=p.type==='highway'?'#5a5b5b':'#555758';g.lineWidth=W;g.stroke()}
   /* ตัดผิวถนนออก (areas type 'cut'): คืนพื้นเดิมก่อนปูถนน แล้วตีขอบคันหิน */
   for(const a of DATA.areas||[]){if(a.type!=='cut')continue;const path=()=>{g.beginPath();a.pts.forEach(([x,z],i)=>i?g.lineTo(gx(x),gz(z)):g.moveTo(gx(x),gz(z)));g.closePath()};
-    g.save();path();g.clip();g.drawImage(preRoad,0,0);g.restore();const P=a.pts,ed=a.edges||P.map((_,i)=>i);g.beginPath();for(const i of ed){const A=P[i],B=P[(i+1)%P.length];g.moveTo(gx(A[0]),gz(A[1]));g.lineTo(gx(B[0]),gz(B[1]))}g.lineWidth=1.1*MPX;if(a.solid){g.lineJoin='round';g.strokeStyle='#b5412f';g.stroke()}else{g.strokeStyle='#e2ddd2';g.stroke();g.strokeStyle='#b5412f';g.setLineDash([1*MPX,1*MPX]);g.stroke();g.setLineDash([])}}
+    g.save();path();g.clip();g.drawImage(preRoad,0,0);g.restore();const P=a.pts,ed=a.edges||P.map((_,i)=>i);g.beginPath();for(const i of ed){const A=P[i],B=P[(i+1)%P.length];g.moveTo(gx(A[0]),gz(A[1]));g.lineTo(gx(B[0]),gz(B[1]))}g.lineWidth=1.1*MPX;if(a.solid){g.lineJoin='round';g.lineWidth=.55*MPX;g.strokeStyle='#b5412f';g.stroke()}else{g.strokeStyle='#e2ddd2';g.stroke();g.strokeStyle='#b5412f';g.setLineDash([1*MPX,1*MPX]);g.stroke();g.setLineDash([])}}
   for(const p of roads)if(p.type==='highway'){line(p);g.strokeStyle='#e9d27a';g.lineWidth=0.15*MPX;g.setLineDash([3*MPX,4*MPX]);g.stroke();g.setLineDash([])}
   for(const p of DATA.places){
     const w=p.size?.w||4,d=p.size?.d||4;
