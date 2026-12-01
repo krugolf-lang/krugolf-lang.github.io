@@ -1832,15 +1832,16 @@ function buildStreetLights(){const SP=20,MIN=9,boxes=DATA.places.filter(p=>p.siz
     const n=Math.max(1,Math.round(len/SP)),step=len/n;
     for(let q=0;q<n;q++){let d=step*(q+.5),t=a0;for(const [ta,tb,l] of S){if(d<=l||tb===a1){t=ta+(tb-ta)*Math.min(1,d/(l||1));break}d-=l}
       const [cx,cz,dx,dz]=at(t),ll=Math.hypot(dx,dz)||1,ux=dx/ll,uz=dz/ll,nx=-uz,nz=ux,ref=run.toward||run.away;let sd=Math.sign((ref[0]-cx)*nx+(ref[1]-cz)*nz)||1;if(run.away)sd=-sd;
-      const off=r.width/2+.75;let x=cx+nx*sd*off,z=cz+nz*sd*off;
+      const off=r.width/2+1.9;let x=cx+nx*sd*off,z=cz+nz*sd*off;
       for(let tries=0;tries<4&&(onRoad(x,z)||inBox(x,z));tries++){t=Math.min(a1,Math.max(a0,t+(tries%2?-1:1)*(tries+1)*.08));const [ax,az]=at(t);x=ax+nx*sd*off;z=az+nz*sd*off}
       if(hard(x,z)){let ok=false;const good=(X,Z)=>!hard(X,Z)&&!onRoad(X,Z)&&!inBox(X,Z)&&!nearPath(X,Z,1.2);
         for(let k=1;k<=60&&!ok;k++){for(const sg of[sd,-sd]){const x2=x+nx*sg*k*.6,z2=z+nz*sg*k*.6;if(good(x2,z2)){x=x2;z=z2;ok=true;break}}}
         for(let R=1;R<=30&&!ok;R+=1)for(let q=0;q<16&&!ok;q++){const an=q/16*6.2832,x2=x+Math.cos(an)*R,z2=z+Math.sin(an)*R;if(good(x2,z2)){x=x2;z=z2;ok=true}}
         if(!ok)continue}
       if(onRoad(x,z)||inBox(x,z)||L.some(l=>Math.hypot(l.x-x,l.z-z)<MIN))continue;L.push({x,z,yaw:Math.atan2(nz*sd,-nx*sd)})/* แขนโคมยื่นเข้าหาถนน */}}
-  for(const [x,z] of DATA.extraLights||DEFAULT_DATA.extraLights||[]){let bd=1e9,bx=0,bz=0;for(const r of DATA.paths){if(r.type!=='road'&&r.type!=='highway')continue;for(let i=1;i<r.pts.length;i++){const A=r.pts[i-1],B=r.pts[i],vx=B[0]-A[0],vz=B[1]-A[1],l=vx*vx+vz*vz,t=l?Math.max(0,Math.min(1,((x-A[0])*vx+(z-A[1])*vz)/l)):0,px=A[0]+t*vx,pz=A[1]+t*vz,d=Math.hypot(px-x,pz-z);if(d<bd){bd=d;bx=px;bz=pz}}}
-    L.push({x,z,yaw:Math.atan2(-(bz-z),bx-x)})}
+  for(const [x,z] of DATA.extraLights||DEFAULT_DATA.extraLights||[]){let bd=1e9,bx=0,bz=0,bw=6;for(const r of DATA.paths){if(r.type!=='road'&&r.type!=='highway')continue;for(let i=1;i<r.pts.length;i++){const A=r.pts[i-1],B=r.pts[i],vx=B[0]-A[0],vz=B[1]-A[1],l=vx*vx+vz*vz,t=l?Math.max(0,Math.min(1,((x-A[0])*vx+(z-A[1])*vz)/l)):0,px=A[0]+t*vx,pz=A[1]+t*vz,d=Math.hypot(px-x,pz-z);if(d<bd){bd=d;bx=px;bz=pz;bw=r.width}}}
+    let X=x,Z=z;const need=bw/2+1.9;if(bd<need){const ux=(x-bx)/(bd||1),uz=(z-bz)/(bd||1);X=bx+ux*need;Z=bz+uz*need}
+    L.push({x:X,z:Z,yaw:Math.atan2(-(bz-Z),bx-X)})}
   SL.list=L;if(!L.length)return;const n=L.length,grp=new THREE.Group(),M=new THREE.Matrix4(),Q=new THREE.Quaternion(),Sc=new THREE.Vector3(1,1,1),Y=new THREE.Vector3(0,1,0);
   const pole=new THREE.MeshStandardMaterial({color:0x9aa1a8,roughness:.45,metalness:.6}),head=new THREE.MeshStandardMaterial({color:0xd9dde1,roughness:.4,metalness:.4}),tube=new THREE.MeshStandardMaterial({color:0xf4f8ff,emissive:0xffffff,emissiveIntensity:.3,roughness:.2,toneMapped:false});
   /* ชิ้นส่วนในพิกัดท้องถิ่น: แขนยื่นไปทาง +x (เข้าหาถนน) */
