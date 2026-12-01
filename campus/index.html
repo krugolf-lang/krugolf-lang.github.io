@@ -2450,13 +2450,13 @@ function buildIndoor(p){
     balM=new THREE.MeshStandardMaterial({color:0xf4f3ef,map:TEX.bal,alphaTest:.5,side:THREE.DoubleSide}),ceilM=new THREE.MeshStandardMaterial({color:0xf1f0ec,roughness:.95});
   const SL=!!p.singleLoaded;
   IN.groups=[];IN.walls=[];IN.rooms=[];IN.p=p;IN.F=layout.length;IN.fh=fh;IN.L=L;IN.D=D;
-  layout.forEach((rooms,fi)=>{const f=fi+1,base=fi*fh,g=new THREE.Group(),walls=[];const wh=fh-.35;
+  layout.forEach((rooms,fi)=>{const f=fi+1,base=fi*fh,g=new THREE.Group(),walls=[];const wh=fh-.35;if(p.floor1Plan)wallM.color.set(f===1?0xcf9f5f:0xf3f1ec);
     const box=(w,h,d,x,y,z,m,col=true)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.castShadow=true;b.receiveShadow=true;g.add(b);if(col)walls.push({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2});return b};
     const sl=new THREE.Mesh(new THREE.BoxGeometry(L,.3,D),slabM);sl.position.set(0,base-.15,0);sl.receiveShadow=true;g.add(sl);
     const segs={};const addSeg=(axis,c,a0,a1,kind,door)=>{const k=axis+'|'+c.toFixed(2);(segs[k]||=[]).push({axis,c,a0,a1,kind,doors:door?[door]:[]})};
     const pri={ext:3,breeze:2.5,win:2,int:1};
     for(const r of rooms){const tl=RT[r.type]||RT.room;const pl=new THREE.Mesh(new THREE.PlaneGeometry(r.x1-r.x0-.02,r.z1-r.z0-.02).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:tl[1],roughness:.75,map:r.type==='toilet'||r.type==='corridor'?TEX.tile:null}));
-      const GR=p.graniteFloor&&r.floor===1&&r.type!=='toilet';if(GR){pl.material.map=TEX.granite;pl.material.color.set(0xffffff);pl.material.roughness=.35}/* ชั้น 1: แกรนิตโต้สีครีม เหมือนภายนอก */
+      const GR=(p.graniteFloor||p.floor1Plan)&&r.floor===1&&r.type!=='toilet';if(GR){pl.material.map=TEX.granite;pl.material.color.set(0xffffff);pl.material.roughness=.35}/* ชั้น 1: แกรนิตโต้สีครีม เหมือนภายนอก */
       if(pl.material.map){pl.material.map=(GR?TEX.granite:TEX.tile).clone();pl.material.map.needsUpdate=true;pl.material.map.repeat.set((r.x1-r.x0)/1.2,(r.z1-r.z0)/1.2)}
       pl.position.set((r.x0+r.x1)/2,base+(r.over?.035:.02),(r.z0+r.z1)/2);pl.receiveShadow=true;pl.userData.room=r;g.add(pl);IN.rooms.push(pl);
       if(r.type==='corridor'||r.type==='gallery'||r.type==='stairdown'){if(r.type==='stairdown')decorate(g,r,base,{woodM,darkM,metalM,wallM},fh);for(const [axis,c,a0,a1] of [['x',r.x0,r.z0,r.z1],['x',r.x1,r.z0,r.z1]])if(Math.abs(Math.abs(c)-L/2)<.01)addSeg(axis,c,a0,a1,'ext');
@@ -2469,6 +2469,31 @@ function buildIndoor(p){
         if(door)door.forEach((dd,i)=>addSeg(axis,c,a0,a1,kind,dd));else addSeg(axis,c,a0,a1,kind,null)}
       decorate(g,r,base,{woodM,darkM,metalM,wallM},fh);
       if(SL&&r.type==='class'){const st=roomSignTex(roomOverride(r).name||r.name),sm=new THREE.MeshBasicMaterial({map:st});for(const sx of[1,-1]){const pl=new THREE.Mesh(new THREE.PlaneGeometry(1.5,.38),sm);pl.position.set(r.x0+1.4+sx*.012,base+2.45,r.z1+.55);pl.rotation.y=sx*Math.PI/2;g.add(pl)}}}
+    if(p.floor1Plan&&f===1){/* รายละเอียดชั้น 1 อาคาร 2 ตามรูปจริง: เสาไม้ ผนังไม้ เคาน์เตอร์ ฉากกั้นห้องน้ำ พระบรมฉายาลักษณ์ ม้านั่งฟ้า ป้าย */
+      const X=y=>L/2-(y-497)/1070*L,Z=px=>-D/2+(px-413)/477*D,std=c=>new THREE.MeshStandardMaterial({color:c,roughness:.6}),tim=std(0xc58f4a),timD=std(0x8a5a2b),gold=new THREE.MeshStandardMaterial({color:0xd8b13a,roughness:.35,metalness:.6}),blue=std(0x2f86c8),red=std(0xd23b3b),flower=std(0xf2c230),
+        gl=new THREE.MeshStandardMaterial({color:0x9ec3d6,transparent:true,opacity:.35,roughness:.05});
+      /* เสาไม้สี่เหลี่ยม 1x1 เมตร ในโถงและทางเดิน */
+      for(const [px,py] of [[640,1100],[640,1330],[700,1100],[700,1330],[640,1500],[700,1500]])box(.95,wh,.95,X(py),base+wh/2,Z(px),tim);
+      /* เคาน์เตอร์ลงชื่อหน้าห้องธุรการ + ท็อปไม้ */
+      box(4.8,1.05,.8,X(1088),base+.52,Z(612),tim);box(4.9,.07,.9,X(1088),base+1.08,Z(612),timD,false);
+      /* ฉากกั้นห้องน้ำ */
+      box(.12,2.4,3.6,X(670),base+1.2,Z(648),timD);
+      /* ป้ายหน้าห้อง (ใช้ป้ายตัวหนังสือเดิม) */
+      const sg=(t,x,y,z,ry,w=2.6,h=.55)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:roomSignTex(t)}));m.position.set(x,y,z);m.rotation.y=ry;g.add(m)};
+      sg('ห้องธุรการ ติดต่อ-สอบถาม',X(1150),base+2.7,Z(580)+.06,Math.PI/2,3.2);sg('ธนาคารโรงเรียน',X(1450),base+2.7,Z(580)+.06,Math.PI/2,3.2);sg('ห้องน้ำหญิง',X(690),base+2.45,Z(625)+.06,Math.PI/2,1.6,.4);sg('ห้องน้ำชาย',X(760),base+2.45,Z(625)+.06,Math.PI/2,1.6,.4);
+      /* โต๊ะหมู่บูชา + พระบรมฉายาลักษณ์ที่ผนังโถงด้านเหนือ */
+      const sx=X(1330),sz=D/2-.2,fr=(w,h,x,y,z,ry,col)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,.08),gold);o.position.set(x,y,z);o.rotation.y=ry;g.add(o);const pn=new THREE.Mesh(new THREE.PlaneGeometry(w-.2,h-.2),new THREE.MeshBasicMaterial({color:col}));pn.position.set(x,y,z+(ry===0?.05:0));pn.rotation.y=ry+Math.PI;pn.position.z=z-.05;g.add(pn)};
+      fr(1.6,2.6,sx,base+2.2,sz,Math.PI/2,0xb08a2a);box(.9,.1,2.2,sx,base+.62,sz-.9,gold,false);box(.9,.5,2.2,sx,base+.3,sz-.9,std(0xf4f1e6),false);
+      for(const dz of[-1.6,-.9,-.2]){const v=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),flower);v.position.set(sx,base+.95,sz-.9+dz+.9);g.add(v)}
+      /* ภาพพระบรมฉายาลักษณ์ใหญ่ข้างห้องธุรการ + พุ่มดอกไม้ */
+      fr(1.2,2.0,X(1010),base+1.9,Z(625)-.1,-Math.PI/2,0x5a4a7a);
+      /* ม้านั่งสีฟ้าหน้าห้องการเงิน/ธนาคาร (8 ที่นั่ง) */
+      for(let i=0;i<8;i++){box(.5,.08,.5,X(1360+i*26),base+.45,Z(580)+.45,blue,false);box(.5,.5,.06,X(1360+i*26),base+.75,Z(580)+.22,blue,false)}
+      /* เก้าอี้ไม้แกะสลักหน้าห้องเก็บของ/ทางออก + ตู้โชว์ปรัชญา */
+      for(let i=0;i<4;i++)box(.7,.9,.7,X(1180+i*40),base+.45,D/2-.9,timD,false);
+      box(.3,2.0,3.2,X(1200),base+1.0,Z(605),tim,false);
+      /* ผนังกระจกบานสูงด้านทางเข้าฝั่งเสาธง */
+      const tg=new THREE.Mesh(new THREE.BoxGeometry(.06,2.8,D-1),gl);tg.position.set(-L/2+.1,base+1.4,0);g.add(tg)}
     if(SL&&L>=16){const zb=D/2-.14,n=Math.max(2,Math.round(L/4.2));box(L,.45,.26,0,base+.22,zb,wallM);
       const bp=new THREE.Mesh(uvPlane(L,.55,L/2,1),balM);bp.position.set(0,base+.72,zb);g.add(bp);box(L,.12,.3,0,base+1.05,zb,wallM,false);walls.push({x0:-L/2,x1:L/2,z0:zb-.2,z1:zb+.2});
       for(let j=0;j<=n;j++){const x=-L/2+j*L/n;box(.55,wh,.55,x,base+wh/2,zb,wallM,false);box(.55,.45,.6,x,base+fh-.42,D/2-(Math.min(3.2,D*.2))/2,wallM,false).scale.z=(Math.min(3.2,D*.2))/.6;
