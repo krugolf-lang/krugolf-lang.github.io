@@ -308,7 +308,7 @@ body.selfie #chBtns,body.selfie #chAct,body.selfie #lockHint,body.selfie #hdr,bo
 @keyframes sfF{0%{opacity:.9}100%{opacity:0}}
 #shotView{display:none;position:fixed;inset:0;background:rgba(10,12,16,.72);z-index:45;align-items:center;justify-content:center;padding:16px}
 #shotView.on{display:flex}#shotView .sv{background:var(--panel,#fff);border-radius:18px;padding:10px;max-width:min(92vw,980px);box-shadow:0 10px 40px rgba(0,0,0,.4);transform:rotate(-1.2deg)}
-#shotView img{display:block;max-width:100%;max-height:68vh;border-radius:10px}
+#shotView img{-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;display:block;max-width:100%;max-height:68vh;border-radius:10px}
 #shotView .svb{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}#shotView .svb .btn{text-decoration:none;min-height:40px;display:inline-flex;align-items:center}
 @media (max-width:760px),(max-height:520px){#sfShutter{width:60px;height:60px}.sfb{width:40px;height:40px;font-size:16px}#sfBar{gap:10px;bottom:calc(14px + env(safe-area-inset-bottom))}#sfFrame{inset:6px;border-radius:24px}#sfTop{top:12px}#sfHint{top:36px}body.selfie #joy{bottom:calc(90px + env(safe-area-inset-bottom))!important}}
 /* ไม่แสดงกล่องคำแนะนำ */#help{display:none!important}
