@@ -436,7 +436,7 @@ body.phone.padon #drone{display:none!important}
   <div id="sfBar"><button class="sfb" id="sfExit" title="ปิดกล้อง (Esc)">✕</button><button class="sfb" id="sfFar" title="ถอยกล้อง">－</button><button id="sfShutter" title="ถ่ายรูป (Space)"></button><button class="sfb" id="sfNear" title="กล้องเข้าใกล้">＋</button><button class="sfb wide" id="sfOri" title="สัดส่วนภาพ (O)">🖥️ เต็มจอ</button><button class="sfb wide" id="sfCam" title="สลับกล้องหน้า/หลัง (R)">🤳 กล้องหน้า</button><button class="sfb wide" id="sfFrameBtn" title="เลือกกรอบรูป (F)">🖼️ ไม่มีกรอบ</button><button class="sfb wide" id="sfPose" title="เปลี่ยนท่า (G)">😀 ยิ้ม</button></div></div>
 <div id="sfFlash"></div>
 <div id="shotFull" style="display:none;position:fixed;inset:0;z-index:70;background:#000;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px"><div style="color:#fff;font:500 16px Kanit,sans-serif;text-align:center;line-height:1.5">👇 กดค้างที่รูป แล้วเลือก <b>"บันทึกรูปภาพ"</b> หรือ <b>"เพิ่มลงในรูปภาพ"</b></div><img id="shotFullImg" alt="ภาพเซลฟี่" style="max-width:100%;max-height:78vh;object-fit:contain;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;border-radius:8px"><button class="btn pri" id="shotFullX" style="min-height:44px;padding:6px 22px">ปิด</button></div>
-<div id="shotView"><div class="sv"><img id="shotImg" alt="ภาพเซลฟี่"><div class="svb"><a class="btn pri" id="shotSave" href="#">💾 บันทึกรูป</a><button class="btn" id="shotShare">📤 แชร์</button><button class="btn" id="shotFullBtn" style="display:none">📷 บันทึกลงรูปภาพ</button><button class="btn" id="shotClose">ถ่ายต่อ</button></div></div></div>
+<div id="shotView"><div class="sv"><img id="shotImg" alt="ภาพเซลฟี่"><div class="svb"><a class="btn pri" id="shotSave" href="#">💾 บันทึกรูป</a><button class="btn" id="shotShare">📤 แชร์</button><button class="btn" id="shotClose">ถ่ายต่อ</button></div></div></div>
 <div id="toast" class="glass"></div>
 <div id="modal"><div class="glass">
   <h3 class="k" id="mTitle">จัดการข้อมูลแผนที่ (JSON)</h3>
@@ -2477,7 +2477,7 @@ $('#shotClose').onclick=()=>$('#shotView').classList.remove('on');
 const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 /* iPad/iPhone: เว็บบันทึกลงแอปรูปภาพตรงๆ ไม่ได้ จึงเปิดแผ่นแชร์ที่มีปุ่ม "บันทึกรูปภาพ" แทนการดาวน์โหลดลงแอปไฟล์ */
 const openFull=()=>{$('#shotFullImg').src=$('#shotImg').src;$('#shotFull').style.display='flex'};
-if(isIOS)$('#shotFullBtn').style.display='';$('#shotFullBtn').onclick=openFull;$('#shotFullX').onclick=()=>{$('#shotFull').style.display='none'};
+$('#shotFullX').onclick=()=>{$('#shotFull').style.display='none'};
 $('#shotSave').addEventListener('click',async e=>{if(!isIOS||!SELF.blob)return;e.preventDefault();try{const f=new File([SELF.blob],$('#shotSave').download,{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(err){if(err&&err.name==='AbortError')return}openFull()});
 $('#shotShare').onclick=async()=>{try{const f=new File([SELF.blob],$('#shotSave').download,{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'เซลฟี่ที่โรงเรียนกาญจนาภิเษกวิทยาลัย ชัยภูมิ'});else{$('#shotSave').click()}}catch(e){}};
 function chContext(){let key='',html='';const B=(id,t,cls='')=>`<button class="btn ${cls}" data-ch="${id}">${t}</button>`;
