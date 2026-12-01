@@ -381,7 +381,7 @@ body.phone.padon #drone{display:none!important}
       <button class="btn" id="bHome"><i>⌂</i><span>RETURN HOME</span></button>
       <button class="btn go" id="bChar" style="grid-column:1/-1">🚶 เดินด้วยตัวละคร</button>
     </div>
-    <div class="rng"><span><i>⛰️</i><b>ความสูง</b></span><input type="range" id="alt" min="25" max="180" value="70"><output id="altO">70 ม.</output></div>
+    <div class="rng"><span><i>⛰️</i><b>ความสูง</b></span><input type="range" id="alt" min="9" max="180" value="70"><output id="altO">70 ม.</output></div>
     <div class="rng"><span><i>⚡</i><b>ความเร็ว</b></span><input type="range" id="spd" min="1" max="10" value="4"><output id="spdO">4</output></div>
     <div class="rng"><span><i>🕐</i><b>เวลา</b></span><input type="range" id="tod" min="0" max="23.75" step="0.25" value="9.5"><output id="todO">09:30</output></div>
   </div>
@@ -2009,7 +2009,7 @@ function fitPlaces(list){if(!list.length)return;if(list.length===1)return flyToP
 
 /* ---------- drone modes: fly-over tour, free fly, route follow ---------- */
 const MODE={tour:null,fly:null,follow:null,char:null},KEYS={};
-function hud(text,stop,compact){const h=$('#flyHud');if(!text){h.classList.remove('on');return}h.innerHTML=(compact?'':esc(text))+(stop?' <button class="btn" id="hudStop" style="min-height:32px;padding:3px 10px;margin-left:'+(compact?0:8)+'px">'+(compact?'⏹ หยุดบิน':'หยุด')+'</button>':'');h.classList.add('on');{const pd=$('#pad');if(pd&&pd.classList.contains('on')){const r=pd.getBoundingClientRect();h.style.bottom=(innerHeight-r.top+22)+'px';h.style.right='auto';h.style.left=(r.left+r.width/2)+'px';h.style.transform='translateX(-50%)'}else{h.style.bottom='';h.style.right='';h.style.left='';h.style.transform=''}}if(stop)$('#hudStop').onclick=()=>stopModes()}
+function hud(text,stop,compact){const h=$('#flyHud');if(!text){h.classList.remove('on');return}h.innerHTML=(compact?'':esc(text))+(stop?' <button class="btn" id="hudStop" style="min-height:32px;padding:3px 10px;margin-left:'+(compact?0:8)+'px">'+(compact?'⏹ หยุดบิน':'หยุด')+'</button>':'');h.classList.add('on');{const pd=$('#pad');if(pd&&pd.classList.contains('on')){const r=pd.getBoundingClientRect();h.style.bottom=(innerHeight-r.top+22)+'px';h.style.right='auto';h.style.left=(r.left+r.width/2)+'px';h.style.transform='translateX(-50%)'}else{h.style.bottom='';h.style.right='';h.style.left='';h.style.transform='';const dr=$('#drone');if(dr&&dr.offsetWidth>0&&getComputedStyle(dr).display!=='none'){const r=dr.getBoundingClientRect();if(r.left>innerWidth*.4){h.style.bottom=(innerHeight-r.bottom)+'px';h.style.right=(innerWidth-r.left+12)+'px'}}}}if(stop)$('#hudStop').onclick=()=>stopModes()}
 function stopModes(){if(MODE.char)endChar();if(MODE.tour)MODE.tour=null;if(MODE.fly)endFly();if(MODE.follow){MODE.follow=null;walker.visible=false}hud(null);controls.enabled=true}
 function startTour(){const alt=+$('#alt').value,cr=UR.saved&&UR.saved.length>=2?UR.saved:DATA.flyover,pts=cr.map(([x,z])=>new V(x,0,z));if(pts.length<2)return;
   const curve=new THREE.CatmullRomCurve3(pts,false,'centripetal'),len=curve.getLength(),p0=curve.getPointAt(0).setY(alt),la=curve.getPointAt(Math.min(1,80/len)).setY(0);
