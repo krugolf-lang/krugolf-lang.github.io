@@ -289,6 +289,24 @@ body.phone:not(.land) #bar button{height:44px}
 #lockHint span{opacity:.7;font-size:13px}
 @media (pointer:fine){body.char:not(.mlock):not(.nolock) #lockHint{display:block}}
 @keyframes lhP{50%{transform:translateX(-50%) scale(1.04)}}
+
+/* สมาร์ทโฟนในเกม (เปิดจากปุ่มมือถือ) */
+#phoneUI{display:none;position:fixed;inset:0;z-index:45;background:rgba(10,14,20,.42);align-items:center;justify-content:center;font-family:Kanit,sans-serif}#phoneUI.on{display:flex}
+#phoneUI .ph{position:relative;width:min(330px,88vw);height:min(620px,92vh);border-radius:38px;background:#0d0f14;padding:10px;box-shadow:0 20px 60px rgba(0,0,0,.55),inset 0 0 0 2px #2a2d36;animation:phIn .28s cubic-bezier(.2,.9,.3,1.1)}
+@keyframes phIn{from{transform:translateY(40px) scale(.92);opacity:0}to{transform:none;opacity:1}}
+#phoneUI .scr{position:relative;width:100%;height:100%;border-radius:30px;overflow:hidden;color:#fff;background:linear-gradient(160deg,#6a5acd 0%,#3b7fb5 45%,#7cc3a8 100%);display:flex;flex-direction:column}
+#phoneUI .notch{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:72px;height:18px;border-radius:10px;background:#000;z-index:3}
+#phoneUI .sb{display:flex;justify-content:space-between;padding:10px 20px 0;font-size:13px;font-weight:500;position:relative;z-index:2;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+#phoneUI .wd{margin:18px 14px 6px;padding:12px 14px;border-radius:18px;background:rgba(20,24,34,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#phoneUI .wd b{font-size:17px;font-weight:600}#phoneUI .wd div{font-size:12.5px;opacity:.85;margin-top:2px}
+#phoneUI .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 6px;padding:14px 12px;overflow:auto;flex:1;align-content:start}
+#phoneUI .app{display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;color:#fff;font:400 11px Kanit,sans-serif;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
+#phoneUI .app i{font-style:normal;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:25px;box-shadow:0 3px 8px rgba(0,0,0,.3);transition:transform .12s}#phoneUI .app:active i{transform:scale(.9)}
+#phoneUI .app span{text-shadow:0 1px 3px rgba(0,0,0,.5);line-height:1.15;text-align:center}
+#phoneUI .home{height:26px;display:grid;place-items:center;cursor:pointer}#phoneUI .home::after{content:"";width:110px;height:5px;border-radius:3px;background:rgba(255,255,255,.75)}
+#phoneUI .sub{display:none;flex-direction:column;flex:1;min-height:0;background:rgba(18,22,32,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}#phoneUI .sub.on{display:flex}
+#phoneUI .sub h4{margin:0;padding:12px 16px;font-size:16px;font-weight:600;display:flex;align-items:center;gap:10px}#phoneUI .sub h4 button{background:rgba(255,255,255,.15);border:0;color:#fff;border-radius:14px;padding:4px 12px;font:500 13px Kanit,sans-serif;cursor:pointer}
+#phoneUI .lst{overflow:auto;padding:0 12px 12px;display:grid;gap:8px}#phoneUI .lst button{text-align:left;background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:14px;padding:11px 14px;font:400 14px Kanit,sans-serif;cursor:pointer}#phoneUI .lst button small{display:block;opacity:.65;font-size:11.5px}
 /* ---------- โหมดเซลฟี่ ---------- */
 body.selfie .lbl{display:none!important}
 #sfUI{display:none}body.selfie #sfUI{display:block}
@@ -437,8 +455,12 @@ body.phone.padon #drone{display:none!important}
 <div id="pad"><button data-k="u" class="alt" aria-label="ขึ้น">⤒</button><button data-k="f" aria-label="หน้า">▲</button><button data-k="d" class="alt" aria-label="ลง">⤓</button><button data-k="l" aria-label="ซ้าย">◀</button><button data-k="b" aria-label="ถอย">▼</button><button data-k="r" aria-label="ขวา">▶</button></div>
 
 <div id="chUI"><div id="joy"><div id="joyK"></div></div>
-  <div id="chBtns"><button class="btn" id="chSelfie" style="grid-column:1/-1">📱 เซลฟี่</button><button class="btn" id="chRun">🏃 วิ่ง</button><button class="btn" id="chJump">⤒ กระโดด</button><button class="btn" id="chZin">＋</button><button class="btn" id="chZout">－</button></div>
+  <div id="chBtns"><button class="btn" id="chSelfie" aria-label="สมาร์ทโฟน" style="grid-column:1/-1;display:flex;align-items:center;justify-content:center"><svg width="22" height="30" viewBox="0 0 22 30" fill="none"><rect x="1.5" y="1.5" width="19" height="27" rx="4.5" stroke="currentColor" stroke-width="2.2"/><rect x="5" y="5" width="12" height="17" rx="1.5" fill="currentColor" opacity=".18"/><circle cx="11" cy="25.2" r="1.3" fill="currentColor"/></svg></button><button class="btn" id="chRun">🏃 วิ่ง</button><button class="btn" id="chJump">⤒ กระโดด</button><button class="btn" id="chZin">＋</button><button class="btn" id="chZout">－</button></div>
   <div id="chAct" class="glass"></div><div id="lockHint" class="glass">🖱️ คลิกที่ฉาก 1 ครั้ง เพื่อหันกล้องด้วยเมาส์ <span>· กด Esc เพื่อปล่อยเมาส์</span></div></div>
+<div id="phoneUI"><div class="ph"><div class="scr"><div class="notch"></div><div class="sb"><span id="phT">--:--</span><span id="phW"></span></div>
+ <div id="phMain" style="display:flex;flex-direction:column;flex:1;min-height:0"><div class="wd"><b>🏫 โรงเรียนกาญจนาภิเษกวิทยาลัย ชัยภูมิ</b><div id="phInfo">3D Smart Campus</div></div><div class="grid" id="phGrid"></div></div>
+ <div class="sub" id="phSub"><h4><button id="phBack">‹ กลับ</button><span id="phSubT"></span></h4><div class="lst" id="phLst"></div></div>
+ <div class="home" id="phHome" title="ปิด"></div></div></div></div>
 <div id="sfUI"><div id="sfFrame"></div><div id="sfTop"><span>📷 เซลฟี่</span><span id="sfTime"></span></div>
   <div id="sfHint">ลากจอ / จอย / W A S D: เปลี่ยนมุมกล้อง</div>
   <div id="sfBar"><button class="sfb" id="sfExit" title="ปิดกล้อง (Esc)">✕</button><button class="sfb" id="sfFar" title="ถอยกล้อง">－</button><button id="sfShutter" title="ถ่ายรูป (Space)"></button><button class="sfb" id="sfNear" title="กล้องเข้าใกล้">＋</button><button class="sfb wide" id="sfOri" title="สัดส่วนภาพ (O)">🖥️ เต็มจอ</button><button class="sfb wide" id="sfCam" title="สลับกล้องหน้า/หลัง (R)">🤳 กล้องหน้า</button><button class="sfb wide" id="sfFrameBtn" title="เลือกกรอบรูป (F)">🖼️ ไม่มีกรอบ</button><button class="sfb wide" id="sfPose" title="เปลี่ยนท่า (G)">😀 ยิ้ม</button></div></div>
@@ -2576,8 +2598,22 @@ function takeShot(){const src=renderer.domElement,W0=src.width,H0=src.height,oa=
   g.font=`400 ${Math.round(18*s)}px Kanit, Sarabun, sans-serif`;g.globalAlpha=.85;const d=new Date();g.fillText('3D Smart Campus · '+d.toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'})+' '+d.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}),Math.round(24*s)+m,pol?H-bot+Math.round(bot*.84):H-Math.round(20*s)-m);g.globalAlpha=1;
   const url=c.toDataURL('image/jpeg',.92);$('#shotImg').src=url;const a=$('#shotSave');a.href=url;const pad=n=>String(n).padStart(2,'0');a.download=`selfie-kpch-${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.jpg`;
   $('#shotView').classList.add('on');c.toBlob(b=>{SELF.blob=b},'image/jpeg',.92)}
-$('#chSelfie').onclick=()=>CH.selfie?endSelfie():startSelfie();$('#sfExit').onclick=endSelfie;$('#sfShutter').onclick=sfShoot;
+$('#sfExit').onclick=endSelfie;$('#sfShutter').onclick=sfShoot;
 const setCam=()=>{$('#sfCam').textContent=SELF.rear?'📷 กล้องหลัง':'🤳 กล้องหน้า';$('#sfPose').style.display=SELF.rear?'none':'';CH.snap=true;if(!SELF.rear&&CH.g)CH.g.visible=true};
+
+/* ---------- สมาร์ทโฟน: หน้าเลือกแอป ---------- */
+const PHAPPS=[['📷','กล้อง','linear-gradient(135deg,#444,#111)',()=>{phoneClose();startSelfie()}],['🗺️','สถานที่','linear-gradient(135deg,#34c759,#0a8f3c)',()=>phPlaces()],['🕐','แสง/เวลา','linear-gradient(135deg,#5ac8fa,#007aff)',()=>{$('#envChip').click();phInfo()}],
+ ['🧹','ภารโรง','linear-gradient(135deg,#ff9f0a,#e8590c)',()=>{JAN&&JAN.on?janOff():(janOn());CH.actKey='';phGrid();phInfo()}],['🪚','ตัดต้นไม้','linear-gradient(135deg,#ff6b6b,#c92a2a)',()=>{if(!(JAN&&JAN.on)){toast('เรียกภารโรงก่อน (แอปภารโรง)',1600);return}toast(janCut()?'ภารโรงกำลังไปตัดต้นไม้ที่ใกล้ที่สุด':'ไม่พบต้นไม้ใกล้ภารโรง',1800);phoneClose()}],
+ ['🌳','คืนต้นไม้','linear-gradient(135deg,#8ce99a,#2f9e44)',()=>{cutRestore();CH.actKey='';toast('คืนต้นไม้ทั้งหมดแล้ว',1500)}],['🏃','เลิกเดิน','linear-gradient(135deg,#adb5bd,#495057)',()=>{phoneClose();endChar()}],['⚙️','ปิดมือถือ','linear-gradient(135deg,#868e96,#343a40)',()=>phoneClose()]];
+function phGrid(){const g=$('#phGrid');g.innerHTML='';PHAPPS.forEach(([ic,nm,bg,fn])=>{const b=document.createElement('button');b.className='app';const nm2=nm==='ภารโรง'&&JAN&&JAN.on?'ภารโรงพัก':nm;b.innerHTML=`<i style="background:${bg}">${ic}</i><span>${nm2}</span>`;b.onclick=fn;g.appendChild(b)})}
+function phInfo(){const t=new Date(),hh=t.toLocaleTimeString('th-TH',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit'});$('#phT').textContent=hh;const c=$('#envChip');$('#phW').textContent=c?c.textContent.replace(/\s+/g,' ').slice(0,26):'';$('#phInfo').textContent=(JAN&&JAN.on?'ภารโรงกำลังทำงาน · ':'')+(CUTN>0?'ต้นไม้ที่ถูกตัด '+CUTN+' ต้น':'ยินดีต้อนรับ')}
+function phPlaces(){$('#phMain').style.display='none';$('#phSub').classList.add('on');$('#phSubT').textContent='🗺️ สถานที่ (แตะเพื่อไป)';const L=$('#phLst');L.innerHTML='';
+  for(const p of DATA.places){if(!p.name||['parking','redpalm','banyan','tall'].includes(p.kind))continue;const b=document.createElement('button');b.innerHTML=esc(p.name)+(p.type?`<small>${esc(p.type)}</small>`:'');
+    b.onclick=()=>{const e=p.entrance||p.position;const [x,z]=chFree(e.x,e.z);CH.pos.x=x;CH.pos.z=z;CH.snap=true;CH.camYaw=CH.face+Math.PI;phoneClose();toast('ถึง '+p.name+' แล้ว',1500)};L.appendChild(b)}}
+function phoneOpen(){if(!CH.active)return;phGrid();phInfo();$('#phMain').style.display='flex';$('#phSub').classList.remove('on');$('#phoneUI').classList.add('on');CH.joy.id=null}
+function phoneClose(){$('#phoneUI').classList.remove('on')}
+$('#phBack').onclick=()=>{$('#phMain').style.display='flex';$('#phSub').classList.remove('on')};$('#phHome').onclick=phoneClose;$('#phoneUI').addEventListener('pointerdown',e=>{if(e.target===$('#phoneUI'))phoneClose()});
+$('#chSelfie').onclick=()=>CH.selfie?endSelfie():phoneOpen();
 $('#sfCam').onclick=()=>{SELF.rear=!SELF.rear;SELF.az=0;SELF.el=.2;setCam()};
 const setOri=()=>{const b=$('#sfOri'),f=$('#sfFrame'),a=ORI[SELF.ori].a;b.textContent=ORI[SELF.ori].t;f.style.boxShadow=a?'0 0 0 9999px rgba(0,0,0,.55)':'';
   if(!a){f.style.inset='';f.style.left=f.style.top=f.style.width=f.style.height='';return}
