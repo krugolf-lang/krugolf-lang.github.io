@@ -2388,7 +2388,7 @@ function genLayout(p){const L=p.size.w,D=p.size.d,F=Math.max(1,Math.round(p.floo
     if(p.floor1Plan&&f===1){/* ชั้น 1 อาคาร 2 ตามผังที่ครูวาด: บน=ทิศตะวันตก(ต่ออาคาร 3) ล่าง=ทางเข้าเสาธง, ขวาของผัง=ทิศเหนือ */
       const X=y=>L/2-(y-497)/1070*L,Z=px=>-D/2+(px-413)/477*D,R=(nm,tp,px0,px1,y0,y1,dr)=>room(nm,tp,X(y1),X(y0),Z(px0),Z(px1),dr);
       R('ทางเดินกลาง','corridor',625,718,497,1037,null);R('โถงทางเดิน','corridor',580,718,1037,1567,null);
-      R('ห้องเก็บของ','store',413,625,497,652,'+z');R('ห้องน้ำหญิง','toilet',413,625,652,725,'+z');R('ห้องน้ำชาย','toilet',413,625,725,797,'+z');
+      R('ห้องเก็บของ','store',413,625,497,652,'+z');R('ทางเข้าห้องน้ำ','corridor',413,625,652,700,null);R('ห้องน้ำหญิง','toilet',413,519,700,797,[{side:'+x',at:Z(466),w:1.1,win:false}]);R('ห้องน้ำชาย','toilet',519,625,700,797,[{side:'+x',at:Z(572),w:1.1,win:false}]);
       R('ห้องรอง ผอ.','office',413,625,797,915,'+z');R('ห้องว่าง','room',413,625,915,1037,'+z');
       R('ห้องธุรการ','office',413,580,1037,1265,'+z');R('ห้องรอง ผอ.','office',413,580,1265,1330,'+z');R('ห้องการเงิน','office',413,580,1330,1567,'+z');
       R('ห้องเก็บของ','store',718,890,497,652,'-z');R('บันได','stair',718,815,652,825,'-z');room('ห้องใต้บันได','store',X(825),X(652),Z(815),Z(890),[{side:'-z',at:X(805),w:1.1,win:false}]);R('ห้องกิจการนักเรียน','office',718,890,825,1035,'-z');
@@ -2477,10 +2477,10 @@ function buildIndoor(p){
       /* เคาน์เตอร์ลงชื่อหน้าห้องธุรการ + ท็อปไม้ */
       box(4.8,1.05,.8,X(1088),base+.52,Z(612),tim);box(4.9,.07,.9,X(1088),base+1.08,Z(612),timD,false);
       /* ฉากกั้นห้องน้ำ */
-      box(.12,2.4,3.6,X(670),base+1.2,Z(648),timD);
+      box(1.7,2.4,.12,X(676),base+1.2,Z(625)-.45,timD);
       /* ป้ายหน้าห้อง (ใช้ป้ายตัวหนังสือเดิม) */
       const sg=(t,x,y,z,ry,w=2.6,h=.55)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:roomSignTex(t)}));m.position.set(x,y,z);m.rotation.y=ry;g.add(m)};
-      sg('ห้องธุรการ ติดต่อ-สอบถาม',X(1150),base+2.7,Z(580)+.06,Math.PI/2,3.2);sg('ธนาคารโรงเรียน',X(1450),base+2.7,Z(580)+.06,Math.PI/2,3.2);sg('ห้องน้ำหญิง',X(690),base+2.45,Z(625)+.06,Math.PI/2,1.6,.4);sg('ห้องน้ำชาย',X(760),base+2.45,Z(625)+.06,Math.PI/2,1.6,.4);
+      sg('ห้องธุรการ ติดต่อ-สอบถาม',X(1150),base+2.7,Z(580)+.06,Math.PI/2,3.2);sg('ธนาคารโรงเรียน',X(1450),base+2.7,Z(580)+.06,Math.PI/2,3.2);sg('ห้องน้ำหญิง / ชาย',X(676),base+2.6,Z(625)+.06,Math.PI/2,2.2,.45);
       /* โต๊ะหมู่บูชา + พระบรมฉายาลักษณ์ที่ผนังโถงด้านเหนือ */
       const sx=X(1330),sz=D/2-.2,fr=(w,h,x,y,z,ry,col)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,.08),gold);o.position.set(x,y,z);o.rotation.y=ry;g.add(o);const pn=new THREE.Mesh(new THREE.PlaneGeometry(w-.2,h-.2),new THREE.MeshBasicMaterial({color:col}));pn.position.set(x,y,z+(ry===0?.05:0));pn.rotation.y=ry+Math.PI;pn.position.z=z-.05;g.add(pn)};
       fr(1.6,2.6,sx,base+2.2,sz,Math.PI/2,0xb08a2a);box(.9,.1,2.2,sx,base+.62,sz-.9,gold,false);box(.9,.5,2.2,sx,base+.3,sz-.9,std(0xf4f1e6),false);
