@@ -2646,18 +2646,25 @@ document.querySelectorAll('#pad button').forEach(b=>{const k=b.dataset.k,on=e=>{
 /* ---------- ตัวละครบังคับเดิน/วิ่ง (ภายนอก + ภายในอาคาร) ---------- */
 const CH={active:false,where:null,g:null,rig:null,legs:[],arms:[],pos:new V(),face:0,camYaw:0,camPitch:.42,dist:7.5,vy:0,jy:0,phase:0,spd:0,walkTo:null,near:null,room:null,run:false,joy:{x:0,y:0,id:null},snap:true,actKey:'',actT:0};
 function makeCharacter(){const g=new THREE.Group(),rig=new THREE.Group();g.add(rig);const S=o=>new THREE.MeshStandardMaterial(Object.assign({roughness:.7},o));
+  if(!CH.kind){try{CH.kind=localStorage.getItem('campusCharKind')}catch(e){}}const K=CH.kind=['boy','girl','tm','tf'].includes(CH.kind)?CH.kind:'boy',girl=K==='girl',tm=K==='tm',tf=K==='tf',tch=tm||tf,fem=girl||tf,KH=0xc4aa78,KHP=0xb09660;
   /* ชุดนักเรียนชาย: เสื้อเชิ้ตขาวแขนสั้น (ตราโรงเรียนอกซ้าย ชื่ออกขวา) กางเกงขาสั้นสีกรมท่า เข็มขัดหนังดำหัวทอง ถุงเท้าขาวยาว รองเท้าหนังดำ */
-  const skin=S({color:0xd9a27a}),shirt=S({color:0xf6f7f9,roughness:.8}),pant=S({color:0x2b3654,roughness:.85}),hair=S({color:0x17120f,roughness:.95}),shoe=S({color:0x0c0c0c,roughness:.25,metalness:.15}),sock=S({color:0xf4f4f2}),eye=S({color:0x111111}),belt=S({color:0x141414,roughness:.35}),gold=S({color:0xd9b048,roughness:.3,metalness:.7}),emb=S({color:0xe8a23a,roughness:.5}),nameM=S({color:0x24357a});
+  const skin=S({color:0xd9a27a}),shirt=S({color:tch?KH:0xf6f7f9,roughness:.8}),pant=S({color:tch?KHP:0x2b3654,roughness:.85}),hair=S({color:tm?0x2a2622:0x17120f,roughness:.95}),shoe=S({color:0x0c0c0c,roughness:.25,metalness:.15}),sock=S({color:tf?0xcfa07c:0xf4f4f2}),eye=S({color:0x111111}),belt=S({color:0x141414,roughness:.35}),gold=S({color:0xd9b048,roughness:.3,metalness:.7}),emb=S({color:0xe8a23a,roughness:.5}),nameM=S({color:0x24357a});
   const box=(w,h,d,m,x,y,z,par=rig)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;par.add(o);return o};
   const piv=(x,y,z)=>{const p=new THREE.Group();p.position.set(x,y,z);rig.add(p);return p};
-  const legs=[piv(-.1,.9,0),piv(.1,.9,0)];for(const L of legs){box(.17,.42,.2,pant,0,-.2,0,L);box(.11,.12,.12,skin,0,-.48,0,L);box(.118,.3,.126,sock,0,-.69,0,L);box(.13,.08,.25,shoe,0,-.86,.045,L);box(.12,.03,.1,shoe,0,-.81,.1,L)}
+  const legs=[piv(-.1,.9,0),piv(.1,.9,0)];for(const L of legs){if(tm){box(.17,.8,.2,pant,0,-.4,0,L)}else{box(.17,.42,.2,pant,0,-.2,0,L);box(.11,.12,.12,skin,0,-.48,0,L);box(.118,.3,.126,sock,0,-.69,0,L)}box(.13,.08,.25,shoe,0,-.86,.045,L);box(.12,.03,.1,shoe,0,-.81,.1,L)}
+  if(fem){/* กระโปรง: นักเรียนเหนือเข่า · ครูคลุมเข่า */const sh2=tf?.5:.4,sk=new THREE.Mesh(new THREE.CylinderGeometry(.205,.255,sh2,20,1,true),new THREE.MeshStandardMaterial({color:pant.color,roughness:.85,side:THREE.DoubleSide}));sk.position.set(0,1.0-sh2/2,0);sk.scale.z=.85;sk.castShadow=true;rig.add(sk)}
   box(.4,.14,.24,pant,0,.94,0);box(.42,.5,.25,shirt,0,1.25,0);box(.425,.055,.255,belt,0,1.005,0);box(.07,.045,.02,gold,0,1.005,.13);
   {const e=new THREE.Mesh(new THREE.CircleGeometry(.032,16),emb);e.position.set(-.1,1.39,.127);rig.add(e)}box(.1,.022,.01,nameM,.1,1.39,.127);box(.11,.003,.008,S({color:0xe7e9ee}),.1,1.335,.127);
+  if(tch){/* บ่ากากี + ป้ายชื่อ */for(const sx of[-1,1])box(.1,.016,.07,gold,sx*.2,1.5,0)}
+  if(girl){/* ปกเสื้อและโบว์กรมท่า */box(.2,.035,.15,shirt,0,1.485,.04);box(.07,.06,.02,pant,0,1.44,.13)}
   box(.09,.08,.09,skin,0,1.53,0);const head=new THREE.Mesh(new THREE.SphereGeometry(.13,18,14),skin);head.scale.set(1,1.12,1);head.position.set(0,1.69,0);head.castShadow=true;rig.add(head);
   const hr=new THREE.Mesh(new THREE.SphereGeometry(.137,18,12,0,Math.PI*2,0,Math.PI*.52),hair);hr.scale.set(1,1.1,1);hr.position.set(0,1.71,-.012);rig.add(hr);
   for(const s of[-1,1])box(.025,.03,.01,eye,s*.048,1.7,.128);
+  if(girl){box(.27,.36,.1,hair,0,1.6,-.12);box(.06,.2,.06,hair,0,1.5,-.2)}/* ผมยาว+หางม้า */
+  if(tf){const bun=new THREE.Mesh(new THREE.SphereGeometry(.075,12,10),hair);bun.position.set(0,1.82,-.1);rig.add(bun);box(.25,.14,.09,hair,0,1.62,-.1)}/* มวยผม */
   const arms=[piv(-.26,1.46,0),piv(.26,1.46,0)];for(const A of arms){box(.14,.24,.16,shirt,0,-.1,0,A);box(.09,.32,.1,skin,0,-.36,0,A);box(.1,.1,.1,skin,0,-.56,0,A)}
   /* กระเป๋านักเรียนหนังดำแบบถือ (หูหนัง) ถือมือขวา · ชื่อโรงเรียนสีทองด้านนอก */
+  if(tch){const A=new THREE.Group();arms[0].add(A);CH.bag=A;const br=S({color:0x4a2f1c,roughness:.5});box(.08,.28,.4,br,-.03,-.86,0,A);box(.03,.03,.16,br,-.03,-.7,0,A)}else
   {const A=new THREE.Group();arms[0].add(A);CH.bag=A;const lea=S({color:0x111214,roughness:.45}),flapM=S({color:0x17181b,roughness:.4}),met=S({color:0xc9ccd1,roughness:.25,metalness:.9});
     const bx=-.03,by=-.86,L=.42,H=.31,T=.09;box(T,H,L,lea,bx,by,0,A);box(T+.012,.13,L+.006,flapM,bx,by+H/2-.065,0,A);
     box(.03,.025,.16,lea,bx,by+H/2+.06,0,A);for(const z of[-.07,.07]){box(.03,.065,.02,lea,bx,by+H/2+.025,z,A);box(.012,.02,.012,met,bx,by+H/2+.005,z,A)}
@@ -2671,6 +2678,7 @@ function makeCharacter(){const g=new THREE.Group(),rig=new THREE.Group();g.add(r
     const sc=new THREE.Mesh(new THREE.PlaneGeometry(.066,.138),new THREE.MeshBasicMaterial({color:0x7fb4e8}));sc.position.z=-.0065;sc.rotation.y=Math.PI;ph.add(sc);ph.rotation.x=Math.PI/2;ph.visible=false;arms[1].add(ph);CH.phone=ph}
   g.scale.setScalar(1.68/1.856);/* ตัวละครสูง 168 ซม. */
   CH.g=g;CH.rig=rig;CH.legs=legs;CH.arms=arms;return g}
+function chSetKind(k){CH.kind=k;try{localStorage.setItem('campusCharKind',k)}catch(e){}if(!CH.g)return;const par=CH.g.parent,vis=CH.g.visible;if(par)par.remove(CH.g);CH.g=null;makeCharacter();if(par){par.add(CH.g);CH.g.visible=vis}CH.actKey=''}
 let OBST=null;
 function buildObst(){OBST={b:[],f:[]};for(const p of DATA.places){if(!p.size||!(p.kind==='building'||p.kind==='shrine')||p.id==='GUARD')continue;const r=(p.rotation||0)*DEG;OBST.b.push({p,x:p.position.x,z:p.position.z,c:Math.cos(r),s:Math.sin(r),hw:p.size.w/2+.35,hd:p.size.d/2+.35})}
   for(const f of DATA.fences||[]){const gaps=(f.gates||[]).map(g=>({x:g.at.x,z:g.at.z,r:g.width/2}));if(f.sign&&!f.sign.free)gaps.push({x:f.sign.at.x,z:f.sign.at.z,r:f.sign.width/2+.4});for(let i=1;i<f.pts.length;i++)OBST.f.push({a:f.pts[i-1],b:f.pts[i],gaps})}}
@@ -2795,6 +2803,7 @@ function janOrder(c){const J=JAN;if(!J)return;const dx=J.x-c.x,dz=J.z-c.z;let p=
   if(!p){toast('ภารโรงเข้าถึงต้นนั้นไม่ได้ ลองต้นอื่นครับ',1800);pickOn();return}J.talking=false;J.tree=c;J.tx=p[0];J.tz=p[1];J.st='walk';J.after='saw';talkShow('รับทราบครับครู! ผมไปตัดต้นนั้นเดี๋ยวนี้',[]);setTimeout(()=>{if(!PICKT.on)$('#talkUI').classList.remove('on')},2200)}
 /* ---------- สมาร์ทโฟน: หน้าเลือกแอป ---------- */
 const PHAPPS=[['📷','กล้อง','linear-gradient(135deg,#444,#111)',()=>{phoneClose();startSelfie()}],['🗺️','สถานที่','linear-gradient(135deg,#34c759,#0a8f3c)',()=>phPlaces()],['🕐','แสง/เวลา','linear-gradient(135deg,#5ac8fa,#007aff)',()=>{$('#envChip').click();phInfo()}],
+ ['🧑‍🎓','เลือกตัวละคร','linear-gradient(135deg,#bf5af2,#7d3cc8)',()=>phChars()],
  ['🧹','เรียกภารโรง','linear-gradient(135deg,#ff9f0a,#e8590c)',()=>{janCall();toast('ภารโรงกำลังมาหา',1500);phoneClose()}],['🪚','สั่งตัดต้นไม้','linear-gradient(135deg,#ff6b6b,#c92a2a)',()=>{phoneClose();if(!janNear(6)){toast('เดินเข้าไปใกล้ภารโรง แล้วกดปุ่ม 💬 คุยกับภารโรง',2200);return}talkOpen()}],
  ['🌳','คืนต้นไม้','linear-gradient(135deg,#8ce99a,#2f9e44)',()=>{cutRestore();CH.actKey='';toast('คืนต้นไม้ทั้งหมดแล้ว',1500)}],['🏃','เลิกเดิน','linear-gradient(135deg,#adb5bd,#495057)',()=>{phoneClose();endChar()}],['⚙️','ปิดมือถือ','linear-gradient(135deg,#868e96,#343a40)',()=>phoneClose()]];
 function phGrid(){const g=$('#phGrid');g.innerHTML='';PHAPPS.forEach(([ic,nm,bg,fn])=>{const b=document.createElement('button');b.className='app';const nm2=nm;b.innerHTML=`<i style="background:${bg}">${ic}</i><span>${nm2}</span>`;b.onclick=fn;g.appendChild(b)})}
@@ -2803,6 +2812,8 @@ function phPlaces(){$('#phMain').style.display='none';$('#phSub').classList.add(
   for(const p of DATA.places){if(!p.name||['parking','redpalm','banyan','tall'].includes(p.kind))continue;const b=document.createElement('button');b.innerHTML=esc(p.name)+(p.type?`<small>${esc(p.type)}</small>`:'');
     b.onclick=()=>{const e=p.entrance||p.position;const [x,z]=chFree(e.x,e.z);CH.pos.x=x;CH.pos.z=z;CH.snap=true;CH.camYaw=CH.face+Math.PI;phoneClose();toast('ถึง '+p.name+' แล้ว',1500)};L.appendChild(b)}}
 function phFit(){const e=document.querySelector('#phoneUI .ph');if(e)e.style.zoom=Math.min(1,innerHeight*.94/620,innerWidth*.92/330)}addEventListener('resize',phFit);
+function phChars(){$('#phMain').style.display='none';$('#phSub').classList.add('on');$('#phSubT').textContent='🧑‍🎓 เลือกตัวละคร';const L=$('#phLst');L.innerHTML='';
+  for(const [k,nm] of [['boy','👦 นักเรียนชาย'],['girl','👧 นักเรียนหญิง'],['tm','👨‍🏫 ครูชาย (ชุดกากี)'],['tf','👩‍🏫 ครูหญิง (ชุดกากี)']]){const b=document.createElement('button');b.innerHTML=nm+(CH.kind===k?'<small>ใช้อยู่</small>':'');b.onclick=()=>{chSetKind(k);phoneClose();toast('เปลี่ยนเป็น '+nm.replace(/^\S+\s/,''),1600)};L.appendChild(b)}}
 function phoneOpen(){if(!CH.active)return;phFit();phGrid();phInfo();$('#phMain').style.display='flex';$('#phSub').classList.remove('on');$('#phoneUI').classList.add('on');CH.joy.id=null}
 function phoneClose(){$('#phoneUI').classList.remove('on')}
 $('#phBack').onclick=()=>{$('#phMain').style.display='flex';$('#phSub').classList.remove('on')};$('#phHome').onclick=phoneClose;$('#phoneUI').addEventListener('pointerdown',e=>{if(e.target===$('#phoneUI'))phoneClose()});
@@ -2984,7 +2995,7 @@ function boot(){
   camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();camera.position.set(-420,520,900);controls.target.set(0,0,0);camera.lookAt(0,0,0);
   renderer.setAnimationLoop(frame);
   setTimeout(()=>{$('#loader').classList.add('done');view('home',2.6)},120);
-  window.__campus={pick:(x,y)=>{ndc.set(x,y);ray.setFromCamera(ndc,camera);const h=ray.intersectObjects(scene.children,true)[0];if(!h)return null;const o=h.object,p=o.geometry.parameters||{};let b=o;while(b.parent&&b.parent.userData?.id)b=b.parent;const l=b.worldToLocal(h.point.clone());return [o.position.x.toFixed(1),o.position.y.toFixed(1),o.position.z.toFixed(1),o.geometry.type,JSON.stringify(p).slice(0,120),l.x.toFixed(1),l.y.toFixed(1),l.z.toFixed(1),b?.userData?.id]},enterIndoor:id=>enterIndoor(id),IN:()=>IN,labels:()=>LBL.filter(l=>l.place).map(l=>[l.el.textContent,...l.pos.toArray()]),scene,VEG:()=>VEG,GATE,cam:(p,t)=>{TW=null;MODE.tour=null;camera.position.set(...p);controls.target.set(...t);controls.enabled=true;controls.update()},DATA,select,view,enterIndoor,exitIndoor,setFloor,setInMode,computeRoute,startTour,startFly,stopModes,startChar,endChar,CH,KEYS,SL,chB:(x,z)=>chBlockedOut(x,z),chG:(x,z,c)=>chGround(x,z,c),chStep:(n,dt)=>{for(let i=0;i<n;i++)updChar(dt);return [CH.pos.toArray(),CH.gy]},OB:()=>OBST,chEnter:id=>chEnter(byId(id)),renderSection,NAV:()=>NAV,IN,UI,camera,controls,MODE,ROUTE:()=>ROUTE};
+  window.__campus={CH,chSetKind,startChar:()=>startChar(),pick:(x,y)=>{ndc.set(x,y);ray.setFromCamera(ndc,camera);const h=ray.intersectObjects(scene.children,true)[0];if(!h)return null;const o=h.object,p=o.geometry.parameters||{};let b=o;while(b.parent&&b.parent.userData?.id)b=b.parent;const l=b.worldToLocal(h.point.clone());return [o.position.x.toFixed(1),o.position.y.toFixed(1),o.position.z.toFixed(1),o.geometry.type,JSON.stringify(p).slice(0,120),l.x.toFixed(1),l.y.toFixed(1),l.z.toFixed(1),b?.userData?.id]},enterIndoor:id=>enterIndoor(id),IN:()=>IN,labels:()=>LBL.filter(l=>l.place).map(l=>[l.el.textContent,...l.pos.toArray()]),scene,VEG:()=>VEG,GATE,cam:(p,t)=>{TW=null;MODE.tour=null;camera.position.set(...p);controls.target.set(...t);controls.enabled=true;controls.update()},DATA,select,view,enterIndoor,exitIndoor,setFloor,setInMode,computeRoute,startTour,startFly,stopModes,startChar,endChar,CH,KEYS,SL,chB:(x,z)=>chBlockedOut(x,z),chG:(x,z,c)=>chGround(x,z,c),chStep:(n,dt)=>{for(let i=0;i<n;i++)updChar(dt);return [CH.pos.toArray(),CH.gy]},OB:()=>OBST,chEnter:id=>chEnter(byId(id)),renderSection,NAV:()=>NAV,IN,UI,camera,controls,MODE,ROUTE:()=>ROUTE};
 }
 try{boot()}catch(e){console.error(e);$('#loadMsg').textContent='เกิดข้อผิดพลาดในการโหลด: '+e.message}
 </script>
