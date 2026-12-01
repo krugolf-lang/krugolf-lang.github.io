@@ -483,7 +483,7 @@ const PT = a=>a.map(([x,y])=>{const p=P(x,y);return [p.x,p.z]});
 
 const EST = 'ประมาณการจากภาพ — ยังไม่ยืนยัน';
 function bld(o){return Object.assign({
-  kind:'building', category:'academic', type:'อาคารเรียน', rotation:0, floors:4, floorHeight:3.6,
+  kind:'building', category:'academic', type:'อาคารเรียน', rotation:0, floors:4, floorHeight:4,
   wallColor:'#f1efe9', roofColor:'#f5c04a', trimColor:'#a9553a', corridor:true, crossGables:[], solar:false,
   description:'', facilities:[], images:[], floorsNote:EST, aliases:[], indoorModel:null, labelled:true
 },o)}
@@ -503,7 +503,7 @@ const DEFAULT_DATA = {
     bld({id:'BLD-02',throughHall:{w:7.2,h:3.3,z:0},name:'อาคาร 2',position:P(428,176),rotation:180,size:{w:51.8,d:28},floors:3,crossGables:[0],roofDormers:{n:3,side:-1},porch:true,corridor:false,roofColor:'#f5c04a',endStyle:'blank',endEntrance:-1,backStyle:'fins',goldVent:true,plinthColor:'#c9562f',stripe:true,
       sign:{title:'โรงเรียนกาญจนาภิเษกวิทยาลัย ชัยภูมิ',label:'อาคาร ๒'},
       floorsNote:'ประมาณจากภาพถ่าย: 3 ชั้น (ป้ายในภาพ "อาคารเฉลิมพระเกียรติกาญจนาภิเษก")',images:['img/ref-4.jpg'],aliases:['ตึก 2','อาคารเฉลิมพระเกียรติ','เฉลิมพระเกียรติกาญจนาภิเษก'],entrance:P(428,132)}),
-    bld({id:'ALUMNI',name:'อาคารศิษย์เก่า',category:'landmark',type:'อาคารศิษย์เก่า',position:P(382,120),rotation:180,size:{w:10.8,d:7.8},floors:1,floorHeight:3.6,corridor:false,roofColor:'#f5c04a',floorsNote:EST,aliases:['ศิษย์เก่า','สมาคมศิษย์เก่า'],entrance:P(382,110)}),
+    bld({id:'ALUMNI',name:'อาคารศิษย์เก่า',category:'landmark',type:'อาคารศิษย์เก่า',position:P(382,120),rotation:180,size:{w:10.8,d:7.8},floors:1,floorHeight:4,corridor:false,roofColor:'#f5c04a',floorsNote:EST,aliases:['ศิษย์เก่า','สมาคมศิษย์เก่า'],entrance:P(382,110)}),
     bld({id:'BLD-03',name:'อาคาร 3',openPilotis:{stage:'north',depth:7,backGaps:'SSBBBBBBBS'},facade:'fascia',stripe:true,plinthColor:'#c9562f',roofColor:'#f5c04a',position:P(333,216),rotation:270,size:{w:95.4,d:22.5},floors:5,crossGables:[],singleLoaded:true,classroomsPerFloor:7,endStyles:{'1':'tower','-1':'tower'},aliases:['ตึก 3'],entrance:P(360,242)}),
     bld({id:'BLD-04',name:'อาคาร 4',singleLoaded:true,classroomsPerFloor:2,classroomName:'ห้องเรียนขนาดใหญ่',endStyles:{'1':'tower'},position:P(381,361),rotation:180,size:{w:35.1,d:24},floors:4,solar:true,roofColor:'#f5c04a',aliases:['ตึก 4'],entrance:P(381,334)}),
     bld({id:'BLD-05',name:'อาคาร 5',pillarStyle:{backGaps:'SSBBBBBBBS',frontGaps:'BBSBBBBBBSS'},facade:'fascia',stripe:true,plinthColor:'#c9562f',singleLoaded:true,classroomsPerFloor:7,endStyles:{'-1':'tower'},position:P(533,361),rotation:180,size:{w:92.3,d:24},floors:5,solar:true,roofColor:'#f5c04a',
