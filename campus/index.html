@@ -2426,7 +2426,11 @@ let OBST=null;
 function buildObst(){OBST={b:[],f:[]};for(const p of DATA.places){if(!p.size||!(p.kind==='building'||p.kind==='shrine'))continue;const r=(p.rotation||0)*DEG;OBST.b.push({p,x:p.position.x,z:p.position.z,c:Math.cos(r),s:Math.sin(r),hw:p.size.w/2+.35,hd:p.size.d/2+.35})}
   for(const f of DATA.fences||[]){const gaps=(f.gates||[]).map(g=>({x:g.at.x,z:g.at.z,r:g.width/2}));if(f.sign&&!f.sign.free)gaps.push({x:f.sign.at.x,z:f.sign.at.z,r:f.sign.width/2+.4});for(let i=1;i<f.pts.length;i++)OBST.f.push({a:f.pts[i-1],b:f.pts[i],gaps})}}
 const obLocal=(o,x,z)=>{const dx=x-o.x,dz=z-o.z;return[dx*o.c+dz*o.s,-dx*o.s+dz*o.c]},obWorld=(o,lx,lz)=>[o.x+lx*o.c-lz*o.s,o.z+lx*o.s+lz*o.c];
-function chBlockedOut(x,z){if(Math.abs(x)>880||Math.abs(z)>880)return true;for(const o of OBST.b){const [lx,lz]=obLocal(o,x,z);if(Math.abs(lx)<o.hw&&Math.abs(lz)<o.hd)return true}
+/* โต๊ะม้าหินอ่อน: ชนตัวโต๊ะ/ม้านั่ง · นั่งได้ที่ม้าทั้ง 4 ตัว */
+function marbleHit(x,z){for(const [sx,sz,yaw] of MSITES){const dx=x-sx,dz=z-sz;if(dx*dx+dz*dz>5.2)continue;const c=Math.cos(yaw),sn=Math.sin(yaw),lx=dx*c-dz*sn,lz=dx*sn+dz*c;
+  if(Math.abs(lx)<.6&&Math.abs(lz)<.6)return true;for(let q=0;q<4;q++){const cq=Math.cos(q*Math.PI/2),sq=Math.sin(q*Math.PI/2),a=lx*cq-lz*sq,b=lx*sq+lz*cq;if(Math.abs(a)<.68&&b>.4&&b<1.18)return true}}return false}
+function marbleSeat(x,z,R=1.5){let best=null,bd=R;for(const [sx,sz,yaw] of MSITES){if(Math.hypot(x-sx,z-sz)>R+1.3)continue;for(let q=0;q<4;q++){const th=yaw+q*Math.PI/2,s=Math.sin(th),c=Math.cos(th),px=sx+.75*s,pz=sz+.75*c,d=Math.hypot(x-px,z-pz);if(d<bd){bd=d;best={x:px,z:pz,face:th+Math.PI,ox:sx+1.45*s,oz:sz+1.45*c}}}}return best}
+function chBlockedOut(x,z){if(Math.abs(x)>880||Math.abs(z)>880)return true;if(marbleHit(x,z))return true;for(const o of OBST.b){const [lx,lz]=obLocal(o,x,z);if(Math.abs(lx)<o.hw&&Math.abs(lz)<o.hd)return true}
   for(const f of OBST.f){if(distSeg(x,z,f.a[0],f.a[1],f.b[0],f.b[1]).d<.45&&!f.gaps.some(g=>Math.hypot(x-g.x,z-g.z)<g.r))return true}return false}
 let WALK=null;const _hd=new V(),_dv=new V(),_rc=new THREE.Raycaster(),_dn=new V(0,-1,0),_ro=new V();
 function buildWalk(){WALK=[];scene.updateMatrixWorld(true);scene.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o===ground||o===outerGround)return;const m=o.material;if(!m||Array.isArray(m)||m.transparent||m===proxyMat)return;
@@ -2442,13 +2446,13 @@ const chBlocked=(x,z)=>CH.where==='in'?blockedIn(x,z):chBlockedOut(x,z);
 function chFree(x,z){if(!chBlocked(x,z))return[x,z];for(let r=.5;r<14;r+=.5)for(let k=0;k<20;k++){const a=k/20*Math.PI*2,nx=x+Math.cos(a)*r,nz=z+Math.sin(a)*r;if(!chBlocked(nx,nz))return[nx,nz]}return[x,z]}
 function chShow(where,x,z,base=0){if(!CH.g)makeCharacter();CH.gy=0;if(where==='out')buildWalk();CH.where=where;(where==='in'?IN.scene:scene).add(CH.g);CH.g.visible=true;CH.active=true;CH.walkTo=null;CH.vy=0;CH.jy=0;
   const f=chFree(x,z);CH.pos.set(f[0],base,f[1]);if(where==='out')CH.gy=chGround(f[0],f[1],3);CH.snap=true;CH.actKey='';document.body.classList.add('char');document.body.classList.toggle('charIn',where==='in')}
-function chHide(){if(CH.selfie)endSelfie();if(document.pointerLockElement)document.exitPointerLock();CH.active=false;CH.where=null;if(CH.g){CH.g.visible=false;CH.g.parent?.remove(CH.g)}document.body.classList.remove('char','charIn');CH.joy.id=null;CH.joy.x=CH.joy.y=0;$('#joyK').style.transform='';$('#chAct').innerHTML=''}
+function chHide(){CH.sit=null;if(CH.selfie)endSelfie();if(document.pointerLockElement)document.exitPointerLock();CH.active=false;CH.where=null;if(CH.g){CH.g.visible=false;CH.g.parent?.remove(CH.g)}document.body.classList.remove('char','charIn');CH.joy.id=null;CH.joy.x=CH.joy.y=0;$('#joyK').style.transform='';$('#chAct').innerHTML=''}
 function startChar(){if(UI.indoor){setInMode('char');return}stopModes();TW=null;buildObst();const s=SEL&&byId(SEL);let x=controls.target.x,z=controls.target.z;
   const sp=s||byId('FLAG');if(!s&&sp?.entrance){const dx=sp.entrance.x-sp.position.x,dz=sp.entrance.z-sp.position.z,l=Math.hypot(dx,dz)||1;x=sp.entrance.x+dx/l*7;z=sp.entrance.z+dz/l*7}else if(sp?.entrance){x=sp.entrance.x;z=sp.entrance.z}else if(sp){x=sp.position.x;z=sp.position.z+6}
   const d=new V();camera.getWorldDirection(d);CH.camYaw=Math.atan2(-d.x,-d.z);CH.face=CH.camYaw+Math.PI;CH.camPitch=.42;CH.dist=4.5;
   chShow('out',x,z);MODE.char=true;controls.enabled=false;$('#bChar').textContent='เลิกเดิน';$('#cCharT').textContent='เลิกเดิน';$('#fsWalkT').textContent='เลิกเดิน';$('#cChar').classList.add('on');$('#info').classList.remove('on');
   toast(isTouch?'จอยซ้ายล่าง: เดิน · ปุ่มวิ่ง · ลากนิ้วบนจอ: หันกล้อง · แตะพื้น: เดินไปจุดนั้น':'W A S D เดิน · Shift วิ่ง · Space กระโดด · ล้อเมาส์ซูม · F เข้าอาคาร',4500)}
-function endChar(){if(!MODE.char)return;MODE.char=null;controls.target.set(CH.pos.x,0,CH.pos.z);controls.enabled=true;controls.update();chHide();$('#bChar').textContent='🚶 เดินด้วยตัวละคร';$('#cCharT').textContent='เดิน';$('#fsWalkT').textContent='เดิน';$('#cChar').classList.remove('on')}
+function endChar(){if(!MODE.char)return;CH.sit=null;MODE.char=null;controls.target.set(CH.pos.x,0,CH.pos.z);controls.enabled=true;controls.update();chHide();$('#bChar').textContent='🚶 เดินด้วยตัวละคร';$('#cCharT').textContent='เดิน';$('#fsWalkT').textContent='เดิน';$('#cChar').classList.remove('on')}
 function chEnter(p){const o=OBST.b.find(b=>b.p===p);if(!o)return;const [lx,lz]=obLocal(o,CH.pos.x,CH.pos.z);MODE.char=null;CH.active=false;
   enterIndoor(p.id);IN.chFrom={x:lx,z:lz};setInMode('char');toast('เข้าสู่ '+p.name+' — เดินเข้าห้องได้ · ยืนที่บันไดเพื่อขึ้น/ลงชั้น',3200)}
 function chExitBuilding(){const p=IN.p,o={p,x:p.position.x,z:p.position.z,c:Math.cos((p.rotation||0)*DEG),s:Math.sin((p.rotation||0)*DEG),hw:p.size.w/2+.35,hd:p.size.d/2+.35};
@@ -2464,8 +2468,10 @@ function chStairHere(){const x=CH.pos.x,z=CH.pos.z,f=IN.floor,R=IN.rooms.map(m=>
 function chRoomAt(x,z){for(const m of IN.rooms){const r=m.userData.room;if(r.floor===IN.floor&&x>=r.x0&&x<=r.x1&&z>=r.z0&&z<=r.z1&&r.type!=='corridor')return r}for(const m of IN.rooms){const r=m.userData.room;if(r.floor===IN.floor&&x>=r.x0&&x<=r.x1&&z>=r.z0&&z<=r.z1)return r}return null}
 function chInput(){let x=0,y=0;if(KEYS.f)y+=1;if(KEYS.b)y-=1;if(KEYS.r)x+=1;if(KEYS.l)x-=1;if(CH.joy.id!=null){x+=CH.joy.x;y+=CH.joy.y}const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}return{x,y,m:Math.min(1,m)}}
 function updChar(dt){if(!CH.active)return;if(CH.selfie){updSelfie(dt);return}const cam=CH.where==='in'?IN.cam:camera,I=chInput(),run=CH.run||KEYS.shift||(CH.joy.id!=null&&I.m>.92),base0=CH.where==='in'?(IN.floor-1)*IN.fh:0;let mx=0,mz=0,sp=0;
+  if(CH.sit&&(I.m>.05||KEYS.u||CH.walkTo)){CH.pos.x=CH.sit.ox;CH.pos.z=CH.sit.oz;CH.sit=null;KEYS.u=false;CH.walkTo=null;CH.actKey=''}
   if(I.m>.05){CH.walkTo=null;const cy=CH.camYaw,fx=-Math.sin(cy),fz=-Math.cos(cy),rx=Math.cos(cy),rz=-Math.sin(cy);mx=fx*I.y+rx*I.x;mz=fz*I.y+rz*I.x;const l=Math.hypot(mx,mz);mx/=l;mz/=l;sp=(run?7:3)*Math.max(.35,I.m)}
   else if(CH.walkTo){const dx=CH.walkTo.x-CH.pos.x,dz=CH.walkTo.z-CH.pos.z,d=Math.hypot(dx,dz);if(d<.45)CH.walkTo=null;else{mx=dx/d;mz=dz/d;sp=Math.min(run?7:3,d*3)}}
+  if(CH.sit){sp=0;CH.pos.x=CH.sit.x;CH.pos.z=CH.sit.z;CH.face=CH.sit.face}
   if(sp>0){const st=sp*dt,nx=CH.pos.x+mx*st,nz=CH.pos.z+mz*st;let moved=false;
     /* ตรวจจากระดับศีรษะลงมา: ผนัง/แท่น/สิ่งของที่สูงเกิน 60 ซม. จะกั้นไว้ ไม่ให้เดินทะลุ */
     const ft=CH.gy+CH.jy,x0=CH.pos.x,z0=CH.pos.z,stuck=CH.where==='out'&&chGround(x0,z0,ft,2.4)-ft>.6;
@@ -2484,6 +2490,7 @@ function updChar(dt){if(!CH.active)return;if(CH.selfie){updSelfie(dt);return}con
   CH.pos.y=base;const k=Math.min(1,CH.spd/3),rn=THREE.MathUtils.clamp((CH.spd-3)/4,0,1);CH.phase+=dt*(CH.spd>.1?4+CH.spd*1.25:0);const s=Math.sin(CH.phase),amp=.55*k+.35*rn;
   CH.legs[0].rotation.x=s*amp;CH.legs[1].rotation.x=-s*amp;CH.arms[0].rotation.x=-s*amp*.9;CH.arms[1].rotation.x=s*amp*.9;CH.arms.forEach((a,i)=>a.rotation.z=(i?-1:1)*(.06+rn*.12));
   CH.rig.rotation.x=rn*.22;CH.rig.position.y=Math.abs(Math.cos(CH.phase))*(.03*k+.05*rn)+(CH.spd<.1?Math.sin(T*2)*.006:0);
+  if(CH.sit){CH.rig.rotation.x=0;CH.rig.position.y=-.42;CH.legs[0].rotation.x=CH.legs[1].rotation.x=-1.4;CH.arms[0].rotation.x=CH.arms[1].rotation.x=-.75;CH.arms[0].rotation.z=-.1;CH.arms[1].rotation.z=.1}
   CH.g.position.set(CH.pos.x,base+CH.jy,CH.pos.z);CH.g.rotation.y=CH.face;CH.shadow.position.y=.02-CH.jy;CH.shadow.material.opacity=.22/(1+CH.jy);
   const cp=CH.camPitch,d=CH.dist,h=1.4,want=new V(CH.pos.x+Math.sin(CH.camYaw)*Math.cos(cp)*d,base+h+Math.sin(cp)*d,CH.pos.z+Math.cos(CH.camYaw)*Math.cos(cp)*d);
   if(CH.snap){cam.position.copy(want);CH.snap=false}else cam.position.lerp(want,1-Math.exp(-dt*12));if(cam.position.y<base+.4)cam.position.y=base+.4;cam.lookAt(CH.pos.x,base+h+CH.jy*.5,CH.pos.z);
@@ -2540,14 +2547,14 @@ $('#shotSave').addEventListener('click',async e=>{if(!isIOS||!SELF.blob)return;e
 $('#shotShare').onclick=async()=>{try{const f=new File([SELF.blob],$('#shotSave').download,{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'เซลฟี่ที่โรงเรียนกาญจนาภิเษกวิทยาลัย ชัยภูมิ'});else{$('#shotSave').click()}}catch(e){}};
 function chContext(){let key='',html='';const B=(id,t,cls='')=>`<button class="btn ${cls}" data-ch="${id}">${t}</button>`;
   if(CH.where==='out'){let near=null,nd=1e9;for(const o of OBST.b){if(o.p.kind!=='building')continue;const [lx,lz]=obLocal(o,CH.pos.x,CH.pos.z),dd=Math.max(Math.abs(lx)-o.hw,Math.abs(lz)-o.hd);if(dd<1.6&&dd<nd){nd=dd;near=o.p}}
-    CH.near=near;key='o'+(near?.id||'');if(near)html+=B('enter','🚪 เข้า'+esc(near.name),'pri');html+=B('stop','✕ เลิกเดิน')}
+    if(CH.sit){key='sit';html+=B('stand','🧍 ลุกขึ้น','pri')+B('stop','✕ เลิกเดิน')}else{const sd=near?null:marbleSeat(CH.pos.x,CH.pos.z);CH.seatNear=sd;CH.near=near;key='o'+(near?.id||'')+(sd?'s':'');if(near)html+=B('enter','🚪 เข้า'+esc(near.name),'pri');if(sd)html+=B('sit','🪑 นั่ง','pri');html+=B('stop','✕ เลิกเดิน')}}
   else{const r=chRoomAt(CH.pos.x,CH.pos.z),N=IN.groups.length,stair=chStairHere();key='i'+IN.floor+(r?.id||'')+stair;
     if(r)html+=`<span class="chRoom">📍 ${esc((roomOverride(r).name||r.name||(RT[r.type]||RT.room)[0]))} · ชั้น ${IN.floor}</span>`;
     if(stair&&IN.floor<N)html+=B('up','▲ ขึ้นชั้น '+(IN.floor+1),'pri');if(stair&&IN.floor>1)html+=B('down','▼ ลงชั้น '+(IN.floor-1),'pri');
     if(IN.floor===1)html+=B('out','🚪 ออกนอกอาคาร');else if(!stair)html+=`<span class="chRoom" style="opacity:.75">ไปที่บันไดเพื่อลงชั้นล่าง</span>`;html+=B('view','✕ เลิกเดิน')}
   if(key!==CH.actKey){CH.actKey=key;$('#chAct').innerHTML=html;const cb=$('#chBtns');$('#chAct').style.minWidth=(matchMedia('(pointer:coarse) and (min-width:761px) and (min-height:521px)').matches&&cb.offsetWidth)?cb.offsetWidth+'px':''}}
 $('#chAct').addEventListener('click',e=>{const b=e.target.closest('[data-ch]');if(!b)return;const k=b.dataset.ch;
-  if(k==='enter'&&CH.near)chEnter(CH.near);else if(k==='stop')endChar();else if(k==='up')setFloor(IN.floor+1);else if(k==='down')setFloor(IN.floor-1);else if(k==='out')chExitBuilding();else if(k==='view')setInMode('orbit')});
+  if(k==='enter'&&CH.near)chEnter(CH.near);else if(k==='sit'&&CH.seatNear){CH.sit=CH.seatNear;CH.walkTo=null;CH.spd=0;CH.actKey='';toast('นั่งแล้ว — เลื่อนจอยหรือกดกระโดดเพื่อลุก',1800)}else if(k==='stand'&&CH.sit){CH.pos.x=CH.sit.ox;CH.pos.z=CH.sit.oz;CH.sit=null;CH.actKey=''}else if(k==='stop')endChar();else if(k==='up')setFloor(IN.floor+1);else if(k==='down')setFloor(IN.floor-1);else if(k==='out')chExitBuilding();else if(k==='view')setInMode('orbit')});
 function chAction(){if(!CH.active)return;if(CH.where==='out'){if(CH.near)chEnter(CH.near)}else{if(chStairHere()){setFloor(IN.floor<IN.groups.length?IN.floor+1:IN.floor-1)}else if(IN.floor===1)chExitBuilding()}}
 (()=>{const J=$('#joy'),K=$('#joyK');let R=56;const mv=e=>{const r=J.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;R=r.width*.42;let dx=e.clientX-cx,dy=e.clientY-cy;const l=Math.hypot(dx,dy);if(l>R){dx*=R/l;dy*=R/l}K.style.transform=`translate(${dx}px,${dy}px)`;CH.joy.x=dx/R;CH.joy.y=-dy/R};
   J.addEventListener('pointerdown',e=>{e.preventDefault();CH.joy.id=e.pointerId;J.setPointerCapture(e.pointerId);mv(e)});J.addEventListener('pointermove',e=>{if(e.pointerId===CH.joy.id)mv(e)});
