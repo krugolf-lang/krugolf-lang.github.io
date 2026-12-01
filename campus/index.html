@@ -799,6 +799,22 @@ function initTextures(){
   g.strokeStyle='#d8d8d4';g.lineWidth=4;for(let y=cy-40;y<cy;y+=9){g.beginPath();g.moveTo(cx-48,y);g.lineTo(cx+48,y);g.stroke()}
   TEX.gable=mkTex(c,{rep:false});
   const gc=document.createElement('canvas');gc.width=512;gc.height=256;const gg=gc.getContext('2d');gg.drawImage(c,0,0);gg.fillStyle='#d9a441';gg.beginPath();gg.arc(cx,cy,46,Math.PI,0);gg.fill();gg.strokeStyle='#b07f2a';gg.lineWidth=3;for(let y=cy-40;y<cy;y+=8){gg.beginPath();gg.moveTo(cx-46,y);gg.lineTo(cx+46,y);gg.stroke()}TEX.gableGold=mkTex(gc,{rep:false});
+  {/* จั่วทางเข้า (อาคาร 2): ลายแสงอาทิตย์นูน + ช่องลมระบายแนวนอนครีม + ตะแกรงมุ้งลวด + เส้นแบ่งเหล็ก ตามรูปจริง */
+   const [sc,sg]=cvs(512,256);sg.fillStyle='#f4f2ec';sg.fillRect(0,0,512,256);
+   sg.fillStyle='rgba(0,0,0,.045)';for(let y=0;y<256;y+=4)sg.fillRect(0,y,512,1);for(let x=0;x<512;x+=4)sg.fillRect(x,0,1,256);
+   const sx=256,sy=244,N=15;
+   for(let i=0;i<N;i++){const a0=Math.PI+i/N*Math.PI,a1=Math.PI+(i+.78)/N*Math.PI;
+     sg.fillStyle='#ebe5d6';sg.beginPath();sg.moveTo(sx+Math.cos(a0)*64,sy+Math.sin(a0)*64);sg.lineTo(sx+Math.cos(a0)*430,sy+Math.sin(a0)*430);sg.lineTo(sx+Math.cos(a1)*430,sy+Math.sin(a1)*430);sg.lineTo(sx+Math.cos(a1)*64,sy+Math.sin(a1)*64);sg.closePath();sg.fill();
+     sg.strokeStyle='rgba(90,75,45,.30)';sg.lineWidth=2;sg.beginPath();sg.moveTo(sx+Math.cos(a1)*64,sy+Math.sin(a1)*64);sg.lineTo(sx+Math.cos(a1)*430,sy+Math.sin(a1)*430);sg.stroke();
+     sg.strokeStyle='rgba(255,255,255,.9)';sg.beginPath();sg.moveTo(sx+Math.cos(a0)*64,sy+Math.sin(a0)*64);sg.lineTo(sx+Math.cos(a0)*430,sy+Math.sin(a0)*430);sg.stroke()}
+   sg.fillStyle='#e6dfc9';sg.beginPath();sg.arc(sx,sy,62,Math.PI,0);sg.fill();
+   sg.fillStyle='#bdb391';sg.beginPath();sg.arc(sx,sy,50,Math.PI,0);sg.fill();
+   for(let y=sy-46;y<sy;y+=6){sg.fillStyle='#f1ecdb';sg.fillRect(sx-52,y,104,3.2);sg.fillStyle='rgba(60,50,30,.35)';sg.fillRect(sx-52,y+3.2,104,1.6)}
+   sg.save();sg.beginPath();sg.arc(sx,sy,50,Math.PI,0);sg.lineTo(sx+50,sy+8);sg.lineTo(sx-50,sy+8);sg.closePath();sg.restore();
+   sg.strokeStyle='#3a3a36';sg.lineWidth=2;for(const x of[118,196,316,394]){sg.beginPath();sg.moveTo(x,256);sg.lineTo(x,256-Math.min(x,512-x)+8);sg.stroke()}
+   sg.lineWidth=5;sg.beginPath();sg.moveTo(0,254);sg.lineTo(254,2);sg.moveTo(512,254);sg.lineTo(258,2);sg.stroke();
+   sg.fillStyle='rgba(150,95,45,.28)';sg.fillRect(0,250,512,6);
+   TEX.gableSun=mkTex(sc,{rep:false})}
   [c,g]=cvs(128,64);g.clearRect(0,0,128,64);g.fillStyle='rgba(18,167,214,.92)';g.fillRect(0,6,128,52);
   g.fillStyle='#fff';g.beginPath();g.moveTo(40,16);g.lineTo(70,32);g.lineTo(40,48);g.lineTo(52,32);g.closePath();g.fill();
   g.fillStyle='rgba(255,255,255,.55)';g.fillRect(0,6,128,3);g.fillRect(0,55,128,3);TEX.chev=mkTex(c);
@@ -1116,7 +1132,7 @@ function matSet(p){
   const std=(o)=>new THREE.MeshStandardMaterial(Object.assign({roughness:.86,metalness:0},o));
   return{wall:std({color:p.wallColor}),win:std({color:p.wallColor,map:TEX.win,roughness:.6}),corr:std({color:p.wallColor,map:TEX.corr,roughness:.8}),end:std({color:p.wallColor,map:TEX.end,roughness:.6}),
     roof:std({color:p.roofColor,map:TEX.roof,roughness:.72,side:THREE.DoubleSide}),roofDark:std({color:new THREE.Color(p.roofColor).multiplyScalar(.7)}),
-    gable:std({color:p.wallColor,map:p.goldVent?TEX.gableGold:TEX.gable,side:THREE.DoubleSide}),white:std({color:0xf5f4f0}),trim:std({color:p.plinthColor||p.trimColor||'#a9553a',roughness:.9}),navy:std({color:0x1f2f5a,roughness:.7}),glass:std({color:0x1d2a30,roughness:.15,metalness:.4}),
+    gable:std({color:p.wallColor,map:p.goldVent?TEX.gableSun:TEX.gable,side:THREE.DoubleSide}),white:std({color:0xf5f4f0}),trim:std({color:p.plinthColor||p.trimColor||'#a9553a',roughness:.9}),navy:std({color:0x1f2f5a,roughness:.7}),glass:std({color:0x1d2a30,roughness:.15,metalness:.4}),
     bal:std({color:p.wallColor,map:TEX.bal,alphaTest:.5,side:THREE.DoubleSide}),gold:std({color:0xc9a227,metalness:.6,roughness:.35}),
     solar:std({map:TEX.solar,roughness:.25,metalness:.5}),floor:std({color:0xbdb6a8})}
 }
