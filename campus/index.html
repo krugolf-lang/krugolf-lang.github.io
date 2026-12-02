@@ -2969,7 +2969,10 @@ $('#cMore').onclick=()=>{const b=$('#bar'),on=b.classList.toggle('more');documen
 for(const id of['cTop','cDrone','cGround','cLabels','cSat','cGraph']){const el=$('#'+id);el&&el.addEventListener('click',()=>{if(innerWidth<=760){$('#bar').classList.remove('more');document.body.classList.remove('barmore')}})}
 $('#cFull').onclick=()=>document.body.classList.contains('immersive')?exitFull():enterFull();
 $('#exitFull').onclick=exitFull;
-for(const ev of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,()=>{if(!fsEl()&&document.body.classList.contains('immersive')&&!/iPhone|iPad|iPod/.test(navigator.userAgent))document.body.classList.remove('immersive');refit()});
+let fsLost=false;const IOSD=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+for(const ev of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,()=>{if(!fsEl()&&document.body.classList.contains('immersive')){if(!IOSD)document.body.classList.remove('immersive');else fsLost=true}refit()});
+/* iPad: ปัดนิ้วลงจากขอบบนเป็นท่าของระบบ ออกจากเต็มจอโดยแอปห้ามไม่ได้ → แตะครั้งถัดไปเข้าเต็มจอให้ใหม่อัตโนมัติ (ต้องเป็นท่าสัมผัสของผู้ใช้) */
+for(const ev of['touchend','pointerup','click'])addEventListener(ev,()=>{if(!fsLost||!document.body.classList.contains('immersive')||fsEl())return;fsLost=false;const el=document.documentElement,rq=el.requestFullscreen||el.webkitRequestFullscreen;try{const r=rq&&rq.call(el,{navigationUI:'hide'});r&&r.catch&&r.catch(()=>{})}catch(e){}},true);
 $('#fsIn').onclick=()=>CH.active?$('#chZin').click():$('#cZin')?.click();$('#fsOut').onclick=()=>CH.active?$('#chZout').click():$('#cZout')?.click();$('#fsWalk').onclick=()=>MODE.char?endChar():startChar();$('#fsHome').onclick=()=>$('#cReset')?.click();
 window.visualViewport?.addEventListener('resize',refit);addEventListener('orientationchange',refit);
 $('#floors').addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(b)setFloor(+b.dataset.f)});
