@@ -2028,12 +2028,17 @@ function npcCall(kind,nm){if(!OBST)buildObst();let n=NPCS.find(q=>q.kind===kind)
   n.slot=NPCS.indexOf(n)*1.45+.6;n.follow=true;n.greeted=false;n.nm=nm;let ok=false;for(let k=0;k<40&&!ok;k++){const a=Math.random()*6.283,d=12+Math.random()*8,x=CH.pos.x+Math.cos(a)*d,z=CH.pos.z+Math.sin(a)*d;if(!chBlockedOut(x,z)){n.x=x;n.z=z;ok=true}}
   if(!ok){n.x=CH.pos.x+4;n.z=CH.pos.z+4}n.walk=true;n.wave=0;n.face=Math.atan2(CH.pos.x-n.x,CH.pos.z-n.z);n.g.visible=true;toast(nm+' กำลังเดินมาหา',1600)}
 const NPC_HI={boy:'สวัสดีครับครู! ผมมาแล้ว ให้ผมช่วยอะไรดีครับ?',girl:'สวัสดีค่ะครู! หนูมาแล้วค่ะ มีอะไรให้ช่วยไหมคะ?',tm:'สวัสดีครับ! เรียกผมมีอะไรให้ช่วยไหมครับ?',tf:'สวัสดีค่ะ! เรียกครูมีอะไรให้ช่วยไหมคะ?',tmt:'สวัสดีครับ ยินดีต้อนรับสู่โรงเรียนกาญจนาภิเษกวิทยาลัย ชัยภูมิครับ',tft:'สวัสดีค่ะ ยินดีต้อนรับสู่โรงเรียนกาญจนาภิเษกวิทยาลัย ชัยภูมิค่ะ'};
-function npcTalk(n){$('#talkWho').textContent=n.nm;talkShow(NPC_HI[n.kind]||'สวัสดี!',[[n.follow?'✋ รออยู่ตรงนี้':'🚶 เดินตามฉัน',()=>{n.follow=!n.follow;n.hold=null;talkShow(n.follow?'ได้เลย จะเดินตามไปนะ':'ได้เลย จะรออยู่ตรงนี้นะ',[]);setTimeout(talkClose,1300)},'pri'],['👋 ขอบคุณ กลับไปได้เลย',()=>{scene.remove(n.g);const i=NPCS.indexOf(n);if(i>=0)NPCS.splice(i,1);talkClose()}],['ปิด',talkClose]])}
+function npcTalk(n,txt){$('#talkWho').textContent=n.nm;talkShow(txt||NPC_HI[n.kind]||'สวัสดี!',[['🙏 สวัสดี',()=>{talkClose();chWai()},'pri'],[n.follow?'✋ รออยู่ตรงนี้':'🚶 เดินตามฉัน',()=>{n.follow=!n.follow;n.hold=null;talkShow(n.follow?'ได้เลย จะเดินตามไปนะ':'ได้เลย จะรออยู่ตรงนี้นะ',[]);setTimeout(talkClose,1300)}],['👋 ขอบคุณ กลับไปได้เลย',()=>{scene.remove(n.g);const i=NPCS.indexOf(n);if(i>=0)NPCS.splice(i,1);talkClose()}],['ปิด',talkClose]])}
+function chWai(){if(!CH.active||CH.where!=='out'){toast('ออกไปเดินข้างนอกก่อนนะครับ',1400);return}CH.wai=2.4;CH.spd=0;
+  let best=null,bd=10;for(const n of NPCS){const d=Math.hypot(n.x-CH.pos.x,n.z-CH.pos.z);if(d<bd){bd=d;best=n}}
+  if(!best){toast('🙏 สวัสดี',1200);return}
+  best.wave=2.6;best.wai=true;const m=best.kind==='boy'||best.kind==='tm'||best.kind==='tmt',pol=m?'ครับ':'ค่ะ';
+  setTimeout(()=>{if($('#talkUI').classList.contains('on')&&$('#talkWho').textContent!==best.nm)return;npcTalk(best,(best.kind==='boy'||best.kind==='girl'?'สวัสดี'+pol+'คุณครู! ':'สวัสดี'+pol+' ')+'ขอให้มีความสุขในวันนี้นะ'+pol)},700)}
 function npcDismiss(){for(const n of NPCS)scene.remove(n.g);NPCS.length=0}
 function updNpcs(dt){if(!NPCS.length)return;const vis=!!(MODE.char&&CH.active&&CH.where==='out');
   for(const n of NPCS){n.g.visible=vis;if(!vis)continue;
     if(!n.follow&&!n.hold&&!n.walk)n.hold={x:n.x,z:n.z};const tx=n.follow?CH.pos.x+Math.sin(n.slot)*2:n.hold?n.hold.x:n.x,tz=n.follow?CH.pos.z+Math.cos(n.slot)*2:n.hold?n.hold.z:n.z,dx=tx-n.x,dz=tz-n.z,d=Math.hypot(dx,dz);
-    if(n.walk&&d<.5){n.walk=false;n.wave=2.6;if(!n.greeted){n.greeted=true;if(!$('#talkUI').classList.contains('on'))npcTalk(n)}}else if(!n.walk&&d>2.2)n.walk=true;
+    if(n.walk&&d<.5){n.walk=false;n.wave=2.6;if(!n.greeted){n.greeted=true;n.wai=false;if(!$('#talkUI').classList.contains('on'))npcTalk(n)}}else if(!n.walk&&d>2.2)n.walk=true;
     let moving=false,run=false;
     if(n.walk){run=d>12;const sp=(d>60?12:run?5.5:1.9)*dt,h=Math.atan2(dx,dz);
       for(const off of[0,.7,-.7,1.4,-1.4]){const a=h+off,nx=n.x+Math.sin(a)*sp,nz=n.z+Math.cos(a)*sp;if(!chBlockedOut(nx,nz)){n.x=nx;n.z=nz;n.face+=Math.atan2(Math.sin(a-n.face),Math.cos(a-n.face))*Math.min(1,dt*8);moving=true;break}}
@@ -2041,7 +2046,7 @@ function updNpcs(dt){if(!NPCS.length)return;const vis=!!(MODE.char&&CH.active&&C
     else{const fa=Math.atan2(CH.pos.x-n.x,CH.pos.z-n.z);n.face+=Math.atan2(Math.sin(fa-n.face),Math.cos(fa-n.face))*Math.min(1,dt*5)}
     n.ph+=dt*(moving?(run?10:6.5):0);const s=Math.sin(n.ph),amp=moving?(run?.9:.55):0,T=performance.now()/1000;
     n.legs[0].rotation.x=s*amp;n.legs[1].rotation.x=-s*amp;n.arms[0].rotation.x=-s*amp*.9;n.arms[1].rotation.x=s*amp*.9;n.arms[0].rotation.z=.06;n.arms[1].rotation.z=-.06;n.rig.rotation.x=run?.2:0;
-    if(n.wave>0&&!moving){n.wave-=dt;if(n.kind==='tmt'||n.kind==='tft'){/* ไหว้ */n.arms[0].rotation.x=n.arms[1].rotation.x=-1.15;n.arms[0].rotation.z=-.42;n.arms[1].rotation.z=.42;n.rig.rotation.x=.18}else{n.arms[1].rotation.x=-2.7;n.arms[1].rotation.z=-.3+Math.sin(T*9)*.35}}
+    if(n.wave>0&&!moving){n.wave-=dt;if(n.kind==='tmt'||n.kind==='tft'||n.wai){/* ไหว้ */n.arms[0].rotation.x=n.arms[1].rotation.x=-1.15;n.arms[0].rotation.z=-.42;n.arms[1].rotation.z=.42;n.rig.rotation.x=.18}else{n.arms[1].rotation.x=-2.7;n.arms[1].rotation.z=-.3+Math.sin(T*9)*.35}}
     let gy=0;try{gy=chGround(n.x,n.z,CH.pos.y||0,.8)}catch(e){}n.g.position.set(n.x,gy,n.z);n.g.rotation.y=n.face}}
 function janOff(){}
 function janNext(){const J=JAN;J.tree=null;J.st='walk';J.after='sweep';for(let k=0;k<12;k++){const a=Math.random()*6.283,d=3+Math.random()*16,x=J.center.x+Math.cos(a)*d,z=J.center.z+Math.sin(a)*d;if(!chBlockedOut(x,z)){J.tx=x;J.tz=z;return}}J.tx=J.x+3;J.tz=J.z}
@@ -2793,6 +2798,7 @@ function updChar(dt){if(!CH.active)return;if(CH.selfie){updSelfie(dt);return}con
   CH.pos.y=base;const k=Math.min(1,CH.spd/3),rn=THREE.MathUtils.clamp((CH.spd-3)/4,0,1);CH.phase+=dt*(CH.spd>.1?4+CH.spd*1.25:0);const s=Math.sin(CH.phase),amp=.55*k+.35*rn;
   CH.legs[0].rotation.x=s*amp;CH.legs[1].rotation.x=-s*amp;CH.arms[0].rotation.x=-s*amp*.9;CH.arms[1].rotation.x=s*amp*.9;CH.arms.forEach((a,i)=>a.rotation.z=(i?-1:1)*(.06+rn*.12));
   CH.rig.rotation.x=rn*.22;CH.rig.position.y=Math.abs(Math.cos(CH.phase))*(.03*k+.05*rn)+(CH.spd<.1?Math.sin(T*2)*.006:0);
+  if(CH.wai>0){CH.wai-=dt;CH.arms[0].rotation.x=CH.arms[1].rotation.x=-1.15;CH.arms[0].rotation.z=-.42;CH.arms[1].rotation.z=.42;CH.rig.rotation.x=.2}/* ไหว้ทักทาย */
   if(CH.sit){CH.rig.rotation.x=0;CH.rig.position.y=-.42;CH.legs[0].rotation.x=CH.legs[1].rotation.x=-1.4;CH.arms[0].rotation.x=CH.arms[1].rotation.x=-.75;CH.arms[0].rotation.z=-.1;CH.arms[1].rotation.z=.1}
   CH.g.position.set(CH.pos.x,base+CH.jy,CH.pos.z);CH.g.rotation.y=CH.face;CH.shadow.position.y=.02-CH.jy;CH.shadow.material.opacity=.22/(1+CH.jy);
   const gIn=CH.where==='out'&&guardState(CH.pos.x,CH.pos.z)===2;if(!CH.selfie)CH.g.visible=!gIn;const cp=gIn?Math.min(CH.camPitch,.25):CH.camPitch,d=gIn?.3:CH.dist,h=1.45,want=new V(CH.pos.x+Math.sin(CH.camYaw)*Math.cos(cp)*d,base+h+Math.sin(cp)*d,CH.pos.z+Math.cos(CH.camYaw)*Math.cos(cp)*d);
@@ -2850,7 +2856,7 @@ function janOrder(c){const J=JAN;if(!J)return;const dx=J.x-c.x,dz=J.z-c.z;let p=
 /* ---------- สมาร์ทโฟน: หน้าเลือกแอป ---------- */
 const PHAPPS=[['📷','กล้อง','linear-gradient(135deg,#444,#111)',()=>{phoneClose();startSelfie()}],['🗺️','สถานที่','linear-gradient(135deg,#34c759,#0a8f3c)',()=>phPlaces()],['🕐','แสง/เวลา','linear-gradient(135deg,#5ac8fa,#007aff)',()=>{$('#envChip').click();phInfo()}],
  ['🧑‍🎓','เลือกตัวละคร','linear-gradient(135deg,#bf5af2,#7d3cc8)',()=>phChars()],
- ['📞','โทรเรียกตัวละคร','linear-gradient(135deg,#30d158,#12803a)',()=>phCall()],['🧹','เรียกภารโรง','linear-gradient(135deg,#ff9f0a,#e8590c)',()=>{janCall();toast('ภารโรงกำลังมาหา',1500);phoneClose()}],['🪚','สั่งตัดต้นไม้','linear-gradient(135deg,#ff6b6b,#c92a2a)',()=>{phoneClose();if(!janNear(6)){toast('เดินเข้าไปใกล้ภารโรง แล้วกดปุ่ม 💬 คุยกับภารโรง',2200);return}talkOpen()}],
+ ['🙏','สวัสดี (ไหว้)','linear-gradient(135deg,#ffd60a,#e0a800)',()=>{phoneClose();chWai()}],['📞','โทรเรียกตัวละคร','linear-gradient(135deg,#30d158,#12803a)',()=>phCall()],['🧹','เรียกภารโรง','linear-gradient(135deg,#ff9f0a,#e8590c)',()=>{janCall();toast('ภารโรงกำลังมาหา',1500);phoneClose()}],['🪚','สั่งตัดต้นไม้','linear-gradient(135deg,#ff6b6b,#c92a2a)',()=>{phoneClose();if(!janNear(6)){toast('เดินเข้าไปใกล้ภารโรง แล้วกดปุ่ม 💬 คุยกับภารโรง',2200);return}talkOpen()}],
  ['🌳','คืนต้นไม้','linear-gradient(135deg,#8ce99a,#2f9e44)',()=>{cutRestore();CH.actKey='';toast('คืนต้นไม้ทั้งหมดแล้ว',1500)}],['🏃','เลิกเดิน','linear-gradient(135deg,#adb5bd,#495057)',()=>{phoneClose();endChar()}],['⚙️','ปิดมือถือ','linear-gradient(135deg,#868e96,#343a40)',()=>phoneClose()]];
 function phGrid(){const g=$('#phGrid');g.innerHTML='';PHAPPS.forEach(([ic,nm,bg,fn])=>{const b=document.createElement('button');b.className='app';const nm2=nm;b.innerHTML=`<i style="background:${bg}">${ic}</i><span>${nm2}</span>`;b.onclick=fn;g.appendChild(b)})}
 function phInfo(){const t=new Date(),hh=t.toLocaleTimeString('th-TH',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit'});$('#phT').textContent=hh;const c=$('#envChip');$('#phW').textContent=c?c.textContent.replace(/\s+/g,' ').slice(0,26):'';$('#phInfo').textContent=(CUTN>0?'ต้นไม้ที่ถูกตัด '+CUTN+' ต้น':'ยินดีต้อนรับ')}
