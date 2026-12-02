@@ -2657,23 +2657,33 @@ document.querySelectorAll('#pad button').forEach(b=>{const k=b.dataset.k,on=e=>{
 /* ---------- ตัวละครบังคับเดิน/วิ่ง (ภายนอก + ภายในอาคาร) ---------- */
 const CH={active:false,where:null,g:null,rig:null,legs:[],arms:[],pos:new V(),face:0,camYaw:0,camPitch:.42,dist:7.5,vy:0,jy:0,phase:0,spd:0,walkTo:null,near:null,room:null,run:false,joy:{x:0,y:0,id:null},snap:true,actKey:'',actT:0};
 function makeCharacter(){const g=new THREE.Group(),rig=new THREE.Group();g.add(rig);const S=o=>new THREE.MeshStandardMaterial(Object.assign({roughness:.7},o));
-  if(!CH.kind){try{CH.kind=localStorage.getItem('campusCharKind')}catch(e){}}const K=CH.kind=['boy','girl','tm','tf'].includes(CH.kind)?CH.kind:'boy',girl=K==='girl',tm=K==='tm',tf=K==='tf',tch=tm||tf,fem=girl||tf,KH=0xc4aa78,KHP=0xb09660;
+  if(!CH.kind){try{CH.kind=localStorage.getItem('campusCharKind')}catch(e){}}const K=CH.kind=['boy','girl','tm','tf','tmt','tft'].includes(CH.kind)?CH.kind:'boy',girl=K==='girl',thai=K==='tmt'||K==='tft',tm=K==='tm'||K==='tmt',tf=K==='tf'||K==='tft',tch=tm||tf,fem=girl||tf,KH=0xc4aa78,KHP=0xb09660;
   /* ชุดนักเรียนชาย: เสื้อเชิ้ตขาวแขนสั้น (ตราโรงเรียนอกซ้าย ชื่ออกขวา) กางเกงขาสั้นสีกรมท่า เข็มขัดหนังดำหัวทอง ถุงเท้าขาวยาว รองเท้าหนังดำ */
-  const skin=S({color:0xd9a27a}),shirt=S({color:tch?KH:0xf6f7f9,roughness:.8}),pant=S({color:tch?KHP:0x2b3654,roughness:.85}),hair=S({color:tm?0x2a2622:0x17120f,roughness:.95}),shoe=S({color:0x0c0c0c,roughness:.25,metalness:.15}),sock=S({color:tf?0xcfa07c:0xf4f4f2}),eye=S({color:0x111111}),belt=S({color:0x141414,roughness:.35}),gold=S({color:0xd9b048,roughness:.3,metalness:.7}),emb=S({color:0xe8a23a,roughness:.5}),nameM=S({color:0x24357a});
+  const skin=S({color:0xd9a27a}),shirt=S({color:thai?(tm?0xe9dfca:0x3a2a6e):tch?KH:0xf6f7f9,roughness:thai?.45:.8,metalness:thai&&tm?.15:0}),pant=S({color:thai?(tm?0xa38d70:0x5a4338):tch?KHP:0x2b3654,roughness:thai?.4:.85,metalness:thai&&tm?.2:0}),hair=S({color:tm?0x2a2622:0x17120f,roughness:.95}),shoe=S({color:0x0c0c0c,roughness:.25,metalness:.15}),sock=S({color:tf?0xcfa07c:0xf4f4f2}),eye=S({color:0x111111}),belt=S({color:0x141414,roughness:.35}),gold=S({color:0xd9b048,roughness:.3,metalness:.7}),emb=S({color:0xe8a23a,roughness:.5}),nameM=S({color:0x24357a});
   const box=(w,h,d,m,x,y,z,par=rig)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;par.add(o);return o};
   const piv=(x,y,z)=>{const p=new THREE.Group();p.position.set(x,y,z);rig.add(p);return p};
-  const legs=[piv(-.1,.9,0),piv(.1,.9,0)];for(const L of legs){if(tm){box(.17,.8,.2,pant,0,-.4,0,L)}else{box(.17,.42,.2,pant,0,-.2,0,L);box(.11,.12,.12,skin,0,-.48,0,L);box(.118,.3,.126,sock,0,-.69,0,L)}box(.13,.08,.25,shoe,0,-.86,.045,L);box(.12,.03,.1,shoe,0,-.81,.1,L)}
-  if(fem){/* กระโปรง: นักเรียนเหนือเข่า · ครูคลุมเข่า */const sh2=tf?.5:.4,sk=new THREE.Mesh(new THREE.CylinderGeometry(.205,.255,sh2,20,1,true),new THREE.MeshStandardMaterial({color:pant.color,roughness:.85,side:THREE.DoubleSide}));sk.position.set(0,1.0-sh2/2,0);sk.scale.z=.85;sk.castShadow=true;rig.add(sk)}
+  const legs=[piv(-.1,.9,0),piv(.1,.9,0)];for(const L of legs){if(thai&&tm){box(.2,.52,.22,pant,0,-.26,0,L);box(.118,.3,.126,sock,0,-.69,0,L)}else if(tm){box(.17,.8,.2,pant,0,-.4,0,L)}else{box(.17,.42,.2,pant,0,-.2,0,L);box(.11,.12,.12,skin,0,-.48,0,L);box(.118,.3,.126,sock,0,-.69,0,L)}box(.13,.08,.25,shoe,0,-.86,.045,L);box(.12,.03,.1,shoe,0,-.81,.1,L)}
+  if(fem){/* กระโปรง: นักเรียนเหนือเข่า · ครูคลุมเข่า */const sh2=thai?.86:tf?.5:.4;let skM=new THREE.MeshStandardMaterial({color:pant.color,roughness:.85,side:THREE.DoubleSide});
+    if(thai){/* ผ้าถุงไหมยกทอง: ลายขนมเปียกปูนทอง ชายล่างเป็นเชิงผ้า ตะเข็บกลางหน้าลายแถบ */const [c,g2]=cvs(256,256);g2.fillStyle='#4b3a52';g2.fillRect(0,0,256,256);g2.strokeStyle='rgba(212,176,98,.85)';g2.lineWidth=2;for(let y=0;y<200;y+=26)for(let x=0;x<256;x+=26){g2.beginPath();g2.moveTo(x+13,y);g2.lineTo(x+26,y+13);g2.lineTo(x+13,y+26);g2.lineTo(x,y+13);g2.closePath();g2.stroke();g2.fillStyle='rgba(212,176,98,.55)';g2.fillRect(x+11,y+11,4,4)}
+      g2.fillStyle='#2e2a54';g2.fillRect(0,200,256,56);g2.fillStyle='#c9a45a';g2.fillRect(0,200,256,5);g2.fillRect(0,250,256,6);for(let x=0;x<256;x+=16){g2.beginPath();g2.moveTo(x,248);g2.lineTo(x+8,214);g2.lineTo(x+16,248);g2.closePath();g2.fill()}
+      const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;tx.wrapS=THREE.RepeatWrapping;tx.repeat.set(2,1);skM=new THREE.MeshStandardMaterial({map:tx,roughness:.5,metalness:.25,side:THREE.DoubleSide})}
+    const sk=new THREE.Mesh(new THREE.CylinderGeometry(thai?.2:.205,thai?.245:.255,sh2,24,1,true),skM);sk.position.set(0,1.0-sh2/2,0);sk.scale.z=.85;sk.castShadow=true;rig.add(sk)}
   box(.4,.14,.24,pant,0,.94,0);box(.42,.5,.25,shirt,0,1.25,0);box(.425,.055,.255,belt,0,1.005,0);box(.07,.045,.02,gold,0,1.005,.13);
-  {const e=new THREE.Mesh(new THREE.CircleGeometry(.032,16),emb);e.position.set(-.1,1.39,.127);rig.add(e)}box(.1,.022,.01,nameM,.1,1.39,.127);box(.11,.003,.008,S({color:0xe7e9ee}),.1,1.335,.127);
-  if(tch){/* บ่ากากี + ป้ายชื่อ */for(const sx of[-1,1])box(.1,.016,.07,gold,sx*.2,1.5,0)}
+  if(!thai){const e=new THREE.Mesh(new THREE.CircleGeometry(.032,16),emb);e.position.set(-.1,1.39,.127);rig.add(e);box(.1,.022,.01,nameM,.1,1.39,.127);box(.11,.003,.008,S({color:0xe7e9ee}),.1,1.335,.127)}
+  if(thai){/* ชุดไทย: เข็มขัดทองหัวเข็มขัดลายดอก + (ชาย) สังวาลทองพาดไหล่ คอจีน กระดุมทอง ชายเสื้อ ผ้าโจงกระเบน (หญิง) คอตั้งสร้อยทอง */
+    const bk=box(.1,.1,.025,gold,0,1.005,.14);bk.rotation.z=Math.PI/4;box(.05,.05,.03,S({color:0xb02a3a,roughness:.3,metalness:.3}),0,1.005,.145).rotation.z=Math.PI/4;box(.435,.07,.262,gold,0,1.005,0);
+    if(tm){box(.44,.2,.26,shirt,0,.9,0);box(.5,.3,.3,pant,0,.8,0);box(.13,.035,.1,shirt,0,1.52,0);for(const y of[1.4,1.3,1.2])box(.025,.025,.01,gold,.02,y,.128);
+      const ch=box(.02,.62,.012,gold,0,1.26,.131);ch.rotation.z=-.62;box(.05,.05,.014,gold,.17,1.47,.132).rotation.z=Math.PI/4}
+    else{box(.1,.07,.1,shirt,0,1.54,0);box(.15,.016,.11,gold,0,1.505,0)}}
+
+  if(tch&&!thai){/* บ่ากากี + ป้ายชื่อ */for(const sx of[-1,1])box(.1,.016,.07,gold,sx*.2,1.5,0)}
   if(girl){/* ปกเสื้อและโบว์กรมท่า */box(.2,.035,.15,shirt,0,1.485,.04);box(.07,.06,.02,pant,0,1.44,.13)}
   box(.09,.08,.09,skin,0,1.53,0);const head=new THREE.Mesh(new THREE.SphereGeometry(.13,18,14),skin);head.scale.set(1,1.12,1);head.position.set(0,1.69,0);head.castShadow=true;rig.add(head);
   const hr=new THREE.Mesh(new THREE.SphereGeometry(.137,18,12,0,Math.PI*2,0,Math.PI*.52),hair);hr.scale.set(1,1.1,1);hr.position.set(0,1.71,-.012);rig.add(hr);
   for(const s of[-1,1])box(.025,.03,.01,eye,s*.048,1.7,.128);
   if(girl){box(.27,.36,.1,hair,0,1.6,-.12);box(.06,.2,.06,hair,0,1.5,-.2)}/* ผมยาว+หางม้า */
   if(tf){const bun=new THREE.Mesh(new THREE.SphereGeometry(.075,12,10),hair);bun.position.set(0,1.82,-.1);rig.add(bun);box(.25,.14,.09,hair,0,1.62,-.1)}/* มวยผม */
-  const arms=[piv(-.26,1.46,0),piv(.26,1.46,0)];for(const A of arms){box(.14,.24,.16,shirt,0,-.1,0,A);box(.09,.32,.1,skin,0,-.36,0,A);box(.1,.1,.1,skin,0,-.56,0,A)}
+  const arms=[piv(-.26,1.46,0),piv(.26,1.46,0)];for(const A of arms){box(.14,.24,.16,shirt,0,-.1,0,A);if(thai)box(.11,.34,.12,shirt,0,-.37,0,A);else box(.09,.32,.1,skin,0,-.36,0,A);box(.1,.1,.1,skin,0,-.56,0,A)}
   /* กระเป๋านักเรียนหนังดำแบบถือ (หูหนัง) ถือมือขวา · ชื่อโรงเรียนสีทองด้านนอก */
   if(tch){const A=new THREE.Group();arms[0].add(A);CH.bag=A/* ครูชาย/ครูหญิง: มือเปล่า ไม่ถือกระเป๋า */}else
   {const A=new THREE.Group();arms[0].add(A);CH.bag=A;const lea=S({color:0x111214,roughness:.45}),flapM=S({color:0x17181b,roughness:.4}),met=S({color:0xc9ccd1,roughness:.25,metalness:.9});
@@ -2824,7 +2834,7 @@ function phPlaces(){$('#phMain').style.display='none';$('#phSub').classList.add(
     b.onclick=()=>{const e=p.entrance||p.position;const [x,z]=chFree(e.x,e.z);CH.pos.x=x;CH.pos.z=z;CH.snap=true;CH.camYaw=CH.face+Math.PI;phoneClose();toast('ถึง '+p.name+' แล้ว',1500)};L.appendChild(b)}}
 function phFit(){const e=document.querySelector('#phoneUI .ph');if(e)e.style.zoom=Math.min(1,innerHeight*.94/620,innerWidth*.92/330)}addEventListener('resize',phFit);
 function phChars(){$('#phMain').style.display='none';$('#phSub').classList.add('on');$('#phSubT').textContent='🧑‍🎓 เลือกตัวละคร';const L=$('#phLst');L.innerHTML='';
-  for(const [k,nm] of [['boy','👦 นักเรียนชาย'],['girl','👧 นักเรียนหญิง'],['tm','👨‍🏫 ครูชาย (ชุดกากี)'],['tf','👩‍🏫 ครูหญิง (ชุดกากี)']]){const b=document.createElement('button');b.innerHTML=nm+(CH.kind===k?'<small>ใช้อยู่</small>':'');b.onclick=()=>{chSetKind(k);phoneClose();toast('เปลี่ยนเป็น '+nm.replace(/^\S+\s/,''),1600)};L.appendChild(b)}}
+  for(const [k,nm] of [['boy','👦 นักเรียนชาย'],['girl','👧 นักเรียนหญิง'],['tm','👨‍🏫 ครูชาย (ชุดกากี)'],['tf','👩‍🏫 ครูหญิง (ชุดกากี)'],['tmt','🤵 ครูชาย (ชุดไทย)'],['tft','👘 ครูหญิง (ชุดไทย)']]){const b=document.createElement('button');b.innerHTML=nm+(CH.kind===k?'<small>ใช้อยู่</small>':'');b.onclick=()=>{chSetKind(k);phoneClose();toast('เปลี่ยนเป็น '+nm.replace(/^\S+\s/,''),1600)};L.appendChild(b)}}
 function phoneOpen(){if(!CH.active)return;phFit();phGrid();phInfo();$('#phMain').style.display='flex';$('#phSub').classList.remove('on');$('#phoneUI').classList.add('on');CH.joy.id=null}
 function phoneClose(){$('#phoneUI').classList.remove('on')}
 $('#phBack').onclick=()=>{$('#phMain').style.display='flex';$('#phSub').classList.remove('on')};$('#phHome').onclick=phoneClose;$('#phoneUI').addEventListener('pointerdown',e=>{if(e.target===$('#phoneUI'))phoneClose()});
