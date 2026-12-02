@@ -186,7 +186,7 @@ body.char #side,body.char #drone,body.char #help,body.char #pad,body.charIn #inB
 @media (pointer:coarse){#joy{display:block}}
 #joyK{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 2px 8px rgba(0,0,0,.25);pointer-events:none}
 #chBtns{position:fixed;right:16px;bottom:96px;display:grid;grid-template-columns:1fr 1fr;gap:8px;z-index:21}
-#chBtns .btn{min-height:52px;min-width:64px;font-size:15px;touch-action:none}
+#chQuit{display:none}#chBtns .btn{min-height:52px;min-width:64px;font-size:15px;touch-action:none}
 #chAct{position:fixed;top:84px;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;padding:6px;z-index:21;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 24px)}
 #chAct:empty{display:none}#chAct .chRoom{font:500 14px Kanit,sans-serif;padding:0 8px}
 body.charIn #chAct{top:150px}body.charIn #joy,body.charIn #chBtns{bottom:24px}
@@ -353,7 +353,7 @@ body.selfie #chBtns,body.selfie #chAct,body.selfie #lockHint,body.selfie #hdr,bo
 @media (pointer:coarse) and (min-width:761px) and (min-height:521px){body.char #chBtns,body.charIn #chBtns{bottom:calc(var(--actH,56px) + 26px + env(safe-area-inset-bottom))!important}body.char #chAct .btn,body.charIn #chAct .btn{white-space:nowrap}body.char #chAct,body.charIn #chAct{right:calc(16px + env(safe-area-inset-right))!important;padding:5px}body.char #chAct .btn{flex:1;min-width:0;justify-content:center}}
 @media (pointer:coarse) and (max-width:760px),(pointer:coarse) and (max-height:520px){body.char #chAct,body.charIn #chAct{left:50%!important;right:auto!important;transform:translateX(-50%)!important}}
 /* มือถือ (แม้เบราว์เซอร์ไม่รายงาน pointer:coarse เช่นในแอป Claude): ปุ่มเลิกเดินอยู่ล่างกึ่งกลางเสมอ */
-@media (max-width:760px),(max-height:520px){body.char #hdr,body.char #hdrMini,body.charIn #hdr{display:none!important}body.char #chAct,body.charIn #chAct{top:auto!important;bottom:calc(14px + env(safe-area-inset-bottom))!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;flex-wrap:nowrap}}
+@media (max-width:760px),(max-height:520px){body.char #chQuit{display:block;min-width:76px}body.char #hdr,body.char #hdrMini,body.charIn #hdr{display:none!important}body.char #chAct,body.charIn #chAct{top:auto!important;bottom:calc(14px + env(safe-area-inset-bottom))!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;flex-wrap:nowrap}}
 /* ไม่แสดงกล่องคำแนะนำ */#help{display:none!important}
 #envChip{position:fixed;right:calc(12px + env(safe-area-inset-right));top:calc(84px + env(safe-area-inset-top));z-index:15;border:0;cursor:pointer;padding:6px 12px;border-radius:18px;font:500 13px Kanit,sans-serif;color:var(--ink);white-space:nowrap}
 #envChip span{color:var(--mute);font-size:12px}
@@ -472,7 +472,7 @@ body.phone.padon #drone{display:none!important}
 <div id="pad"><button data-k="u" class="alt" aria-label="ขึ้น">⤒</button><button data-k="f" aria-label="หน้า">▲</button><button data-k="d" class="alt" aria-label="ลง">⤓</button><button data-k="l" aria-label="ซ้าย">◀</button><button data-k="b" aria-label="ถอย">▼</button><button data-k="r" aria-label="ขวา">▶</button></div>
 
 <div id="chUI"><div id="joy"><div id="joyK"></div></div>
-  <div id="chBtns"><button class="btn" id="chSelfie" aria-label="สมาร์ทโฟน" style="grid-column:1/-1;display:flex;align-items:center;justify-content:center"><svg width="22" height="30" viewBox="0 0 22 30" fill="none"><rect x="1.5" y="1.5" width="19" height="27" rx="4.5" stroke="currentColor" stroke-width="2.2"/><rect x="5" y="5" width="12" height="17" rx="1.5" fill="currentColor" opacity=".18"/><circle cx="11" cy="25.2" r="1.3" fill="currentColor"/></svg></button><button class="btn" id="chRun">🏃 วิ่ง</button><button class="btn" id="chJump">⤒ กระโดด</button><button class="btn" id="chZin">＋</button><button class="btn" id="chZout">－</button></div>
+  <div id="chBtns"><button class="btn" id="chSelfie" aria-label="สมาร์ทโฟน" style="grid-column:1/-1;display:flex;align-items:center;justify-content:center"><svg width="22" height="30" viewBox="0 0 22 30" fill="none"><rect x="1.5" y="1.5" width="19" height="27" rx="4.5" stroke="currentColor" stroke-width="2.2"/><rect x="5" y="5" width="12" height="17" rx="1.5" fill="currentColor" opacity=".18"/><circle cx="11" cy="25.2" r="1.3" fill="currentColor"/></svg></button><button class="btn" id="chRun">🏃 วิ่ง</button><button class="btn" id="chJump">⤒ กระโดด</button><button class="btn" id="chZin">＋</button><button class="btn" id="chZout">－</button><button class="btn" id="chQuit">✕ เลิกเดิน</button></div>
   <div id="chAct" class="glass"></div><div id="lockHint" class="glass">🖱️ คลิกที่ฉาก 1 ครั้ง เพื่อหันกล้องด้วยเมาส์ <span>· กด Esc เพื่อปล่อยเมาส์</span></div></div>
 <div id="talkUI" class="glass"><b id="talkWho">👷 ลุงภารโรง</b><p id="talkTxt"></p><div class="tb" id="talkBtns"></div></div><div id="pickBar" class="glass"><span>🪚 แตะต้นไม้ที่ต้องการให้ภารโรงตัด</span><button class="btn" id="pickCancel">ยกเลิก</button></div>
 <div id="phoneUI"><div class="ph"><div class="scr"><div class="notch"></div><div class="sb"><span id="phT">--:--</span><span id="phW"></span></div>
@@ -2892,7 +2892,8 @@ $('#shotSave').addEventListener('click',async e=>{if(!isIOS||!SELF.blob)return;e
 $('#shotShare').onclick=async()=>{try{const f=new File([SELF.blob],$('#shotSave').download,{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'เซลฟี่ที่โรงเรียนกาญจนาภิเษกวิทยาลัย ชัยภูมิ'});else{$('#shotSave').click()}}catch(e){}};
 function chContext(){let key='',html='';const B=(id,t,cls='')=>`<button class="btn ${cls}" data-ch="${id}">${t}</button>`;
   if(CH.where==='out'){let near=null,nd=1e9;for(const o of OBST.b){if(o.p.kind!=='building')continue;const [lx,lz]=obLocal(o,CH.pos.x,CH.pos.z),dd=Math.max(Math.abs(lx)-o.hw,Math.abs(lz)-o.hd);if(dd<1.6&&dd<nd){nd=dd;near=o.p}}
-    if(CH.sit){key='sit';html+=B('stand','🧍 ลุกขึ้น','pri')+B('stop','✕ เลิกเดิน')}else{const sd=near?null:marbleSeat(CH.pos.x,CH.pos.z);CH.seatNear=sd;CH.near=near;key='o'+(near?.id||'')+(sd?'s':'')+(janNear()?'t':'');const gs=guardState(CH.pos.x,CH.pos.z);key+='g'+gs;if(gs>=1)html+=B('tg','💬 คุยกับลุงยาม','pri');if(gs===1)html+=B('gin','🏠 เข้าป้อมยาม (มองในห้อง)','pri');if(gs===2)html+=B('gout','🚪 ออกจากป้อมยาม','pri');if(near)html+=B('enter','🚪 เข้า'+esc(near.name),'pri');if(sd)html+=B('sit','🪑 นั่ง','pri');if(janNear())html+=B('talk','💬 คุยกับภารโรง','pri');html+=B('stop','✕ เลิกเดิน')}}
+    const PHN=matchMedia('(max-width:760px),(max-height:520px)').matches;/* มือถือ: ปุ่มเลิกเดินอยู่ใต้ปุ่ม − */
+    if(CH.sit){key='sit'+(PHN?'p':'');html+=B('stand','🧍 ลุกขึ้น','pri')+(PHN?'':B('stop','✕ เลิกเดิน'))}else{const sd=near?null:marbleSeat(CH.pos.x,CH.pos.z);CH.seatNear=sd;CH.near=near;key='o'+(near?.id||'')+(sd?'s':'')+(janNear()?'t':'');const gs=guardState(CH.pos.x,CH.pos.z);key+='g'+gs;if(gs>=1)html+=B('tg','💬 คุยกับลุงยาม','pri');if(gs===1)html+=B('gin','🏠 เข้าป้อมยาม (มองในห้อง)','pri');if(gs===2)html+=B('gout','🚪 ออกจากป้อมยาม','pri');if(near)html+=B('enter','🚪 เข้า'+esc(near.name),'pri');if(sd)html+=B('sit','🪑 นั่ง','pri');if(janNear())html+=B('talk','💬 คุยกับภารโรง','pri');if(!PHN)html+=B('stop','✕ เลิกเดิน');key+=PHN?'p':''}}
   else{const r=chRoomAt(CH.pos.x,CH.pos.z),N=IN.groups.length,stair=chStairHere();key='i'+IN.floor+(r?.id||'')+stair;
     if(r)html+=`<span class="chRoom">📍 ${esc((roomOverride(r).name||r.name||(RT[r.type]||RT.room)[0]))} · ชั้น ${IN.floor}</span>`;
     if(stair&&IN.floor<N)html+=B('up','▲ ขึ้นชั้น '+(IN.floor+1),'pri');if(stair&&IN.floor>1)html+=B('down','▼ ลงชั้น '+(IN.floor-1),'pri');
@@ -2906,7 +2907,7 @@ function chAction(){if(!CH.active)return;if(CH.where==='out'){if(CH.near)chEnter
   const up=e=>{if(e.pointerId!==CH.joy.id)return;CH.joy.id=null;CH.joy.x=CH.joy.y=0;K.style.transform=''};['pointerup','pointercancel','lostpointercapture'].forEach(ev=>J.addEventListener(ev,up))})();
 $('#chRun').onclick=()=>{CH.run=!CH.run;$('#chRun').classList.toggle('pri',CH.run)};
 $('#chJump').addEventListener('pointerdown',e=>{e.preventDefault();KEYS.u=true});
-$('#chZin').onclick=()=>CH.dist=Math.max(1.2,CH.dist/1.3);$('#chZout').onclick=()=>CH.dist=Math.min(30,CH.dist*1.3);
+$('#chQuit').onclick=()=>endChar();$('#chZin').onclick=()=>CH.dist=Math.max(1.2,CH.dist/1.3);$('#chZout').onclick=()=>CH.dist=Math.min(30,CH.dist*1.3);
 {let pd=0;const td=e=>Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
   cv.addEventListener('touchstart',e=>{if(CH.active&&e.touches.length===2)pd=td(e)},{passive:true});
   cv.addEventListener('touchmove',e=>{if(!CH.active||e.touches.length!==2||!pd)return;e.preventDefault();const d=td(e);CH.dist=THREE.MathUtils.clamp(CH.dist*pd/d,1.2,30);pd=d},{passive:false});
