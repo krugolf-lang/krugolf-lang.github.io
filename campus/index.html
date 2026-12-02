@@ -2675,7 +2675,7 @@ function makeCharacter(){const g=new THREE.Group(),rig=new THREE.Group();g.add(r
   if(tf){const bun=new THREE.Mesh(new THREE.SphereGeometry(.075,12,10),hair);bun.position.set(0,1.82,-.1);rig.add(bun);box(.25,.14,.09,hair,0,1.62,-.1)}/* มวยผม */
   const arms=[piv(-.26,1.46,0),piv(.26,1.46,0)];for(const A of arms){box(.14,.24,.16,shirt,0,-.1,0,A);box(.09,.32,.1,skin,0,-.36,0,A);box(.1,.1,.1,skin,0,-.56,0,A)}
   /* กระเป๋านักเรียนหนังดำแบบถือ (หูหนัง) ถือมือขวา · ชื่อโรงเรียนสีทองด้านนอก */
-  if(tch){const A=new THREE.Group();arms[0].add(A);CH.bag=A;const br=S({color:0x4a2f1c,roughness:.5});box(.08,.28,.4,br,-.03,-.86,0,A);box(.03,.03,.16,br,-.03,-.7,0,A)}else
+  if(tch){const A=new THREE.Group();arms[0].add(A);CH.bag=A/* ครูชาย/ครูหญิง: มือเปล่า ไม่ถือกระเป๋า */}else
   {const A=new THREE.Group();arms[0].add(A);CH.bag=A;const lea=S({color:0x111214,roughness:.45}),flapM=S({color:0x17181b,roughness:.4}),met=S({color:0xc9ccd1,roughness:.25,metalness:.9});
     const bx=-.03,by=-.86,L=.42,H=.31,T=.09;box(T,H,L,lea,bx,by,0,A);box(T+.012,.13,L+.006,flapM,bx,by+H/2-.065,0,A);
     box(.03,.025,.16,lea,bx,by+H/2+.06,0,A);for(const z of[-.07,.07]){box(.03,.065,.02,lea,bx,by+H/2+.025,z,A);box(.012,.02,.012,met,bx,by+H/2+.005,z,A)}
