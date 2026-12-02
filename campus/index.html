@@ -2025,13 +2025,15 @@ const NPC_KINDS=[['boy','👦 นักเรียนชาย'],['girl','👧 
 function npcModel(kind){const sv={kind:CH.kind,g:CH.g,rig:CH.rig,legs:CH.legs,arms:CH.arms,bag:CH.bag,shadow:CH.shadow,phone:CH.phone};CH.kind=kind;const g=makeCharacter();const m={g,rig:CH.rig,legs:CH.legs,arms:CH.arms};Object.assign(CH,sv);return m}
 function npcCall(kind,nm){if(!OBST)buildObst();let n=NPCS.find(q=>q.kind===kind);
   if(!n){if(NPCS.length>=4){const o=NPCS.shift();scene.remove(o.g)}n=Object.assign(npcModel(kind),{kind,x:0,z:0,face:0,ph:0,walk:false,wave:0,slot:0});scene.add(n.g);NPCS.push(n)}
-  n.slot=NPCS.indexOf(n)*1.45+.6;let ok=false;for(let k=0;k<40&&!ok;k++){const a=Math.random()*6.283,d=12+Math.random()*8,x=CH.pos.x+Math.cos(a)*d,z=CH.pos.z+Math.sin(a)*d;if(!chBlockedOut(x,z)){n.x=x;n.z=z;ok=true}}
+  n.slot=NPCS.indexOf(n)*1.45+.6;n.follow=true;n.greeted=false;n.nm=nm;let ok=false;for(let k=0;k<40&&!ok;k++){const a=Math.random()*6.283,d=12+Math.random()*8,x=CH.pos.x+Math.cos(a)*d,z=CH.pos.z+Math.sin(a)*d;if(!chBlockedOut(x,z)){n.x=x;n.z=z;ok=true}}
   if(!ok){n.x=CH.pos.x+4;n.z=CH.pos.z+4}n.walk=true;n.wave=0;n.face=Math.atan2(CH.pos.x-n.x,CH.pos.z-n.z);n.g.visible=true;toast(nm+' กำลังเดินมาหา',1600)}
+const NPC_HI={boy:'สวัสดีครับครู! ผมมาแล้ว ให้ผมช่วยอะไรดีครับ?',girl:'สวัสดีค่ะครู! หนูมาแล้วค่ะ มีอะไรให้ช่วยไหมคะ?',tm:'สวัสดีครับ! เรียกผมมีอะไรให้ช่วยไหมครับ?',tf:'สวัสดีค่ะ! เรียกครูมีอะไรให้ช่วยไหมคะ?',tmt:'สวัสดีครับ ยินดีต้อนรับสู่โรงเรียนกาญจนาภิเษกวิทยาลัย ชัยภูมิครับ',tft:'สวัสดีค่ะ ยินดีต้อนรับสู่โรงเรียนกาญจนาภิเษกวิทยาลัย ชัยภูมิค่ะ'};
+function npcTalk(n){$('#talkWho').textContent=n.nm;talkShow(NPC_HI[n.kind]||'สวัสดี!',[[n.follow?'✋ รออยู่ตรงนี้':'🚶 เดินตามฉัน',()=>{n.follow=!n.follow;n.hold=null;talkShow(n.follow?'ได้เลย จะเดินตามไปนะ':'ได้เลย จะรออยู่ตรงนี้นะ',[]);setTimeout(talkClose,1300)},'pri'],['👋 ขอบคุณ กลับไปได้เลย',()=>{scene.remove(n.g);const i=NPCS.indexOf(n);if(i>=0)NPCS.splice(i,1);talkClose()}],['ปิด',talkClose]])}
 function npcDismiss(){for(const n of NPCS)scene.remove(n.g);NPCS.length=0}
 function updNpcs(dt){if(!NPCS.length)return;const vis=!!(MODE.char&&CH.active&&CH.where==='out');
   for(const n of NPCS){n.g.visible=vis;if(!vis)continue;
-    const tx=CH.pos.x+Math.sin(n.slot)*2,tz=CH.pos.z+Math.cos(n.slot)*2,dx=tx-n.x,dz=tz-n.z,d=Math.hypot(dx,dz);
-    if(n.walk&&d<.5){n.walk=false;n.wave=2.6}else if(!n.walk&&d>2.2)n.walk=true;
+    if(!n.follow&&!n.hold&&!n.walk)n.hold={x:n.x,z:n.z};const tx=n.follow?CH.pos.x+Math.sin(n.slot)*2:n.hold?n.hold.x:n.x,tz=n.follow?CH.pos.z+Math.cos(n.slot)*2:n.hold?n.hold.z:n.z,dx=tx-n.x,dz=tz-n.z,d=Math.hypot(dx,dz);
+    if(n.walk&&d<.5){n.walk=false;n.wave=2.6;if(!n.greeted){n.greeted=true;if(!$('#talkUI').classList.contains('on'))npcTalk(n)}}else if(!n.walk&&d>2.2)n.walk=true;
     let moving=false,run=false;
     if(n.walk){run=d>12;const sp=(d>60?12:run?5.5:1.9)*dt,h=Math.atan2(dx,dz);
       for(const off of[0,.7,-.7,1.4,-1.4]){const a=h+off,nx=n.x+Math.sin(a)*sp,nz=n.z+Math.cos(a)*sp;if(!chBlockedOut(nx,nz)){n.x=nx;n.z=nz;n.face+=Math.atan2(Math.sin(a-n.face),Math.cos(a-n.face))*Math.min(1,dt*8);moving=true;break}}
@@ -2039,7 +2041,7 @@ function updNpcs(dt){if(!NPCS.length)return;const vis=!!(MODE.char&&CH.active&&C
     else{const fa=Math.atan2(CH.pos.x-n.x,CH.pos.z-n.z);n.face+=Math.atan2(Math.sin(fa-n.face),Math.cos(fa-n.face))*Math.min(1,dt*5)}
     n.ph+=dt*(moving?(run?10:6.5):0);const s=Math.sin(n.ph),amp=moving?(run?.9:.55):0,T=performance.now()/1000;
     n.legs[0].rotation.x=s*amp;n.legs[1].rotation.x=-s*amp;n.arms[0].rotation.x=-s*amp*.9;n.arms[1].rotation.x=s*amp*.9;n.arms[0].rotation.z=.06;n.arms[1].rotation.z=-.06;n.rig.rotation.x=run?.2:0;
-    if(n.wave>0&&!moving){n.wave-=dt;n.arms[1].rotation.x=-2.7;n.arms[1].rotation.z=-.3+Math.sin(T*9)*.35}
+    if(n.wave>0&&!moving){n.wave-=dt;if(n.kind==='tmt'||n.kind==='tft'){/* ไหว้ */n.arms[0].rotation.x=n.arms[1].rotation.x=-1.15;n.arms[0].rotation.z=-.42;n.arms[1].rotation.z=.42;n.rig.rotation.x=.18}else{n.arms[1].rotation.x=-2.7;n.arms[1].rotation.z=-.3+Math.sin(T*9)*.35}}
     let gy=0;try{gy=chGround(n.x,n.z,CH.pos.y||0,.8)}catch(e){}n.g.position.set(n.x,gy,n.z);n.g.rotation.y=n.face}}
 function janOff(){}
 function janNext(){const J=JAN;J.tree=null;J.st='walk';J.after='sweep';for(let k=0;k<12;k++){const a=Math.random()*6.283,d=3+Math.random()*16,x=J.center.x+Math.cos(a)*d,z=J.center.z+Math.sin(a)*d;if(!chBlockedOut(x,z)){J.tx=x;J.tz=z;return}}J.tx=J.x+3;J.tz=J.z}
